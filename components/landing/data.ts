@@ -28,21 +28,43 @@ export type ModeCfg = {
 };
 
 export const MODES: Record<ModeId, ModeCfg> = {
-  earth: { id: "earth", label: "زمین", dist: 3.9, min: 1.55, max: 70, target: [0, 0, 0], az: 0, el: 0.22 },
+  earth: {
+    id: "earth",
+    label: "زمین",
+    dist: 3.9,
+    min: 1.55,
+    max: 70,
+    target: [0, 0, 0],
+    az: 0,
+    el: 0.22,
+  },
   stars: {
-    id: "stars", label: "کاوش ستاره‌ها (۱۰۰ ستاره)", dist: 17.5, min: 7.2, max: 54,
-    target: [0, 0, 0], az: 0.55, el: 0.14,
+    id: "stars",
+    label: "کاوش ستاره‌ها ",
+    dist: 17.5,
+    min: 7.2,
+    max: 54,
+    target: [0, 0, 0],
+    az: 0.55,
+    el: 0.14,
     note: "تمرکز سه‌بعدی روی یک ستاره؛ با چرخش ۳۶۰ درجه، ۹۹ ستاره‌ی دیگر را در فاصله واقعی ببینید و روی هرکدام کلیک کنید.",
   },
   galaxy: {
-    id: "galaxy", label: "راه شیری", dist: 14000, min: 1500, max: 32000,
-    target: [0, 0, 0], az: 0.3, el: 0.58,
+    id: "galaxy",
+    label: "راه شیری",
+    dist: 14000,
+    min: 1500,
+    max: 32000,
+    target: [0, 0, 0],
+    az: 0.3,
+    el: 0.58,
     note: "نمای مصور از شکل کهکشان",
   },
 };
 export const MODE_ORDER: ModeId[] = ["earth", "stars", "galaxy"];
 export const NEXT_MODE: Partial<Record<ModeId, ModeId>> = {
-  earth: "stars", stars: "galaxy",
+  earth: "stars",
+  stars: "galaxy",
 };
 
 export type SpaceObject = {
@@ -84,7 +106,13 @@ export function sunDirection(ms: number, out: THREE.Vector3) {
   const g = (357.528 + 0.9856003 * D) * RAD;
   const lam = L + (1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD;
   // دایره‌البروجی → استوایی (y = قطب شمال سماوی)
-  return out.set(Math.cos(lam), Math.sin(lam) * Math.sin(EPS), -Math.sin(lam) * Math.cos(EPS)).normalize();
+  return out
+    .set(
+      Math.cos(lam),
+      Math.sin(lam) * Math.sin(EPS),
+      -Math.sin(lam) * Math.cos(EPS),
+    )
+    .normalize();
 }
 
 /** جهت ماه از زمین (با شیب مداری ۵٫۱۴° نسبت به دایره‌البروج) */
@@ -104,7 +132,7 @@ export function moonDirection(ms: number, out: THREE.Vector3) {
 export function gmst(ms: number) {
   const D = daysSince(ms);
   const h = 18.697374558 + 24.06570982441908 * D;
-  return ((((h % 24) + 24) % 24) * 15) * RAD;
+  return (((h % 24) + 24) % 24) * 15 * RAD;
 }
 
 /* ---------------- سیارات (داده‌های NASA NSSDCA) ---------------- */
@@ -218,8 +246,10 @@ export const PLANETS: PlanetData[] = [
     dayFa: "۵۸٫۶ روز زمینی",
     diameterFa: "۴٬۸۷۹ کیلومتر",
     atmoFa: "اگزوسفر بسیار رقیق (سدیم، اکسیژن)",
-    missionCredit: "NASA/JPL/JHUAPL — MESSENGER (via Solar System Scope, CC BY 4.0)",
-    dataNote: "موزاییک رنگ طبیعی سطح بر پایه داده‌های واقعی فضاپیمای MESSENGER؛ بازتاب سطح با مدل لومل-سیلیگر برای اجرام بی‌هوا تنظیم شده است.",
+    missionCredit:
+      "NASA/JPL/JHUAPL — MESSENGER (via Solar System Scope, CC BY 4.0)",
+    dataNote:
+      "موزاییک رنگ طبیعی سطح بر پایه داده‌های واقعی فضاپیمای MESSENGER؛ بازتاب سطح با مدل لومل-سیلیگر برای اجرام بی‌هوا تنظیم شده است.",
   },
   {
     id: "venus",
@@ -260,8 +290,10 @@ export const PLANETS: PlanetData[] = [
     dayFa: "۲۴۳٫۰ روز (پس‌رو)",
     diameterFa: "۱۲٬۱۰۴ کیلومتر",
     atmoFa: "۹۶٫۵٪ CO₂ و ابرهای اسید سولفوریک",
-    missionCredit: "NASA/JPL Magellan & Mariner/Pioneer/Venus Express (CC BY 4.0)",
-    dataNote: "نمای ظاهری لایه‌ی ابرهای ضخیم و چرخش پس‌رو بر پایه مشاهدات NASA/ESA؛ هاله‌ی جوی مدل پراکندگی Mie تقریبی است.",
+    missionCredit:
+      "NASA/JPL Magellan & Mariner/Pioneer/Venus Express (CC BY 4.0)",
+    dataNote:
+      "نمای ظاهری لایه‌ی ابرهای ضخیم و چرخش پس‌رو بر پایه مشاهدات NASA/ESA؛ هاله‌ی جوی مدل پراکندگی Mie تقریبی است.",
   },
   {
     id: "earth",
@@ -304,8 +336,10 @@ export const PLANETS: PlanetData[] = [
     dayFa: "۲۳ ساعت و ۵۶ دقیقه",
     diameterFa: "۱۲٬۷۴۲ کیلومتر",
     atmoFa: "۷۸٪ نیتروژن، ۲۱٪ اکسیژن، ۱٪ آرگون",
-    missionCredit: "NASA Blue Marble (MODIS), Black Marble (DMSP/VIIRS) via Three.js",
-    dataNote: "نقشه‌ی سطح، برجستگی و بازتاب اقیانوس‌ها بر پایه داده‌های واقعی NASA است؛ پراکندگی Rayleigh/Mie جو مدل ریاضی نمایشی است.",
+    missionCredit:
+      "NASA Blue Marble (MODIS), Black Marble (DMSP/VIIRS) via Three.js",
+    dataNote:
+      "نقشه‌ی سطح، برجستگی و بازتاب اقیانوس‌ها بر پایه داده‌های واقعی NASA است؛ پراکندگی Rayleigh/Mie جو مدل ریاضی نمایشی است.",
   },
   {
     id: "mars",
@@ -346,7 +380,8 @@ export const PLANETS: PlanetData[] = [
     diameterFa: "۶٬۷۷۹ کیلومتر",
     atmoFa: "۹۵٪ CO₂ بسیار رقیق و غبار اکسید آهن",
     missionCredit: "NASA/JPL Viking & Mars Global Surveyor (MOLA) (CC BY 4.0)",
-    dataNote: "بافت سطح شامل کوه المپ، دره‌ی مارینر و کلاهک‌های قطبی واقعی است؛ غروب آبی-خاکستری نازک جو تقریبی و هنری-علمی است.",
+    dataNote:
+      "بافت سطح شامل کوه المپ، دره‌ی مارینر و کلاهک‌های قطبی واقعی است؛ غروب آبی-خاکستری نازک جو تقریبی و هنری-علمی است.",
   },
   {
     id: "jupiter",
@@ -386,8 +421,10 @@ export const PLANETS: PlanetData[] = [
     dayFa: "۹ ساعت و ۵۵ دقیقه",
     diameterFa: "۱۳۹٬۸۲۲ کیلومتر",
     atmoFa: "۹۰٪ هیدروژن، ۱۰٪ هلیوم و ابرهای آمونیاک",
-    missionCredit: "NASA/JPL Voyager, Cassini & Hubble (via Solar System Scope, CC BY 4.0)",
-    dataNote: "پخ‌شدگی قطبی (۰٫۰۶۵)، چرخش بسیار سریع و نوارهای ابری با لکه‌ی سرخ بزرگ مطابق داده‌های علمی واقعی است.",
+    missionCredit:
+      "NASA/JPL Voyager, Cassini & Hubble (via Solar System Scope, CC BY 4.0)",
+    dataNote:
+      "پخ‌شدگی قطبی (۰٫۰۶۵)، چرخش بسیار سریع و نوارهای ابری با لکه‌ی سرخ بزرگ مطابق داده‌های علمی واقعی است.",
   },
   {
     id: "saturn",
@@ -434,8 +471,10 @@ export const PLANETS: PlanetData[] = [
     dayFa: "۱۰ ساعت و ۳۹ دقیقه",
     diameterFa: "۱۱۶٬۴۶۴ کیلومتر",
     atmoFa: "۹۶٪ هیدروژن، ۳٪ هلیوم و مِه هیدروکربنی",
-    missionCredit: "NASA/JPL-Caltech/SSI — Cassini-Huygens (via Solar System Scope, CC BY 4.0)",
-    dataNote: "پخ‌شدگی قطبی محسوس (۰٫۰۹۸)، نسبت دقیق حلقه‌ها و سایه‌ی متقابل سیاره و حلقه بر پایه هندسه‌ی واقعی محاسبه می‌شود.",
+    missionCredit:
+      "NASA/JPL-Caltech/SSI — Cassini-Huygens (via Solar System Scope, CC BY 4.0)",
+    dataNote:
+      "پخ‌شدگی قطبی محسوس (۰٫۰۹۸)، نسبت دقیق حلقه‌ها و سایه‌ی متقابل سیاره و حلقه بر پایه هندسه‌ی واقعی محاسبه می‌شود.",
   },
   {
     id: "uranus",
@@ -479,8 +518,10 @@ export const PLANETS: PlanetData[] = [
     dayFa: "۱۷ ساعت و ۱۴ دقیقه (پس‌رو)",
     diameterFa: "۵۰٬۷۲۴ کیلومتر",
     atmoFa: "هیدروژن، هلیوم و ۲٫۳٪ متان",
-    missionCredit: "NASA/JPL Voyager 2 (via Solar System Scope, CC BY 4.0) — حلقه‌ها رویه‌ای",
-    dataNote: "رنگ فیروزه‌ای طبیعی ناشی از جذب قرمز توسط متان است؛ حلقه‌های بسیار کم‌نور اورانوس به‌صورت رویه‌ای بر اساس شعاع‌های Voyager 2 بازسازی شده‌اند.",
+    missionCredit:
+      "NASA/JPL Voyager 2 (via Solar System Scope, CC BY 4.0) — حلقه‌ها رویه‌ای",
+    dataNote:
+      "رنگ فیروزه‌ای طبیعی ناشی از جذب قرمز توسط متان است؛ حلقه‌های بسیار کم‌نور اورانوس به‌صورت رویه‌ای بر اساس شعاع‌های Voyager 2 بازسازی شده‌اند.",
   },
   {
     id: "neptune",
@@ -520,8 +561,10 @@ export const PLANETS: PlanetData[] = [
     dayFa: "۱۶ ساعت و ۷ دقیقه",
     diameterFa: "۴۹٬۲۴۴ کیلومتر",
     atmoFa: "هیدروژن، هلیوم، متان و ابرهای یخی سیروس",
-    missionCredit: "NASA/JPL Voyager 2 & Hubble (via Solar System Scope, CC BY 4.0)",
-    dataNote: "آبی ملایم‌تر و طبیعی‌تر مطابق کالیبراسیون مجدد ۲۰۲۵-۲۰۲۴ Voyager 2 و مشاهدات تلسکوپ هابل نمایش داده می‌شود.",
+    missionCredit:
+      "NASA/JPL Voyager 2 & Hubble (via Solar System Scope, CC BY 4.0)",
+    dataNote:
+      "آبی ملایم‌تر و طبیعی‌تر مطابق کالیبراسیون مجدد ۲۰۲۵-۲۰۲۴ Voyager 2 و مشاهدات تلسکوپ هابل نمایش داده می‌شود.",
   },
 ];
 
@@ -541,7 +584,12 @@ export function planetPos(p: PlanetData, out: THREE.Vector3, ms: number) {
   const d = daysSince(ms);
   const M = ((p.L0 - p.periDeg + (360 * d) / p.period) * RAD) % (Math.PI * 2);
   const E = solveKepler(M, p.ecc);
-  const nu = 2 * Math.atan2(Math.sqrt(1 + p.ecc) * Math.sin(E / 2), Math.sqrt(1 - p.ecc) * Math.cos(E / 2));
+  const nu =
+    2 *
+    Math.atan2(
+      Math.sqrt(1 + p.ecc) * Math.sin(E / 2),
+      Math.sqrt(1 - p.ecc) * Math.cos(E / 2),
+    );
 
   // فاصله در مدار بیضوی (حفظ نسبت خروج از مرکز واقعی روی شعاع فشرده‌شده)
   const rBase = orbitR(p.a);
@@ -567,7 +615,10 @@ export function planetPos(p: PlanetData, out: THREE.Vector3, ms: number) {
 }
 
 /** محاسبه‌ی نقاط دقیق مدار بیضوی شیب‌دار برای رسم خط مدار */
-export function planetOrbitPoints(p: PlanetData, segments = 256): THREE.Vector3[] {
+export function planetOrbitPoints(
+  p: PlanetData,
+  segments = 256,
+): THREE.Vector3[] {
   const pts: THREE.Vector3[] = [];
   const rBase = orbitR(p.a);
   const incl = p.inclDeg * RAD;
@@ -618,7 +669,12 @@ export type StarData = {
 export const starRadius = displayStarRadius;
 
 export const STARS: StarData[] = CATALOG_STARS.map((s) => {
-  const vec = starScenePosition(s, Date.UTC(2026, 11, 20), displayStarRadius, new THREE.Vector3());
+  const vec = starScenePosition(
+    s,
+    Date.UTC(2026, 11, 20),
+    displayStarRadius,
+    new THREE.Vector3(),
+  );
   return {
     id: s.id,
     objectId: s.id === "sun" ? "sol" : s.id,
@@ -657,9 +713,11 @@ export type TextureCredit = {
 export const TEXTURE_CREDITS: TextureCredit[] = [
   {
     body: "زمین (Earth)",
-    asset: "earth_day.jpg · earth_normal.jpg · earth_specular.jpg · earth_clouds.png · earth_night.png",
+    asset:
+      "earth_day.jpg · earth_normal.jpg · earth_specular.jpg · earth_clouds.png · earth_night.png",
     resolution: "2048×1024 / 1024×512",
-    source: "NASA Blue Marble (MODIS), SRTM/GEBCO, DMSP/VIIRS Black Marble (via Three.js)",
+    source:
+      "NASA Blue Marble (MODIS), SRTM/GEBCO, DMSP/VIIRS Black Marble (via Three.js)",
     license: "Public Domain (NASA)",
     kind: "scientific",
   },
@@ -683,7 +741,8 @@ export const TEXTURE_CREDITS: TextureCredit[] = [
     body: "زهره (Venus)",
     asset: "venus_atmosphere.jpg · venus.jpg",
     resolution: "2048×1024",
-    source: "NASA/JPL Magellan (رادار سطح) & Mariner/Pioneer/Venus Express (ابرها)",
+    source:
+      "NASA/JPL Magellan (رادار سطح) & Mariner/Pioneer/Venus Express (ابرها)",
     license: "CC BY 4.0",
     kind: "scientific",
   },
@@ -691,7 +750,8 @@ export const TEXTURE_CREDITS: TextureCredit[] = [
     body: "مریخ (Mars)",
     asset: "mars.jpg",
     resolution: "2048×1024",
-    source: "NASA/JPL Viking & Mars Global Surveyor (MOLA) (via Solar System Scope)",
+    source:
+      "NASA/JPL Viking & Mars Global Surveyor (MOLA) (via Solar System Scope)",
     license: "CC BY 4.0",
     kind: "scientific",
   },
@@ -699,7 +759,8 @@ export const TEXTURE_CREDITS: TextureCredit[] = [
     body: "مشتری (Jupiter)",
     asset: "jupiter.jpg",
     resolution: "2048×1024",
-    source: "NASA/JPL Voyager, Cassini-Huygens & Hubble (via Solar System Scope)",
+    source:
+      "NASA/JPL Voyager, Cassini-Huygens & Hubble (via Solar System Scope)",
     license: "CC BY 4.0",
     kind: "scientific",
   },
@@ -715,7 +776,8 @@ export const TEXTURE_CREDITS: TextureCredit[] = [
     body: "اورانوس (Uranus)",
     asset: "uranus.jpg · حلقه رویه‌ای",
     resolution: "2048×1024",
-    source: "NASA/JPL Voyager 2 (via Solar System Scope)؛ حلقه‌ها رویه‌ای بر اساس داده‌های Voyager 2",
+    source:
+      "NASA/JPL Voyager 2 (via Solar System Scope)؛ حلقه‌ها رویه‌ای بر اساس داده‌های Voyager 2",
     license: "CC BY 4.0 / Procedural",
     kind: "hybrid",
   },
@@ -739,7 +801,8 @@ export const TEXTURE_CREDITS: TextureCredit[] = [
     body: "کاتالوگ ۱۰۰ ستاره (RA/Dec، پارالاکس، Gaia DR3)",
     asset: "data/catalog/stars.json · starImages.json",
     resolution: "HIP-1/2 + DR3",
-    source: "ESA Gaia Archive TAP (Hipparcos-1/2 & Gaia DR3) + NASA Image Library + STScI/DSS2",
+    source:
+      "ESA Gaia Archive TAP (Hipparcos-1/2 & Gaia DR3) + NASA Image Library + STScI/DSS2",
     license: "ESA Open Data / Public Domain",
     kind: "scientific",
   },
@@ -747,7 +810,8 @@ export const TEXTURE_CREDITS: TextureCredit[] = [
     body: "بردارهای مداری ۸ سیاره",
     asset: "data/catalog/planets.json · /api/horizons",
     resolution: "J2000 Ecliptic",
-    source: "NASA/JPL Horizons API v1.2 (500@10 Heliocentric) & NASA NSSDCA Planetary Fact Sheet",
+    source:
+      "NASA/JPL Horizons API v1.2 (500@10 Heliocentric) & NASA NSSDCA Planetary Fact Sheet",
     license: "Public Domain (NASA/JPL)",
     kind: "scientific",
   },
@@ -792,7 +856,8 @@ export const OBJECTS: SpaceObject[] = [
     close: 3.9,
     catalogPlanetId: "earth",
     missionCredit: "NASA Blue Marble (MODIS), Black Marble, SRTM/GEBCO",
-    dataNote: "مدل سه‌بعدی شامل انحراف محور ۲۳٫۴°، پخ‌شدگی قطبی ۰٫۰۰۳۳۵، نقشه‌ی نرمال و Specular واقعی اقیانوس‌ها، سایه‌ی ابرها و جو Rayleigh/Mie.",
+    dataNote:
+      "مدل سه‌بعدی شامل انحراف محور ۲۳٫۴°، پخ‌شدگی قطبی ۰٫۰۰۳۳۵، نقشه‌ی نرمال و Specular واقعی اقیانوس‌ها، سایه‌ی ابرها و جو Rayleigh/Mie.",
     rows: [
       ["قطر استوایی", "۱۲٬۷۴۲ کیلومتر"],
       ["انحراف محور", "۲۳٫۴۴°"],
@@ -811,7 +876,8 @@ export const OBJECTS: SpaceObject[] = [
     color: "#c9c5bd",
     close: 1.45,
     missionCredit: "NASA/GSFC LRO (LROC & LOLA)",
-    dataNote: "تکسچر ۲K دهانه‌ها و دریاوارهای واقعی ماه با مدل پراکندگی لومل-سیلیگر (سنگ‌پوش بی‌هوا) و قفل گرانشی واقعی به سمت زمین.",
+    dataNote:
+      "تکسچر ۲K دهانه‌ها و دریاوارهای واقعی ماه با مدل پراکندگی لومل-سیلیگر (سنگ‌پوش بی‌هوا) و قفل گرانشی واقعی به سمت زمین.",
     rows: [
       ["فاصله از زمین", "۳۸۴٬۴۰۰ کیلومتر (فشرده)"],
       ["قطر", "۳٬۴۷۴ کیلومتر (۰٫۲۷۳ زمین)"],
@@ -845,12 +911,34 @@ export const OBJECTS: SpaceObject[] = [
         s.catalog_ids.hr ? `HR ${s.catalog_ids.hr}` : "",
         s.catalog_ids.gaia_dr3 ? `Gaia ${s.catalog_ids.gaia_dr3}` : "",
         s.catalog_ids.common ?? "",
-      ].join(" ").toLowerCase(),
+      ]
+        .join(" ")
+        .toLowerCase(),
       rows: [
-        ["شناسه کاتالوگ", s.catalog_ids.hip ? `HIP ${s.catalog_ids.hip}${s.catalog_ids.hd ? ` · HD ${s.catalog_ids.hd}` : ""}` : "Sol (مرکز)"],
-        ["مختصات سماوی", s.ra != null ? `${formatRA(s.ra)} / ${formatDec(s.dec)}` : "مبدأ منظومه"],
-        ["فاصله", s.id === "sun" ? "۰ pc (۱ AU از زمین)" : s.distance_ly != null ? `${fa(s.distance_ly, 2)} ± ${fa(s.distance_ly_err ?? 0, 2)} سال نوری` : "—"],
-        ["قدر ظاهری / طیف", `${fa(s.apparent_magnitude, 2)} · ${s.spectral_type ?? "—"}`],
+        [
+          "شناسه کاتالوگ",
+          s.catalog_ids.hip
+            ? `HIP ${s.catalog_ids.hip}${s.catalog_ids.hd ? ` · HD ${s.catalog_ids.hd}` : ""}`
+            : "Sol (مرکز)",
+        ],
+        [
+          "مختصات سماوی",
+          s.ra != null
+            ? `${formatRA(s.ra)} / ${formatDec(s.dec)}`
+            : "مبدأ منظومه",
+        ],
+        [
+          "فاصله",
+          s.id === "sun"
+            ? "۰ pc (۱ AU از زمین)"
+            : s.distance_ly != null
+              ? `${fa(s.distance_ly, 2)} ± ${fa(s.distance_ly_err ?? 0, 2)} سال نوری`
+              : "—",
+        ],
+        [
+          "قدر ظاهری / طیف",
+          `${fa(s.apparent_magnitude, 2)} · ${s.spectral_type ?? "—"}`,
+        ],
         ["دمای مؤثر", s.temperature ? `${fa(s.temperature, 0)} K` : "—"],
         ["صورت فلکی", s.constellation],
       ],
@@ -865,7 +953,10 @@ export const OBJECTS: SpaceObject[] = [
     kind: "موقعیت ما",
     color: "#ffd9a0",
     close: 1400,
-    rows: [["فاصله تا مرکز", "حدود ۲۷٬۰۰۰ سال نوری"], ["جایگاه", "بازوی جبار (Orion Spur)"]],
+    rows: [
+      ["فاصله تا مرکز", "حدود ۲۷٬۰۰۰ سال نوری"],
+      ["جایگاه", "بازوی جبار (Orion Spur)"],
+    ],
     pos: (out) => out.copy(GAL_SUN),
   },
   {
@@ -876,9 +967,14 @@ export const OBJECTS: SpaceObject[] = [
     kind: "سیاه‌چاله‌ی ابرپرجرم",
     color: "#ffcf8a",
     close: 2200,
-    rows: [["فاصله تا ما", "حدود ۲۷٬۰۰۰ سال نوری"], ["جرم", "حدود ۴ میلیون برابر خورشید"]],
+    rows: [
+      ["فاصله تا ما", "حدود ۲۷٬۰۰۰ سال نوری"],
+      ["جرم", "حدود ۴ میلیون برابر خورشید"],
+    ],
     pos: ORIGIN,
   },
 ];
 
-export const OBJECT_MAP: Record<string, SpaceObject> = Object.fromEntries(OBJECTS.map((o) => [o.id, o]));
+export const OBJECT_MAP: Record<string, SpaceObject> = Object.fromEntries(
+  OBJECTS.map((o) => [o.id, o]),
+);

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { ChevronLeft, ChevronRight, Gift, SlidersHorizontal, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Gift } from "lucide-react";
 import {
   CATALOG_PLANET_BY_ID,
   CATALOG_STARS,
@@ -20,7 +20,15 @@ import {
   type StarColorBucket,
   type StarDistanceBucket,
 } from "./catalog";
-import { MODES, MODE_ORDER, OBJECTS, OBJECT_MAP, SCIENTIFIC_VS_ARTISTIC, TEXTURE_CREDITS, fa } from "./data";
+import {
+  MODES,
+  MODE_ORDER,
+  OBJECTS,
+  OBJECT_MAP,
+  SCIENTIFIC_VS_ARTISTIC,
+  TEXTURE_CREDITS,
+  fa,
+} from "./data";
 import { GIFT_STATUS_LABEL, giftStore } from "./giftStore";
 import { SPEEDS, nav, type LiveHorizonsState } from "./nav";
 import StarDetailView from "./StarDetailView";
@@ -43,7 +51,11 @@ function safeHostname(url: string): string {
   }
 }
 
-const COLOR_OPTIONS: Array<{ id: StarColorBucket; label: string; hex?: string }> = [
+const COLOR_OPTIONS: Array<{
+  id: StarColorBucket;
+  label: string;
+  hex?: string;
+}> = [
   { id: "all", label: "همه" },
   { id: "blue", label: "آبی", hex: "#9bc4ff" },
   { id: "white", label: "سفید", hex: "#edf3ff" },
@@ -63,9 +75,12 @@ const DISTANCE_OPTIONS: Array<{ id: StarDistanceBucket; label: string }> = [
 ];
 
 function TopBar() {
-  useSyncExternalStore(giftStore.subscribe, giftStore.getVersion, giftStore.getVersion);
+  useSyncExternalStore(
+    giftStore.subscribe,
+    giftStore.getVersion,
+    giftStore.getVersion,
+  );
   const [q, setQ] = useState("");
-  const filtersActive = hasActiveFilters(nav.starFilters);
 
   const results = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -100,17 +115,15 @@ function TopBar() {
 
       <div className="ex-top-end">
         <div className="ex-search">
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="جست‌وجو: نام، HIP، HD، Gaia…"
-            aria-label="جست‌وجوی ستاره یا سیاره"
-          />
           {results.length > 0 && (
             <ul>
               {results.map((o) => {
-                const st = o.catalogStarId ? CATALOG_STAR_BY_ID[o.catalogStarId] : null;
-                const pl = o.catalogPlanetId ? CATALOG_PLANET_BY_ID[o.catalogPlanetId] : null;
+                const st = o.catalogStarId
+                  ? CATALOG_STAR_BY_ID[o.catalogStarId]
+                  : null;
+                const pl = o.catalogPlanetId
+                  ? CATALOG_PLANET_BY_ID[o.catalogPlanetId]
+                  : null;
                 const badge = st?.catalog_ids.hip
                   ? `HIP ${st.catalog_ids.hip}`
                   : pl
@@ -153,32 +166,6 @@ function TopBar() {
             </ul>
           )}
         </div>
-        <button
-          type="button"
-          className={`ex-credits-btn ex-filter-trigger${nav.filtersOpen || filtersActive ? " on" : ""}`}
-          onClick={() => nav.toggleFilters()}
-          aria-expanded={nav.filtersOpen}
-        >
-          <SlidersHorizontal size={14} />
-          <span>فیلتر ستاره‌ها</span>
-          {filtersActive && <i className="ex-active-dot" aria-hidden="true" />}
-        </button>
-        <button
-          type="button"
-          className={`ex-credits-btn ex-tour-trigger${nav.tourOpen || nav.activeTourId ? " on" : ""}`}
-          onClick={() => nav.toggleTourMenu()}
-          aria-expanded={nav.tourOpen}
-        >
-          تور راهنما
-        </button>
-        <button
-          type="button"
-          className="ex-credits-btn"
-          onClick={() => nav.setCreditsOpen(true)}
-          aria-label="منابع علمی و اعتبار تصاویر"
-        >
-          منابع علمی
-        </button>
         <Link href="/galaxy" className="ex-cta">
           هدیه دادن ستاره
         </Link>
@@ -188,8 +175,18 @@ function TopBar() {
 }
 
 function StarHoverTooltip() {
-  useSyncExternalStore(giftStore.subscribe, giftStore.getVersion, giftStore.getVersion);
-  if (!nav.hoverStar || nav.detailStarId || nav.intro || nav.hoverStar.starId === nav.focusStarId) return null;
+  useSyncExternalStore(
+    giftStore.subscribe,
+    giftStore.getVersion,
+    giftStore.getVersion,
+  );
+  if (
+    !nav.hoverStar ||
+    nav.detailStarId ||
+    nav.intro ||
+    nav.hoverStar.starId === nav.focusStarId
+  )
+    return null;
   const star = CATALOG_STAR_BY_ID[nav.hoverStar.starId];
   if (!star) return null;
 
@@ -202,9 +199,15 @@ function StarHoverTooltip() {
   return (
     <div className="ex-hover-tip" style={{ left, top }} role="tooltip">
       <div className="ex-hover-top">
-        <span className="ex-color-dot" style={{ background: star.color_hex }} aria-hidden="true" />
+        <span
+          className="ex-color-dot"
+          style={{ background: star.color_hex }}
+          aria-hidden="true"
+        />
         <strong>{star.name_fa}</strong>
-        {star.catalog_ids.hip != null && <small dir="ltr">HIP {star.catalog_ids.hip}</small>}
+        {star.catalog_ids.hip != null && (
+          <small dir="ltr">HIP {star.catalog_ids.hip}</small>
+        )}
       </div>
       <div className="ex-hover-en" dir="ltr">
         {star.name_en}
@@ -219,33 +222,27 @@ function StarHoverTooltip() {
               : "نامشخص"}
         </span>
         <span aria-hidden="true">·</span>
-        <span className={`ex-hover-status is-${status}`}>{GIFT_STATUS_LABEL[status]}</span>
+        <span className={`ex-hover-status is-${status}`}>
+          {GIFT_STATUS_LABEL[status]}
+        </span>
       </div>
     </div>
   );
 }
 
 function StarFilterDrawer() {
-  useSyncExternalStore(giftStore.subscribe, giftStore.getVersion, giftStore.getVersion);
+  useSyncExternalStore(
+    giftStore.subscribe,
+    giftStore.getVersion,
+    giftStore.getVersion,
+  );
   if (!nav.filtersOpen) return null;
   const f = nav.starFilters;
   const filtered = CATALOG_STARS.filter((s) => matchesStarFilters(s, f));
   const active = hasActiveFilters(f);
 
   return (
-    <aside className="ex-filter-drawer" role="dialog" aria-label="جست‌وجو و فیلتر ۱۰۰ ستاره">
-      <div className="ex-tour-menu-head">
-        <div>
-          <strong>جست‌وجو و فیلتر ستاره‌ها</strong>
-          <small>
-            {fa(filtered.length, 0)} از {fa(CATALOG_STARS.length, 0)} ستاره‌ی واقعی
-          </small>
-        </div>
-        <button type="button" className="ex-panel-close" aria-label="بستن" onClick={() => nav.toggleFilters(false)}>
-          <X size={18} />
-        </button>
-      </div>
-
+    <aside className="ex-filter-drawer" role="dialog">
       <div className="ex-filter-controls">
         <input
           type="search"
@@ -265,7 +262,13 @@ function StarFilterDrawer() {
                 className={f.color === c.id ? "on" : ""}
                 onClick={() => nav.setStarFilters({ color: c.id })}
               >
-                {c.hex && <i className="ex-color-dot" style={{ background: c.hex }} aria-hidden="true" />}
+                {c.hex && (
+                  <i
+                    className="ex-color-dot"
+                    style={{ background: c.hex }}
+                    aria-hidden="true"
+                  />
+                )}
                 {c.label}
               </button>
             ))}
@@ -309,7 +312,9 @@ function StarFilterDrawer() {
             className="ex-filter-select"
             aria-label="صورت فلکی"
             value={f.constellation}
-            onChange={(e) => nav.setStarFilters({ constellation: e.target.value })}
+            onChange={(e) =>
+              nav.setStarFilters({ constellation: e.target.value })
+            }
           >
             <option value="all">همه‌ی صورت‌های فلکی</option>
             {CONSTELLATIONS.map((c) => (
@@ -323,14 +328,20 @@ function StarFilterDrawer() {
             <input
               type="checkbox"
               checked={f.featuredOnly}
-              onChange={(e) => nav.setStarFilters({ featuredOnly: e.target.checked })}
+              onChange={(e) =>
+                nav.setStarFilters({ featuredOnly: e.target.checked })
+              }
             />
             <span>فقط شاخص‌ها</span>
           </label>
         </div>
 
         {active && (
-          <button type="button" className="ex-filter-reset" onClick={() => nav.resetStarFilters()}>
+          <button
+            type="button"
+            className="ex-filter-reset"
+            onClick={() => nav.resetStarFilters()}
+          >
             پاک کردن همه فیلترها
           </button>
         )}
@@ -352,18 +363,32 @@ function StarFilterDrawer() {
                 }}
               >
                 <div className="ex-filter-item-main">
-                  <span className="ex-color-dot" style={{ background: s.color_hex }} aria-hidden="true" />
+                  <span
+                    className="ex-color-dot"
+                    style={{ background: s.color_hex }}
+                    aria-hidden="true"
+                  />
                   <div>
                     <strong>{s.name_fa}</strong>
                     <small dir="ltr">
                       {s.name_en}
-                      {s.catalog_ids.hip != null ? ` · HIP ${s.catalog_ids.hip}` : ""}
+                      {s.catalog_ids.hip != null
+                        ? ` · HIP ${s.catalog_ids.hip}`
+                        : ""}
                     </small>
                   </div>
                 </div>
                 <div className="ex-filter-item-end">
-                  <span>{s.id === "sun" ? "۱ AU" : s.distance_ly != null ? `${fa(s.distance_ly, 0)} س‌ن` : "—"}</span>
-                  <small className={`ex-hover-status is-${status}`}>{GIFT_STATUS_LABEL[status]}</small>
+                  <span>
+                    {s.id === "sun"
+                      ? "۱ AU"
+                      : s.distance_ly != null
+                        ? `${fa(s.distance_ly, 0)} س‌ن`
+                        : "—"}
+                  </span>
+                  <small className={`ex-hover-status is-${status}`}>
+                    {GIFT_STATUS_LABEL[status]}
+                  </small>
                 </div>
               </button>
             );
@@ -386,9 +411,16 @@ function TourDrawer() {
       <div className="ex-tour-menu-head">
         <div>
           <strong>تورهای راهنمای کیهانی</strong>
-          <small>مسیرها صرفاً خطوط راهنمای گرافیکی هستند، نه مسیر فیزیکی سفر.</small>
+          <small>
+            مسیرها صرفاً خطوط راهنمای گرافیکی هستند، نه مسیر فیزیکی سفر.
+          </small>
         </div>
-        <button type="button" className="ex-panel-close" aria-label="بستن" onClick={() => nav.toggleTourMenu(false)}>
+        <button
+          type="button"
+          className="ex-panel-close"
+          aria-label="بستن"
+          onClick={() => nav.toggleTourMenu(false)}
+        >
           ×
         </button>
       </div>
@@ -434,16 +466,36 @@ function ActiveTourBar() {
           </span>
         </div>
         <div className="ex-tour-bar-actions">
-          <button type="button" onClick={() => nav.prevTourStop()} disabled={nav.flying} aria-label="ایستگاه قبلی">
+          <button
+            type="button"
+            onClick={() => nav.prevTourStop()}
+            disabled={nav.flying}
+            aria-label="ایستگاه قبلی"
+          >
             قبلی
           </button>
-          <button type="button" className="is-next" onClick={() => nav.nextTourStop()} disabled={nav.flying} aria-label="ایستگاه بعدی">
+          <button
+            type="button"
+            className="is-next"
+            onClick={() => nav.nextTourStop()}
+            disabled={nav.flying}
+            aria-label="ایستگاه بعدی"
+          >
             بعدی
           </button>
-          <button type="button" onClick={() => nav.home()} aria-label="بازگشت به نمای کلی">
+          <button
+            type="button"
+            onClick={() => nav.home()}
+            aria-label="بازگشت به نمای کلی"
+          >
             نمای کلی
           </button>
-          <button type="button" className="is-exit" onClick={() => nav.endTour()} aria-label="خروج از تور">
+          <button
+            type="button"
+            className="is-exit"
+            onClick={() => nav.endTour()}
+            aria-label="خروج از تور"
+          >
             خروج
           </button>
         </div>
@@ -484,18 +536,23 @@ function Intro() {
         برای همیشه.
       </h1>
       <p>
-        کیهان را زیر پایت ببین؛ از زمین تا نقشه‌ی ۱۰۰ ستاره‌ی واقعی و راه شیری. هر ستاره‌ای
-        که می‌بینی می‌تواند هدیه‌ی کسی باشد که دوستش داری.
+        کیهان را زیر پایت ببین؛ از زمین تا نقشه‌ی ستاره‌ی واقعی و راه شیری. هر
+        ستاره‌ای که می‌بینی می‌تواند هدیه‌ی کسی باشد که دوستش داری.
       </p>
       <div className="ex-intro-actions">
-        <button type="button" className="ex-btn ex-btn-primary" onClick={() => nav.begin()}>
+        <button
+          type="button"
+          className="ex-btn ex-btn-primary"
+          onClick={() => nav.begin()}
+        >
           شروع سفر
         </button>
-        <button type="button" className="ex-btn ex-btn-ghost" onClick={() => nav.flyToMode("stars", "sirius")}>
+        <button
+          type="button"
+          className="ex-btn ex-btn-ghost"
+          onClick={() => nav.flyToMode("stars", "sirius")}
+        >
           کاوش ستاره‌ها
-        </button>
-        <button type="button" className="ex-btn ex-btn-ghost" onClick={() => nav.startTour("showcase")}>
-          تور ویژه
         </button>
       </div>
       <small>نام‌گذاری ستاره‌ها جنبه‌ی نمادین و یادبود دارد.</small>
@@ -511,16 +568,29 @@ function PlanetCatalogDetails({ planet }: { planet: CatalogPlanet }) {
   const posVec: [number, number, number] | null = liveVec
     ? liveVec.pos
     : planet.position_vector
-      ? [planet.position_vector.x, planet.position_vector.y, planet.position_vector.z]
+      ? [
+          planet.position_vector.x,
+          planet.position_vector.y,
+          planet.position_vector.z,
+        ]
       : null;
   const velVec: [number, number, number] | null = liveVec
     ? liveVec.vel
     : planet.velocity_vector
-      ? [planet.velocity_vector.vx, planet.velocity_vector.vy, planet.velocity_vector.vz]
+      ? [
+          planet.velocity_vector.vx,
+          planet.velocity_vector.vy,
+          planet.velocity_vector.vz,
+        ]
       : null;
-  const epoch = liveVec && nav.liveHorizons ? nav.liveHorizons.epoch : planet.position_vector?.epoch ?? "—";
+  const epoch =
+    liveVec && nav.liveHorizons
+      ? nav.liveHorizons.epoch
+      : (planet.position_vector?.epoch ?? "—");
   const vecSource =
-    liveVec && nav.liveHorizons ? nav.liveHorizons.source : "NASA/JPL Horizons snapshot (planets.json)";
+    liveVec && nav.liveHorizons
+      ? nav.liveHorizons.source
+      : "NASA/JPL Horizons snapshot (planets.json)";
 
   async function refreshHorizons() {
     setLoading(true);
@@ -534,7 +604,9 @@ function PlanetCatalogDetails({ planet }: { planet: CatalogPlanet }) {
       }
       nav.setLiveHorizons(data);
     } catch {
-      setErr("دریافت زنده ناموفق بود؛ داده‌ی تأییدشده‌ی محلی نمایش داده می‌شود.");
+      setErr(
+        "دریافت زنده ناموفق بود؛ داده‌ی تأییدشده‌ی محلی نمایش داده می‌شود.",
+      );
     } finally {
       setLoading(false);
     }
@@ -603,8 +675,15 @@ function PlanetCatalogDetails({ planet }: { planet: CatalogPlanet }) {
         <small className="ex-vec-src" dir="ltr">
           {vecSource}
         </small>
-        <button type="button" className="ex-refresh-btn" onClick={refreshHorizons} disabled={loading}>
-          {loading ? "در حال دریافت از NASA/JPL…" : "به‌روزرسانی از JPL Horizons"}
+        <button
+          type="button"
+          className="ex-refresh-btn"
+          onClick={refreshHorizons}
+          disabled={loading}
+        >
+          {loading
+            ? "در حال دریافت از NASA/JPL…"
+            : "به‌روزرسانی از JPL Horizons"}
         </button>
         {err && <small className="ex-err-note">{err}</small>}
       </div>
@@ -627,11 +706,21 @@ function InfoPanel() {
   if (!obj || nav.intro || nav.detailStarId) return null;
   if (obj.catalogStarId && obj.layer === "stars") return null;
 
-  const planet = obj.catalogPlanetId ? CATALOG_PLANET_BY_ID[obj.catalogPlanetId] : null;
+  const planet = obj.catalogPlanetId
+    ? CATALOG_PLANET_BY_ID[obj.catalogPlanetId]
+    : null;
 
   return (
-    <aside className="ex-panel" style={{ "--c": obj.color } as React.CSSProperties}>
-      <button type="button" className="ex-panel-close" aria-label="بستن" onClick={() => nav.select(null)}>
+    <aside
+      className="ex-panel"
+      style={{ "--c": obj.color } as React.CSSProperties}
+    >
+      <button
+        type="button"
+        className="ex-panel-close"
+        aria-label="بستن"
+        onClick={() => nav.select(null)}
+      >
         ×
       </button>
       <span className="ex-chip">{obj.kind}</span>
@@ -652,11 +741,17 @@ function InfoPanel() {
         <div className="ex-panel-credit">
           <strong>منبع تصویر و داده</strong>
           <p dir="ltr">{obj.missionCredit}</p>
-          {obj.dataNote && <span className="ex-panel-note">{obj.dataNote}</span>}
+          {obj.dataNote && (
+            <span className="ex-panel-note">{obj.dataNote}</span>
+          )}
         </div>
       )}
       <div className="ex-panel-actions">
-        <button type="button" className="ex-btn ex-btn-ghost" onClick={() => nav.goTo(obj.id)}>
+        <button
+          type="button"
+          className="ex-btn ex-btn-ghost"
+          onClick={() => nav.goTo(obj.id)}
+        >
           سفر به اینجا
         </button>
         {obj.catalogStarId && (
@@ -674,24 +769,32 @@ function InfoPanel() {
 }
 
 function StarProximityHUD() {
-  useSyncExternalStore(giftStore.subscribe, giftStore.getVersion, giftStore.getVersion);
+  useSyncExternalStore(
+    giftStore.subscribe,
+    giftStore.getVersion,
+    giftStore.getVersion,
+  );
   const [failedStarId, setFailedStarId] = useState<string | null>(null);
 
   const star = nav.focusStarId ? CATALOG_STAR_BY_ID[nav.focusStarId] : null;
   const imgFailed = !!star && failedStarId === star.id;
 
   const ordered = useMemo(() => {
-    const filtered = CATALOG_STARS.filter((s) => matchesStarFilters(s, nav.starFilters));
+    const filtered = CATALOG_STARS.filter((s) =>
+      matchesStarFilters(s, nav.starFilters),
+    );
     if (star && filtered.some((s) => s.id === star.id)) return filtered;
     return CATALOG_STARS;
   }, [star]);
 
-  if (!star || nav.detailStarId || nav.intro || nav.mode !== "stars") return null;
+  if (!star || nav.detailStarId || nav.intro || nav.mode !== "stars")
+    return null;
 
   const status = giftStore.getStatus(star.id);
   const canGift = status === "available" || status === "reserved";
   const idx = ordered.findIndex((s) => s.id === star.id);
-  const prevStar = idx >= 0 ? ordered[(idx - 1 + ordered.length) % ordered.length] : null;
+  const prevStar =
+    idx >= 0 ? ordered[(idx - 1 + ordered.length) % ordered.length] : null;
   const nextStar = idx >= 0 ? ordered[(idx + 1) % ordered.length] : null;
 
   const distLabel =
@@ -732,16 +835,25 @@ function StarProximityHUD() {
 
         <div className="ex-prox-title">
           <div className="ex-prox-name-row">
-            <span className="ex-color-dot" style={{ background: star.color_hex }} aria-hidden="true" />
+            <span
+              className="ex-color-dot"
+              style={{ background: star.color_hex }}
+              aria-hidden="true"
+            />
             <strong>{star.name_fa}</strong>
-            <span className={`ex-hover-status is-${status}`}>{GIFT_STATUS_LABEL[status]}</span>
+            <span className={`ex-hover-status is-${status}`}>
+              {GIFT_STATUS_LABEL[status]}
+            </span>
           </div>
           <small dir="ltr" className="ex-prox-en">
             {star.name_en}
-            {star.catalog_ids.hip != null ? ` · HIP ${star.catalog_ids.hip}` : ""}
+            {star.catalog_ids.hip != null
+              ? ` · HIP ${star.catalog_ids.hip}`
+              : ""}
           </small>
           <span className="ex-prox-src">
-            {IMAGE_TYPE_LABEL[star.image_type]} · <span dir="ltr">{star.image_source}</span>
+            {IMAGE_TYPE_LABEL[star.image_type]} ·{" "}
+            <span dir="ltr">{star.image_source}</span>
           </span>
         </div>
       </div>
@@ -757,7 +869,11 @@ function StarProximityHUD() {
         </div>
         <div>
           <dt>دما</dt>
-          <dd dir="ltr">{star.temperature != null ? `${star.temperature.toLocaleString("en-US")} K` : "—"}</dd>
+          <dd dir="ltr">
+            {star.temperature != null
+              ? `${star.temperature.toLocaleString("en-US")} K`
+              : "—"}
+          </dd>
         </div>
         <div>
           <dt>قدر ظاهری</dt>
@@ -787,7 +903,9 @@ function StarProximityHUD() {
           <button
             type="button"
             className="ex-prox-btn is-gift"
-            onClick={() => nav.openStarDetail(star.id, { skipFly: true, scrollTo: "gift" })}
+            onClick={() =>
+              nav.openStarDetail(star.id, { skipFly: true, scrollTo: "gift" })
+            }
           >
             <Gift size={13} />
             <span>هدیه دادن</span>
@@ -801,12 +919,18 @@ function StarProximityHUD() {
           className="ex-prox-nav-btn"
           disabled={!prevStar}
           onClick={() => prevStar && nav.flyToStar(prevStar.id)}
-          aria-label={prevStar ? `ستاره قبلی: ${prevStar.name_fa}` : "ستاره قبلی"}
+          aria-label={
+            prevStar ? `ستاره قبلی: ${prevStar.name_fa}` : "ستاره قبلی"
+          }
         >
           <ChevronRight size={14} />
           <span>قبلی</span>
         </button>
-        <button type="button" className="ex-prox-exit" onClick={() => nav.exitStarFocus()}>
+        <button
+          type="button"
+          className="ex-prox-exit"
+          onClick={() => nav.exitStarFocus()}
+        >
           نمای راه شیری
         </button>
         <button
@@ -814,7 +938,9 @@ function StarProximityHUD() {
           className="ex-prox-nav-btn"
           disabled={!nextStar}
           onClick={() => nextStar && nav.flyToStar(nextStar.id)}
-          aria-label={nextStar ? `ستاره بعدی: ${nextStar.name_fa}` : "ستاره بعدی"}
+          aria-label={
+            nextStar ? `ستاره بعدی: ${nextStar.name_fa}` : "ستاره بعدی"
+          }
         >
           <span>بعدی</span>
           <ChevronLeft size={14} />
@@ -846,10 +972,19 @@ function TimeBar() {
     <div className="ex-time">
       <Clock />
       <div className="ex-time-btns">
-        <button type="button" onClick={() => nav.toggleReverse()} className={nav.reverse ? "on" : ""} aria-label="معکوس">
+        <button
+          type="button"
+          onClick={() => nav.toggleReverse()}
+          className={nav.reverse ? "on" : ""}
+          aria-label="معکوس"
+        >
           ⇄
         </button>
-        <button type="button" onClick={() => nav.togglePause()} aria-label={nav.paused ? "ادامه" : "توقف"}>
+        <button
+          type="button"
+          onClick={() => nav.togglePause()}
+          aria-label={nav.paused ? "ادامه" : "توقف"}
+        >
           {nav.paused ? "▶" : "❚❚"}
         </button>
         {SPEEDS.map((s, i) => (
@@ -862,7 +997,11 @@ function TimeBar() {
             {s.label}
           </button>
         ))}
-        <button type="button" onClick={() => nav.home()} aria-label="بازگشت به نمای اصلی">
+        <button
+          type="button"
+          onClick={() => nav.home()}
+          aria-label="بازگشت به نمای اصلی"
+        >
           ⌖
         </button>
       </div>
@@ -873,12 +1012,24 @@ function TimeBar() {
 function CreditsModal() {
   if (!nav.creditsOpen) return null;
   return (
-    <div className="ex-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ex-credits-title">
+    <div
+      className="ex-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ex-credits-title"
+    >
       <div className="ex-modal">
         <div className="ex-modal-head">
           <div>
-            <span className="ex-chip" style={{ "--c": "#ffcf8a" } as React.CSSProperties}>شفافیت علمی و اعتبار منابع</span>
-            <h2 id="ex-credits-title">منابع NASA / JPL / ESA و تفکیک داده از جلوه‌ی بصری</h2>
+            <span
+              className="ex-chip"
+              style={{ "--c": "#ffcf8a" } as React.CSSProperties}
+            >
+              شفافیت علمی و اعتبار منابع
+            </span>
+            <h2 id="ex-credits-title">
+              منابع NASA / JPL / ESA و تفکیک داده از جلوه‌ی بصری
+            </h2>
           </div>
           <button
             type="button"
@@ -924,10 +1075,15 @@ function CreditsModal() {
               {TEXTURE_CREDITS.map((c) => (
                 <tr key={c.body}>
                   <td>
-                    <span className={`ex-kind-dot is-${c.kind}`} aria-hidden="true" />
+                    <span
+                      className={`ex-kind-dot is-${c.kind}`}
+                      aria-hidden="true"
+                    />
                     {c.body}
                   </td>
-                  <td dir="ltr" className="ex-mono">{c.asset}</td>
+                  <td dir="ltr" className="ex-mono">
+                    {c.asset}
+                  </td>
                   <td>{c.source}</td>
                   <td dir="ltr">{c.license}</td>
                 </tr>
@@ -937,10 +1093,14 @@ function CreditsModal() {
         </div>
 
         <p className="ex-modal-foot">
-          داده‌های کاتالوگ ۱۰۰ ستاره از <span dir="ltr">ESA Gaia Archive (Hipparcos-1, Hipparcos-2 &amp; Gaia DR3)</span>،
-          تصاویر واقعی از <span dir="ltr">NASA/ESA/Hubble/Spitzer</span> و برش‌های رنگی{" "}
-          <span dir="ltr">CDS DSS2 (HiPS2FITS)</span>، بردارهای مداری ۸ سیاره از{" "}
-          <span dir="ltr">NASA/JPL Horizons API</span> و مشخصات فیزیکی از <span dir="ltr">NASA NSSDCA</span> استخراج شده‌اند.
+          داده‌های کاتالوگ ۱۰۰ ستاره از{" "}
+          <span dir="ltr">
+            ESA Gaia Archive (Hipparcos-1, Hipparcos-2 &amp; Gaia DR3)
+          </span>
+          ، تصاویر واقعی از <span dir="ltr">NASA/ESA/Hubble/Spitzer</span> و
+          برش‌های رنگی <span dir="ltr">CDS DSS2 (HiPS2FITS)</span>، بردارهای
+          مداری ۸ سیاره از <span dir="ltr">NASA/JPL Horizons API</span> و مشخصات
+          فیزیکی از <span dir="ltr">NASA NSSDCA</span> استخراج شده‌اند.
         </p>
       </div>
     </div>
@@ -962,19 +1122,33 @@ export default function ExplorerUI() {
       <StarHoverTooltip />
       <ActiveTourBar />
       <TimeBar />
-      {!nav.intro && !nav.activeTourId && !nav.detailStarId && !nav.focusStarId && note && (
-        <div className="ex-note">
-          {note}
-          {nav.mode === "stars" && (
-            <button type="button" className="ex-note-link" onClick={() => nav.setCreditsOpen(true)}>
-              جزئیات منابع
-            </button>
-          )}
-        </div>
-      )}
-      {!nav.intro && !nav.interacted && !nav.activeTourId && !nav.detailStarId && !nav.focusStarId && (
-        <div className="ex-hint">بکشید تا بچرخد · اسکرول برای زوم · روی هر ستاره کلیک کنید</div>
-      )}
+      {!nav.intro &&
+        !nav.activeTourId &&
+        !nav.detailStarId &&
+        !nav.focusStarId &&
+        note && (
+          <div className="ex-note">
+            {note}
+            {nav.mode === "stars" && (
+              <button
+                type="button"
+                className="ex-note-link"
+                onClick={() => nav.setCreditsOpen(true)}
+              >
+                جزئیات منابع
+              </button>
+            )}
+          </div>
+        )}
+      {!nav.intro &&
+        !nav.interacted &&
+        !nav.activeTourId &&
+        !nav.detailStarId &&
+        !nav.focusStarId && (
+          <div className="ex-hint">
+            بکشید تا بچرخد · اسکرول برای زوم · روی هر ستاره کلیک کنید
+          </div>
+        )}
       <StarDetailView />
       <CreditsModal />
       <div className={`ex-warp${nav.warp ? " on" : ""}`} aria-hidden="true" />
