@@ -73,12 +73,12 @@
 }
 
 :root {
-  --background: #04060c;
-  --surface: #0a101c;
-  --gold: #ffcf8a;
+  --background: #020308;
+  --surface: #070b16;
+  --gold: #ffddaa;
   --accent: #6ea8ff;
-  --text: #e7ecf5;
-  --muted: #93a0b8;
+  --text: #eef2fa;
+  --muted: #96a4be;
 }
 
 @theme inline {
