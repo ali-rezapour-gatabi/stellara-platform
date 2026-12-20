@@ -114,7 +114,37 @@ function TopBar() {
       </nav>
 
       <div className="ex-top-end">
+        {nav.mode === "solar" && (
+          <button
+            type="button"
+            className="ex-cta"
+            onClick={() => nav.toggleTrueScale()}
+          >
+            {nav.trueScale ? "مقیاس نمایشی" : "نسبت واقعی شعاع"}
+          </button>
+        )}
+        <button
+          type="button"
+          className="ex-cta"
+          onClick={() => nav.toggleFilters()}
+        >
+          ۱۰۰ ستاره
+        </button>
+        <button
+          type="button"
+          className="ex-cta"
+          onClick={() => nav.toggleTourMenu()}
+        >
+          تورها
+        </button>
         <div className="ex-search">
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="جست‌وجوی ستاره یا سیاره…"
+            aria-label="جست‌وجوی ستاره یا سیاره"
+          />
           {results.length > 0 && (
             <ul>
               {results.map((o) => {
@@ -128,7 +158,7 @@ function TopBar() {
                   ? `HIP ${st.catalog_ids.hip}`
                   : pl
                     ? `JPL ${pl.jpl_command_id}`
-                    : o.id === "sol"
+                    : o.id === "sol" || o.id === "sun"
                       ? "Sol"
                       : null;
                 const gStatus = st ? giftStore.getStatus(st.id) : null;

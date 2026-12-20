@@ -207,6 +207,8 @@ class Nav {
       window.clearTimeout(this.detailTimer);
       this.detailTimer = null;
     }
+    this.flying = false;
+    this.warp = false;
   }
 
   private saveCameraSnapshotIfNeeded() {
@@ -282,13 +284,15 @@ class Nav {
     while (deltaAz > Math.PI) deltaAz -= Math.PI * 2;
     while (deltaAz < -Math.PI) deltaAz += Math.PI * 2;
 
+    this.flying = true;
+    this.warp = true;
     this.emit();
     const proxy = { az: this.goal.az, el: this.goal.el, logd: this.goal.logd };
     this.flyTween = gsap.to(proxy, {
       az: this.goal.az + deltaAz,
       el: targetEl,
       logd: targetLogd,
-      duration: 1.15,
+      duration: 1.55,
       ease: "power3.inOut",
       onUpdate: () => {
         this.goal.az = proxy.az;
@@ -297,8 +301,17 @@ class Nav {
       },
       onComplete: () => {
         this.flyTween = null;
+        this.warp = false;
+        this.flying = false;
+        this.emit();
       },
     });
+    // Fade warp veil slightly before arrival so user watches the spaceship brake smoothly up to the star
+    this.detailTimer = window.setTimeout(() => {
+      this.warp = false;
+      this.detailTimer = null;
+      this.emit();
+    }, 520);
   }
 
   exitStarFocus() {

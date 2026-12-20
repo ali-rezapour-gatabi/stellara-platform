@@ -12,7 +12,7 @@
   inset: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-vazir), Tahoma, "Segoe UI", system-ui, sans-serif;
+  font-family: "Dana", Tahoma, "Segoe UI", system-ui, sans-serif;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -389,7 +389,7 @@
 .ex-label {
   --c: #eaf0ff;
   white-space: nowrap;
-  font-family: var(--font-vazir), Tahoma, sans-serif;
+  font-family: "Dana", Tahoma, sans-serif;
   font-size: 0.8rem;
   color: var(--c);
   text-align: center;
@@ -419,13 +419,14 @@
   opacity: 0;
   background: radial-gradient(
     circle at center,
-    rgba(120, 150, 255, 0.35),
-    #04060c 70%
+    transparent 24%,
+    rgba(110, 155, 255, 0.22) 64%,
+    rgba(6, 10, 24, 0.72) 100%
   );
-  transition: opacity 0.55s ease;
+  transition: opacity 0.45s ease;
 }
 .ex-warp.on {
-  opacity: 0.96;
+  opacity: 0.78;
 }
 
 .ex-loader {
