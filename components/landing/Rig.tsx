@@ -13,6 +13,7 @@ export default function Rig() {
   const size = useThree((s) => s.size);
   const bg = useRef<THREE.Group>(null);
   const center = useRef(new THREE.Vector3());
+  const projRef = useRef({ fov: -1, near: -1, far: -1 });
   const mode = useNavSelector((n) => n.mode);
 
   // ورودی کاربر: چرخش آزاد ۳۶۰ درجه با کشیدن، زوم نرم با اسکرول/پینچ
@@ -107,12 +108,24 @@ export default function Rig() {
       c.z + Math.cos(cur.az) * ce * dist,
     );
     camera.lookAt(c);
-    camera.fov = cur.fov;
 
     // Near/far planes tuned for deep-space precision and zero clipping into star surfaces
-    camera.near = Math.max(0.15, Math.min(dist * 0.025, 2.0));
-    camera.far = Math.max(dist * 12 + 18000, 32000);
-    camera.updateProjectionMatrix();
+    const nextNear = Math.max(0.15, Math.min(dist * 0.025, 2.0));
+    const nextFar = Math.max(dist * 12 + 18000, 32000);
+    const prev = projRef.current;
+    if (
+      Math.abs(cur.fov - prev.fov) > 1e-3 ||
+      Math.abs(nextNear - prev.near) > 1e-3 ||
+      Math.abs(nextFar - prev.far) > 1e-3
+    ) {
+      camera.fov = cur.fov;
+      camera.near = nextNear;
+      camera.far = nextFar;
+      camera.updateProjectionMatrix();
+      prev.fov = cur.fov;
+      prev.near = nextNear;
+      prev.far = nextFar;
+    }
 
     bg.current?.position.copy(camera.position);
   }, -2);

@@ -72,11 +72,10 @@ export const MODES: Record<ModeId, ModeCfg> = {
     note: "نمای مصور از شکل کهکشان",
   },
 };
-export const MODE_ORDER: ModeId[] = ["earth", "solar", "stars", "galaxy"];
+export const MODE_ORDER: ModeId[] = ["earth", "solar", "stars"];
 export const NEXT_MODE: Partial<Record<ModeId, ModeId>> = {
   earth: "solar",
   solar: "stars",
-  stars: "galaxy",
 };
 
 export type SpaceObject = {
