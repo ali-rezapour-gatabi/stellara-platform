@@ -882,7 +882,7 @@ export const OBJECTS: SpaceObject[] = [
       latin: s.name_en,
       kind: s.id === "sun" ? "ستاره‌ی مبدأ (خورشید)" : "ستاره‌ی کاتالوگ",
       color: s.color_hex,
-      close: s.id === "sun" ? 28 : 22,
+      close: Math.max(displayStarSize(s) * 4.2, 10),
       gift: s.id !== "sun",
       catalogStarId: s.id,
       missionCredit: s.image_source,
