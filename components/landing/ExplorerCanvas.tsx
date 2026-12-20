@@ -14,6 +14,16 @@ import { OBJECT_MAP } from "./data";
 import { nav } from "./nav";
 import { useNavSelector } from "./useNav";
 
+// @react-three/fiber 9.x still creates `new THREE.Clock()` internally, and three r183+
+// warns that Clock is deprecated in favor of Timer. Filter out only that warning and
+// forward all other three.js log/warn/error calls to the browser console.
+if (typeof window !== "undefined") {
+  THREE.setConsoleFunction((type, message, ...params) => {
+    if (type === "warn" && message.includes("Clock: This module has been deprecated")) return;
+    console[type](message, ...params);
+  });
+}
+
 function ReadySignal({ onReady }: { onReady: () => void }) {
   const n = useRef(0);
   useFrame(() => {
