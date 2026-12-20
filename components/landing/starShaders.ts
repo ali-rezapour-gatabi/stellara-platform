@@ -847,7 +847,7 @@ export function makeDebrisDiskMaterial(disk: StarDisk, seed: number) {
     side: THREE.DoubleSide,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    toneMapped: false,
+    toneMapped: true,
   });
 }
 
@@ -909,4 +909,256 @@ export function makeDiskRingGeo(inner: number, outer: number, segs = 96) {
   }
   g.rotateX(-Math.PI / 2);
   return g;
+}
+
+/**
+ * GPU-instanced animated photosphere shader for ALL 100 catalog stars.
+ * Ensures every star shows boiling plasma granulation, spots, limb darkening,
+ * and accurate spectral colors from frame 1 — zero hover required.
+ */
+export function makeInstancedPhotosphereMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+    },
+    vertexShader: /* glsl */ `
+      attribute float aSeed;
+      attribute float aGranScale;
+      attribute vec3 aCoolColor;
+      attribute vec3 aBaseColor;
+      attribute vec3 aHotColor;
+      attribute vec3 aLimbColor;
+      attribute float aBoost;
+
+      varying vec3 vObjPos;
+      varying vec3 vNormalV;
+      varying vec3 vViewPos;
+      varying float vSeed;
+      varying float vGranScale;
+      varying vec3 vCoolColor;
+      varying vec3 vBaseColor;
+      varying vec3 vHotColor;
+      varying vec3 vLimbColor;
+      varying float vBoost;
+
+      void main() {
+        vObjPos = normalize(position);
+        vSeed = aSeed;
+        vGranScale = aGranScale;
+        vCoolColor = aCoolColor;
+        vBaseColor = aBaseColor;
+        vHotColor = aHotColor;
+        vLimbColor = aLimbColor;
+        vBoost = aBoost;
+
+        vec4 worldPos = modelMatrix * instanceMatrix * vec4(position, 1.0);
+        vec4 mvPos = viewMatrix * worldPos;
+        vViewPos = -mvPos.xyz;
+        mat3 instN = mat3(modelMatrix) * mat3(instanceMatrix);
+        vNormalV = normalize(mat3(viewMatrix) * instN * normal);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+
+      varying vec3 vObjPos;
+      varying vec3 vNormalV;
+      varying vec3 vViewPos;
+      varying float vSeed;
+      varying float vGranScale;
+      varying vec3 vCoolColor;
+      varying vec3 vBaseColor;
+      varying vec3 vHotColor;
+      varying vec3 vLimbColor;
+      varying float vBoost;
+
+      ${GLSL_NOISE}
+
+      void main() {
+        vec3 p = vObjPos;
+        vec3 N = normalize(vNormalV);
+        vec3 V = normalize(vViewPos);
+        float ndv = clamp(dot(N, V), 0.0, 1.0);
+
+        float t = uTime * 0.08 + vSeed * 0.13;
+        vec3 flow = vec3(t * 0.45, -t * 0.22, t * 0.31);
+
+        // Two-octave boiling plasma granulation
+        float g1 = fbm(p * vGranScale + flow + vec3(vSeed * 0.07));
+        float g2 = fbm(p * (vGranScale * 2.2) - flow * 0.7 + vec3(-vSeed * 0.11));
+        float plasma = clamp(g1 * 0.65 + g2 * 0.35, 0.0, 1.0);
+
+        // Magnetic starspots & subtle bright faculae
+        float spotMask = smoothstep(0.68, 0.88, fbm(p * 2.4 + vec3(vSeed * 0.19, t * 0.06, -vSeed * 0.09)));
+
+        // Thermal color ramp
+        vec3 col = mix(vCoolColor, vBaseColor, smoothstep(0.18, 0.56, plasma));
+        col = mix(col, vHotColor, smoothstep(0.58, 0.92, plasma));
+        col = mix(col, vCoolColor * 0.58, spotMask * 0.55);
+
+        // Limb darkening toward edge + soft glowing chromospheric rim
+        float limb = pow(ndv, 0.52);
+        col = mix(vLimbColor, col, limb);
+        float rim = pow(1.0 - ndv, 3.0);
+        col += vHotColor * rim * 0.22;
+
+        // Controlled HDR output tailored for ACES Filmic tone mapping
+        float hotPeak = smoothstep(0.76, 1.0, plasma) * (1.0 - spotMask * 0.5);
+        col = col * (0.88 + hotPeak * 0.36) * vBoost;
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+    toneMapped: true,
+  });
+}
+
+/**
+ * GPU-instanced volumetric corona sphere (BackSide additive) for ALL 100 stars.
+ */
+export function makeInstancedCoronaMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+    },
+    vertexShader: /* glsl */ `
+      attribute float aSeed;
+      attribute vec3 aCoronaColor;
+      attribute float aBoost;
+
+      varying vec3 vObjPos;
+      varying vec3 vNormalV;
+      varying vec3 vViewPos;
+      varying float vSeed;
+      varying vec3 vCoronaColor;
+      varying float vBoost;
+
+      void main() {
+        vObjPos = normalize(position);
+        vSeed = aSeed;
+        vCoronaColor = aCoronaColor;
+        vBoost = aBoost;
+
+        vec4 worldPos = modelMatrix * instanceMatrix * vec4(position, 1.0);
+        vec4 mvPos = viewMatrix * worldPos;
+        vViewPos = -mvPos.xyz;
+        mat3 instN = mat3(modelMatrix) * mat3(instanceMatrix);
+        vNormalV = normalize(mat3(viewMatrix) * instN * normal);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+
+      varying vec3 vObjPos;
+      varying vec3 vNormalV;
+      varying vec3 vViewPos;
+      varying float vSeed;
+      varying vec3 vCoronaColor;
+      varying float vBoost;
+
+      ${GLSL_NOISE}
+
+      void main() {
+        vec3 N = normalize(vNormalV);
+        vec3 V = normalize(vViewPos);
+        // BackSide sphere: center behind star has -N·V near 1, outer limb near 0
+        float core = clamp(dot(-N, V), 0.0, 1.0);
+        float streamer = fbm(vObjPos * 3.8 + vec3(uTime * 0.09 + vSeed * 0.17, -uTime * 0.06, vSeed * 0.05));
+        float halo = pow(core, 3.2) * (0.48 + streamer * 0.38) * vBoost;
+        gl_FragColor = vec4(vCoronaColor * halo * 1.15, clamp(halo, 0.0, 0.72));
+      }
+    `,
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: true,
+  });
+}
+
+/**
+ * GPU-instanced camera-facing starlight beacon / diffraction flare quad.
+ * Fades completely at close range so the photosphere stays razor-sharp,
+ * and grows gracefully at vast distances so every distant star shines in its true color.
+ */
+export function makeInstancedFlareMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+    },
+    vertexShader: /* glsl */ `
+      attribute vec3 aWorldPos;
+      attribute vec3 aFlareColor;
+      attribute float aFlareSize;
+      attribute float aFlareBoost;
+      attribute float aSeed;
+
+      varying vec2 vUv;
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vSeed;
+
+      void main() {
+        vUv = uv;
+        vColor = aFlareColor;
+        vSeed = aSeed;
+
+        vec3 toCam = cameraPosition - aWorldPos;
+        float camDist = length(toCam);
+
+        // Hide flare completely inside close proximity so surface detail never washes out
+        float farFade = smoothstep(aFlareSize * 1.35, aFlareSize * 3.2, camDist);
+
+        // Slight angular floor so distant catalog stars remain cinematic clickable jewels
+        float angScale = camDist * 0.048 * (0.58 + 0.55 * aFlareBoost);
+        float quadSize = max(aFlareSize * 2.2, min(angScale, aFlareSize * 46.0));
+
+        vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+        vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+        vec3 wp = aWorldPos + (right * position.x + up * position.y) * quadSize;
+
+        // Subtle atmospheric/optical twinkle feel scaled down for realism
+        vAlpha = farFade * (0.72 + 0.28 * aFlareBoost);
+        gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+
+      varying vec2 vUv;
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vSeed;
+
+      void main() {
+        if (vAlpha <= 0.005) discard;
+        vec2 c = vUv * 2.0 - 1.0;
+        float r = length(c);
+        if (r > 1.0) discard;
+
+        // Soft glowing core + broad atmospheric scatter
+        float core = exp(-r * r * 52.0);
+        float mid = exp(-r * r * 11.5) * 0.52;
+        float outer = pow(max(0.0, 1.0 - r), 3.4) * 0.16;
+
+        // Delicate 4-point optical diffraction spikes
+        float sx = exp(-abs(c.y) * 58.0) * pow(max(0.0, 1.0 - abs(c.x)), 2.2);
+        float sy = exp(-abs(c.x) * 58.0) * pow(max(0.0, 1.0 - abs(c.y)), 2.2);
+        float spikes = (sx + sy) * 0.26;
+
+        float twinkle = 0.94 + 0.06 * sin(uTime * 1.6 + vSeed * 19.0);
+        float lum = (core * 1.32 + mid + outer + spikes) * twinkle * vAlpha;
+
+        vec3 col = mix(vColor, vec3(1.0, 0.98, 0.96), clamp(core * 0.72, 0.0, 1.0));
+        gl_FragColor = vec4(col * lum, clamp(lum, 0.0, 0.95));
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.AdditiveBlending,
+    toneMapped: true,
+  });
 }

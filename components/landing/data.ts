@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import {
-  CATALOG_PLANET_BY_ID,
   CATALOG_STARS,
   displayStarRadius,
   displayStarSize,
@@ -14,7 +13,7 @@ import {
    (https://nssdc.gsfc.nasa.gov/planetary/factsheet/)
    تفکیک صریح بین داده‌های علمی واقعی و فشرده‌سازی/جلوه‌های بصری
 ============================================================ */
-export type ModeId = "earth" | "solar" | "stars" | "galaxy";
+export type ModeId = "earth" | "stars" | "galaxy";
 
 export type ModeCfg = {
   id: ModeId;
@@ -30,15 +29,10 @@ export type ModeCfg = {
 
 export const MODES: Record<ModeId, ModeCfg> = {
   earth: { id: "earth", label: "زمین", dist: 3.9, min: 1.55, max: 70, target: [0, 0, 0], az: 0, el: 0.22 },
-  solar: {
-    id: "solar", label: "منظومه‌ی شمسی", dist: 820, min: 30, max: 1600,
-    target: [0, 0, 0], az: 0.62, el: 0.68,
-    note: "فاصله‌های مداری فشرده شده‌اند؛ مشخصات فیزیکی از NASA NSSDCA و بردارهای مرجع از NASA/JPL Horizons است.",
-  },
   stars: {
-    id: "stars", label: "نقشه‌ی ستاره‌ها (۱۰۰ ستاره)", dist: 165, min: 4.5, max: 3600,
-    target: [0, 0, 0], az: 0.68, el: 0.16,
-    note: "۱۰۰ ستاره‌ی واقعی از Hipparcos-1/2 و Gaia DR3؛ جهت و مختصات Cartesian سه‌بعدی واقعی با مقیاس عمق غیرخطی.",
+    id: "stars", label: "کاوش ستاره‌ها (۱۰۰ ستاره)", dist: 17.5, min: 7.2, max: 54,
+    target: [0, 0, 0], az: 0.55, el: 0.14,
+    note: "تمرکز سه‌بعدی روی یک ستاره؛ با چرخش ۳۶۰ درجه، ۹۹ ستاره‌ی دیگر را در فاصله واقعی ببینید و روی هرکدام کلیک کنید.",
   },
   galaxy: {
     id: "galaxy", label: "راه شیری", dist: 14000, min: 1500, max: 32000,
@@ -46,9 +40,9 @@ export const MODES: Record<ModeId, ModeCfg> = {
     note: "نمای مصور از شکل کهکشان",
   },
 };
-export const MODE_ORDER: ModeId[] = ["earth", "solar", "stars", "galaxy"];
+export const MODE_ORDER: ModeId[] = ["earth", "stars", "galaxy"];
 export const NEXT_MODE: Partial<Record<ModeId, ModeId>> = {
-  earth: "solar", solar: "stars", stars: "galaxy",
+  earth: "stars", stars: "galaxy",
 };
 
 export type SpaceObject = {
@@ -827,52 +821,6 @@ export const OBJECTS: SpaceObject[] = [
     ],
     pos: (out, ms) => moonDirection(ms, out).multiplyScalar(14),
   },
-  {
-    id: "sun",
-    layer: "solar",
-    name: "خورشید",
-    latin: "Sun",
-    kind: "ستاره‌ی رده‌ی G2V",
-    color: "#fff4e4",
-    close: 65,
-    catalogStarId: "sun",
-    missionCredit: "NASA SDO (Solar Dynamics Observatory)",
-    dataNote: "بافت فتوسفر خورشید همراه با قانون تیرگی لبه (Limb Darkening) و تاج کنترل‌شده برای نمایش طبیعی بدون اغراق رنگی.",
-    rows: [
-      ["رده‌ی طیفی", "G2V (۵٬۷۷۸ کلوین)"],
-      ["قطر", "۱٫۳۹۲ میلیون کیلومتر (۱۰۹ زمین)"],
-      ["فاصله تا زمین", "۱۴۹٫۶ میلیون کیلومتر (۱ AU)"],
-      ["دوره چرخش استوایی", "۲۵٫۰۵ روز"],
-      ["سن", "حدود ۴٫۶ میلیارد سال"],
-    ],
-    pos: ORIGIN,
-  },
-  ...PLANETS.map<SpaceObject>((p) => {
-    const cp = CATALOG_PLANET_BY_ID[p.id];
-    return {
-      id: p.id,
-      layer: "solar",
-      name: cp ? cp.name_fa : p.name,
-      latin: p.latin,
-      kind: p.id === "jupiter" || p.id === "saturn" ? "غول گازی" : p.id === "uranus" || p.id === "neptune" ? "غول یخی" : "سیاره‌ی سنگی",
-      color: p.color,
-      close: Math.max(p.size * 3.8, 16),
-      catalogPlanetId: p.id,
-      missionCredit: p.missionCredit,
-      dataNote: p.dataNote,
-      searchTokens: `${p.name} ${cp?.name_fa ?? ""} ${p.latin} JPL ${cp?.jpl_command_id ?? ""}`.toLowerCase(),
-      rows: [
-        ["فاصله از خورشید", `${p.aFa} AU`],
-        ["خروج از مرکز / شیب", `${p.eccFa} · ${p.inclFa}`],
-        ["انحراف محور", p.tiltFa],
-        ["طول سال / روز", `${p.yearFa} · ${p.dayFa}`],
-        ["قطر استوایی", p.diameterFa],
-        ["چگالی / جرم", cp ? `${fa(cp.density.value, 3)} g/cm³` : "—"],
-        ["آلبدوی باند", p.albedoFa],
-      ],
-      pos: (out, ms) => planetPos(p, out, ms),
-    };
-  }),
   ...CATALOG_STARS.map<SpaceObject>((s) => {
     const objId = s.id === "sun" ? "sol" : s.id;
     return {
@@ -882,7 +830,7 @@ export const OBJECTS: SpaceObject[] = [
       latin: s.name_en,
       kind: s.id === "sun" ? "ستاره‌ی مبدأ (خورشید)" : "ستاره‌ی کاتالوگ",
       color: s.color_hex,
-      close: Math.max(displayStarSize(s) * 3.85, 6.8),
+      close: Math.max(displayStarSize(s) * 4.1, 12.0),
       gift: s.id !== "sun",
       catalogStarId: s.id,
       missionCredit: s.image_source,

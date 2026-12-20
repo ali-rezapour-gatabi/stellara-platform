@@ -163,12 +163,12 @@ const NEBULA_CLOUDS: Array<{
   opacity: number;
   seed: number;
 }> = [
-  { pos: [-1600, 320, -2400], scale: 1800, rot: [0.25, 0.5, 0.2], color: "#1c3b7a", opacity: 0.16, seed: 1.7 },
-  { pos: [1900, -410, -1800], scale: 2100, rot: [-0.18, -0.8, 0.4], color: "#1a2f63", opacity: 0.14, seed: 4.3 },
-  { pos: [450, 680, 2200], scale: 1650, rot: [0.42, 2.8, -0.3], color: "#284c82", opacity: 0.12, seed: 7.9 },
-  { pos: [-2200, -260, 1450], scale: 1950, rot: [-0.35, 1.9, 0.15], color: "#4a3366", opacity: 0.11, seed: 11.2 },
-  { pos: [820, -180, -3100], scale: 2300, rot: [0.12, 0.2, -0.5], color: "#6b3c28", opacity: 0.085, seed: 15.6 },
-  { pos: [-680, -520, -1450], scale: 1450, rot: [0.3, -0.4, 0.1], color: "#23546e", opacity: 0.11, seed: 19.4 },
+  { pos: [-3800, 760, -5600], scale: 4200, rot: [0.25, 0.5, 0.2], color: "#1d428f", opacity: 0.18, seed: 1.7 },
+  { pos: [4400, -920, -4200], scale: 4800, rot: [-0.18, -0.8, 0.4], color: "#1e3775", opacity: 0.16, seed: 4.3 },
+  { pos: [1100, 1550, 5100], scale: 3900, rot: [0.42, 2.8, -0.3], color: "#2b5796", opacity: 0.14, seed: 7.9 },
+  { pos: [-5100, -600, 3400], scale: 4500, rot: [-0.35, 1.9, 0.15], color: "#543578", opacity: 0.12, seed: 11.2 },
+  { pos: [1900, -420, -7200], scale: 5400, rot: [0.12, 0.2, -0.5], color: "#78412a", opacity: 0.1, seed: 15.6 },
+  { pos: [-1650, -1200, -3400], scale: 3400, rot: [0.3, -0.4, 0.1], color: "#245d7a", opacity: 0.13, seed: 19.4 },
 ];
 
 export default function DeepSpaceEnv() {
@@ -178,10 +178,10 @@ export default function DeepSpaceEnv() {
 
   const domeMat = useMemo(() => makeSpaceDomeMaterial(), []);
 
-  // 3 distinct parallax layers spanning vast deep space (true 3D camera motion reveals depth)
-  const nearDust = useMemo(() => buildParallaxLayer(900, 120, 950, 41201, 0.16, 0.52, 0.88), []);
-  const midStars = useMemo(() => buildParallaxLayer(2600, 950, 2800, 77319, 0.24, 0.78, 0.92), []);
-  const farStars = useMemo(() => buildParallaxLayer(4200, 2800, 6200, 19843, 0.3, 0.92, 1.0), []);
+  // 3 vast parallax layers spanning real deep space (never cramped near the focused star)
+  const nearDust = useMemo(() => buildParallaxLayer(1100, 260, 2100, 41201, 0.18, 0.56, 0.88), []);
+  const midStars = useMemo(() => buildParallaxLayer(3200, 2100, 5600, 77319, 0.26, 0.82, 0.92), []);
+  const farStars = useMemo(() => buildParallaxLayer(5000, 5600, 10800, 19843, 0.32, 0.95, 1.0), []);
 
   const cloudMats = useMemo(
     () => NEBULA_CLOUDS.map((c) => makeNebulaCloudMaterial(c.color, c.opacity, c.seed)),
@@ -203,11 +203,11 @@ export default function DeepSpaceEnv() {
     if (domeRef.current) {
       domeRef.current.position.copy(camera.position);
       // Scale dome safely within far clipping plane across all modes
-      const s = Math.max(4000, nav.cur.logd > 7 ? 32000 : 8500);
+      const s = Math.max(12000, nav.cur.logd > 7 ? 36000 : 14500);
       domeRef.current.scale.setScalar(s);
     }
     domeMat.uniforms.uTime.value = clock.getElapsedTime();
-    domeMat.uniforms.uGalIntensity.value = nav.mode === "stars" ? 1.05 : nav.mode === "galaxy" ? 0.55 : 0.78;
+    domeMat.uniforms.uGalIntensity.value = nav.mode === "stars" ? 1.18 : nav.mode === "galaxy" ? 0.55 : 0.78;
   });
 
   const showParallaxLayers = mode === "stars";
@@ -222,30 +222,30 @@ export default function DeepSpaceEnv() {
         <group>
           <points geometry={nearDust} frustumCulled={false}>
             <pointsMaterial
-              size={1.25}
+              size={2.2}
               vertexColors
               transparent
-              opacity={0.42}
+              opacity={0.44}
               sizeAttenuation
               depthWrite={false}
             />
           </points>
           <points geometry={midStars} frustumCulled={false}>
             <pointsMaterial
-              size={3.2}
+              size={6.4}
               vertexColors
               transparent
-              opacity={0.68}
+              opacity={0.72}
               sizeAttenuation
               depthWrite={false}
             />
           </points>
           <points geometry={farStars} frustumCulled={false}>
             <pointsMaterial
-              size={7.8}
+              size={14.0}
               vertexColors
               transparent
-              opacity={0.78}
+              opacity={0.82}
               sizeAttenuation
               depthWrite={false}
             />

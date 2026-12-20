@@ -9,7 +9,6 @@ import * as THREE from "three";
 import Rig from "./Rig";
 import DeepSpaceEnv from "./DeepSpaceEnv";
 import EarthLayer from "./EarthLayer";
-import SolarLayer from "./SolarLayer";
 import StarsLayer from "./StarsLayer";
 import GalaxyLayer from "./GalaxyLayer";
 import { OBJECT_MAP } from "./data";
@@ -69,27 +68,26 @@ export default function ExplorerCanvas({ onReady }: { onReady: () => void }) {
         toneMappingExposure: 0.96,
         outputColorSpace: THREE.SRGBColorSpace,
       }}
-      camera={{ fov: 48, near: 0.15, far: 18000, position: [0, 2, 8] }}
+      camera={{ fov: 46, near: 0.15, far: 28000, position: [0, 2, 8] }}
       style={{ touchAction: "none" }}
     >
       <color attach="background" args={["#040711"]} />
       <Rig />
       <DeepSpaceEnv />
       <EarthLayer />
-      <SolarLayer />
       <StarsLayer />
       <GalaxyLayer count={mobile ? 45000 : 130000} dustCount={mobile ? 1800 : 3600} />
       <Reticle />
       <ReadySignal onReady={onReady} />
       <EffectComposer multisampling={0}>
         <Bloom
-          intensity={0.28}
-          luminanceThreshold={1.06}
+          intensity={0.32}
+          luminanceThreshold={1.02}
           luminanceSmoothing={0.28}
           mipmapBlur
-          radius={0.48}
+          radius={0.5}
         />
-        <Vignette eskil={false} offset={0.34} darkness={0.42} />
+        <Vignette eskil={false} offset={0.34} darkness={0.44} />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       </EffectComposer>
     </Canvas>

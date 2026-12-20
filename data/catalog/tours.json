@@ -4,15 +4,15 @@
     {
       "id": "showcase",
       "title": "ویترین ویژه STELLARA",
-      "description": "آغاز با ۶ جرم نمادین: خورشید، زمین، کیوان، شباهنگ، نسر واقع و ابط‌الجوزا.",
+      "description": "آغاز با ۶ جرم نمادین: زمین، شباهنگ، رجل‌الجبار، نسر واقع، سماک رامح و ابط‌الجوزا.",
       "mode": "mixed",
       "disclaimer": "مسیر نمایش‌داده‌شده صرفاً خط راهنمای گرافیکی تور است، نه مسیر فیزیکی سفر.",
       "stops": [
         "earth",
-        "saturn",
-        "sun",
         "sirius",
+        "rigel",
         "vega",
+        "arcturus",
         "betelgeuse"
       ]
     },
@@ -23,7 +23,6 @@
       "mode": "stars",
       "disclaimer": "مسیر نمایش‌داده‌شده صرفاً خط راهنمای گرافیکی تور است، نه مسیر فیزیکی سفر.",
       "stops": [
-        "sun",
         "sirius",
         "canopus",
         "alpha-centauri",
@@ -62,24 +61,6 @@
         "altair",
         "vega",
         "fomalhaut"
-      ]
-    },
-    {
-      "id": "solar-system",
-      "title": "منظومه‌ی شمسی",
-      "description": "گشت‌وگذار از خورشید تا نپتون با مدارها و موقعیت‌های بر پایه‌ی JPL Horizons.",
-      "mode": "solar",
-      "disclaimer": "فاصله‌های مداری فشرده شده‌اند تا تمام ۸ سیاره قابل مشاهده باشند.",
-      "stops": [
-        "sun",
-        "mercury",
-        "venus",
-        "earth",
-        "mars",
-        "jupiter",
-        "saturn",
-        "uranus",
-        "neptune"
       ]
     }
   ]

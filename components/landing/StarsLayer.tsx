@@ -13,7 +13,7 @@ import {
   starScenePosition,
   type CatalogStar,
 } from "./catalog";
-import { OBJECT_MAP, fa } from "./data";
+import { fa } from "./data";
 import { nav } from "./nav";
 import { useNavSelector } from "./useNav";
 import { glowTexture, spikeTexture } from "./materials";
@@ -22,6 +22,9 @@ import {
   getStarProfile,
   makeDebrisDiskMaterial,
   makeDiskRingGeo,
+  makeInstancedCoronaMaterial,
+  makeInstancedFlareMaterial,
+  makeInstancedPhotosphereMaterial,
   makeProminenceMaterial,
   makeStellarCoronaMaterial,
   makeStellarPhotosphereMaterial,
@@ -31,8 +34,8 @@ import {
 import { Label, noRay } from "./ui3d";
 
 const _dummy = new THREE.Object3D();
-const _color = new THREE.Color();
 const _vec = new THREE.Vector3();
+const _cTmp = new THREE.Color();
 
 function CompanionStar({
   comp,
@@ -130,7 +133,7 @@ function makeVolumetricHaloMaterial(colorHex: string): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       uColor: { value: new THREE.Color(colorHex) },
-      uIntensity: { value: 0.26 },
+      uIntensity: { value: 0.24 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vNormalV;
@@ -149,7 +152,6 @@ function makeVolumetricHaloMaterial(colorHex: string): THREE.ShaderMaterial {
       varying vec3 vViewPos;
       void main() {
         vec3 V = normalize(vViewPos);
-        // BackSide sphere: rim is grazing (N·V near 0), center behind star is facing (-N·V near 1)
         float core = clamp(dot(-normalize(vNormalV), V), 0.0, 1.0);
         float halo = pow(core, 3.6) * uIntensity;
         gl_FragColor = vec4(uColor * halo, halo);
@@ -235,18 +237,16 @@ function HeroStar({
 
     const camDist = state.camera.position.distanceTo(grp.current.position);
     const distRatio = camDist / Math.max(r, 0.5);
-    // Fade additive sprites completely to 0 inside 5.2 radii so close-up surface detail stays crisp
     const spriteFade = THREE.MathUtils.smoothstep(distRatio, 5.2, 16.0);
-    if (glowMatRef.current) glowMatRef.current.opacity = 0.52 * spriteFade;
+    if (glowMatRef.current) glowMatRef.current.opacity = 0.5 * spriteFade;
     if (spikeMatRef.current) spikeMatRef.current.opacity = 0.22 * spriteFade;
-    // Keep outer volumetric atmospheric illumination delicate up close, stronger at mid-range
-    volHaloMat.uniforms.uIntensity.value = 0.14 + 0.18 * THREE.MathUtils.smoothstep(distRatio, 3.0, 14.0);
+    volHaloMat.uniforms.uIntensity.value = 0.16 + 0.18 * THREE.MathUtils.smoothstep(distRatio, 3.0, 14.0);
   });
 
   return (
     <group ref={grp} position={initialPos}>
       <group scale={r}>
-        <mesh material={volHaloMat} scale={2.55} raycast={noRay}>
+        <mesh material={volHaloMat} scale={2.6} raycast={noRay}>
           <sphereGeometry args={[1, 32, 24]} />
         </mesh>
 
@@ -280,7 +280,7 @@ function HeroStar({
           map={glow}
           color={star.color_hex}
           transparent
-          opacity={0.52}
+          opacity={0.5}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           toneMapped={true}
@@ -309,10 +309,10 @@ function TourPathStars() {
     const geo = new THREE.BufferGeometry();
     const mat = new THREE.LineDashedMaterial({
       color: "#ffcf8a",
-      dashSize: 5,
-      gapSize: 3.5,
+      dashSize: 18,
+      gapSize: 12,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.65,
     });
     return new THREE.Line(geo, mat);
   }, []);
@@ -356,47 +356,133 @@ function TourPathStars() {
   return <primitive object={lineObj} />;
 }
 
+/** Attach per-instance attribute arrays once for all 100 stars so every star renders cinematically from frame 1 */
+function buildInstancedStarAttributes(count: number) {
+  const seeds = new Float32Array(count);
+  const granScales = new Float32Array(count);
+  const coolColors = new Float32Array(count * 3);
+  const baseColors = new Float32Array(count * 3);
+  const hotColors = new Float32Array(count * 3);
+  const limbColors = new Float32Array(count * 3);
+  const coronaColors = new Float32Array(count * 3);
+  const flareColors = new Float32Array(count * 3);
+  const flareSizes = new Float32Array(count);
+  const worldPositions = new Float32Array(count * 3);
+  const boosts = new Float32Array(count);
+  const flareBoosts = new Float32Array(count);
+
+  CATALOG_STARS.forEach((star, i) => {
+    const profile = getStarProfile(star);
+    seeds[i] = (profile.seed % 1000) * 0.137;
+    granScales[i] = profile.cellScale;
+
+    _cTmp.set(profile.coolColor);
+    coolColors[i * 3] = _cTmp.r;
+    coolColors[i * 3 + 1] = _cTmp.g;
+    coolColors[i * 3 + 2] = _cTmp.b;
+
+    _cTmp.set(profile.baseColor);
+    baseColors[i * 3] = _cTmp.r;
+    baseColors[i * 3 + 1] = _cTmp.g;
+    baseColors[i * 3 + 2] = _cTmp.b;
+
+    _cTmp.set(profile.hotColor);
+    hotColors[i * 3] = _cTmp.r;
+    hotColors[i * 3 + 1] = _cTmp.g;
+    hotColors[i * 3 + 2] = _cTmp.b;
+
+    _cTmp.set(profile.limbColor);
+    limbColors[i * 3] = _cTmp.r;
+    limbColors[i * 3 + 1] = _cTmp.g;
+    limbColors[i * 3 + 2] = _cTmp.b;
+
+    _cTmp.set(profile.coronaColor);
+    coronaColors[i * 3] = _cTmp.r;
+    coronaColors[i * 3 + 1] = _cTmp.g;
+    coronaColors[i * 3 + 2] = _cTmp.b;
+
+    _cTmp.set(star.color_hex).lerp(new THREE.Color(profile.coronaColor), 0.35);
+    flareColors[i * 3] = _cTmp.r;
+    flareColors[i * 3 + 1] = _cTmp.g;
+    flareColors[i * 3 + 2] = _cTmp.b;
+
+    flareSizes[i] = displayStarSize(star) * 1.15;
+    boosts[i] = 1;
+    flareBoosts[i] = 1;
+  });
+
+  return {
+    seeds,
+    granScales,
+    coolColors,
+    baseColors,
+    hotColors,
+    limbColors,
+    coronaColors,
+    flareColors,
+    flareSizes,
+    worldPositions,
+    boosts,
+    flareBoosts,
+  };
+}
+
 export default function StarsLayer() {
   const root = useRef<THREE.Group>(null);
   const bodyInstRef = useRef<THREE.InstancedMesh>(null);
+  const coronaInstRef = useRef<THREE.InstancedMesh>(null);
+  const flareInstRef = useRef<THREE.InstancedMesh>(null);
   const hitInstRef = useRef<THREE.InstancedMesh>(null);
-  const haloInstRef = useRef<THREE.InstancedMesh>(null);
+
   const active = useNavSelector((n) => n.mode === "stars");
-  const selectedId = useNavSelector((n) => n.selected);
   const focusStarId = useNavSelector((n) => n.focusStarId);
   const detailStarId = useNavSelector((n) => n.detailStarId);
   const hoverStarId = useNavSelector((n) => n.hoverStar?.starId ?? null);
   const filters = useNavSelector((n) => n.starFilters);
 
-  const [nearestId, setNearestId] = useState<string>("sun");
+  const [nearestId, setNearestId] = useState<string>("sirius");
   const lastYearRef = useRef<number>(-99999);
-  const nearestCheckRef = useRef<number>(0);
+  const hitUpdateRef = useRef<number>(0);
 
   const glow = useMemo(() => glowTexture(), []);
   const spikes = useMemo(() => spikeTexture(), []);
 
-  const bodyGeo = useMemo(() => new THREE.SphereGeometry(1, 18, 14), []);
-  const bodyMat = useMemo(
-    () =>
-      new THREE.MeshBasicMaterial({
-        toneMapped: true,
-        depthTest: true,
-      }),
-    [],
-  );
-  const haloGeo = useMemo(() => new THREE.SphereGeometry(1, 14, 10), []);
-  const haloMat = useMemo(
-    () =>
-      new THREE.MeshBasicMaterial({
-        transparent: true,
-        opacity: 0.11,
-        depthWrite: false,
-        depthTest: true,
-        blending: THREE.AdditiveBlending,
-        toneMapped: true,
-      }),
-    [],
-  );
+  const instAttrs = useMemo(() => buildInstancedStarAttributes(CATALOG_STARS.length), []);
+
+  const bodyGeo = useMemo(() => {
+    const g = new THREE.SphereGeometry(1, 28, 20);
+    g.setAttribute("aSeed", new THREE.InstancedBufferAttribute(instAttrs.seeds, 1));
+    g.setAttribute("aGranScale", new THREE.InstancedBufferAttribute(instAttrs.granScales, 1));
+    g.setAttribute("aCoolColor", new THREE.InstancedBufferAttribute(instAttrs.coolColors, 3));
+    g.setAttribute("aBaseColor", new THREE.InstancedBufferAttribute(instAttrs.baseColors, 3));
+    g.setAttribute("aHotColor", new THREE.InstancedBufferAttribute(instAttrs.hotColors, 3));
+    g.setAttribute("aLimbColor", new THREE.InstancedBufferAttribute(instAttrs.limbColors, 3));
+    g.setAttribute("aBoost", new THREE.InstancedBufferAttribute(instAttrs.boosts, 1));
+    return g;
+  }, [instAttrs]);
+
+  const coronaGeo = useMemo(() => {
+    const g = new THREE.SphereGeometry(1, 20, 14);
+    g.setAttribute("aSeed", new THREE.InstancedBufferAttribute(instAttrs.seeds, 1));
+    g.setAttribute("aCoronaColor", new THREE.InstancedBufferAttribute(instAttrs.coronaColors, 3));
+    g.setAttribute("aBoost", new THREE.InstancedBufferAttribute(instAttrs.boosts, 1));
+    return g;
+  }, [instAttrs]);
+
+  const flareGeo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(1, 1);
+    g.setAttribute("aWorldPos", new THREE.InstancedBufferAttribute(instAttrs.worldPositions, 3));
+    g.setAttribute("aFlareColor", new THREE.InstancedBufferAttribute(instAttrs.flareColors, 3));
+    g.setAttribute("aFlareSize", new THREE.InstancedBufferAttribute(instAttrs.flareSizes, 1));
+    g.setAttribute("aFlareBoost", new THREE.InstancedBufferAttribute(instAttrs.flareBoosts, 1));
+    g.setAttribute("aSeed", new THREE.InstancedBufferAttribute(instAttrs.seeds, 1));
+    return g;
+  }, [instAttrs]);
+
+  const bodyMat = useMemo(() => makeInstancedPhotosphereMaterial(), []);
+  const coronaMat = useMemo(() => makeInstancedCoronaMaterial(), []);
+  const flareMat = useMemo(() => makeInstancedFlareMaterial(), []);
+
   const hitGeo = useMemo(() => new THREE.SphereGeometry(1, 8, 8), []);
   const hitMat = useMemo(
     () =>
@@ -408,24 +494,15 @@ export default function StarsLayer() {
     [],
   );
 
-  const distLine = useMemo(() => {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3));
-    const mat = new THREE.LineBasicMaterial({ color: "#8bb4ff", transparent: true, opacity: 0.32 });
-    return new THREE.Line(geo, mat);
-  }, []);
-
+  // Promote active focused star (+ hovered/detail) to ultra-high-detail HeroStar with prominences/disks/binaries
   const promotedIds = useMemo(() => {
     const set = new Set<string>();
-    const selStar = selectedId === "sol" ? "sun" : selectedId;
     if (focusStarId && CATALOG_STAR_BY_ID[focusStarId]) set.add(focusStarId);
     if (detailStarId && CATALOG_STAR_BY_ID[detailStarId]) set.add(detailStarId);
-    if (selStar && CATALOG_STAR_BY_ID[selStar]) set.add(selStar);
     if (hoverStarId && CATALOG_STAR_BY_ID[hoverStarId]) set.add(hoverStarId);
-    if (nearestId && CATALOG_STAR_BY_ID[nearestId]) set.add(nearestId);
-    set.add("sun");
-    return Array.from(set).slice(0, 4);
-  }, [focusStarId, detailStarId, selectedId, hoverStarId, nearestId]);
+    if (set.size === 0 && nearestId && CATALOG_STAR_BY_ID[nearestId]) set.add(nearestId);
+    return Array.from(set).slice(0, 3);
+  }, [focusStarId, detailStarId, hoverStarId, nearestId]);
 
   const promotedSet = useMemo(() => new Set(promotedIds), [promotedIds]);
 
@@ -434,12 +511,18 @@ export default function StarsLayer() {
     [filters],
   );
 
-  // Sync instance colors & scales immediately whenever filter or promoted list changes
+  // Sync all 100 instanced GLSL photospheres, coronas, and distant optical flares immediately
   useEffect(() => {
     const body = bodyInstRef.current;
-    const halo = haloInstRef.current;
+    const corona = coronaInstRef.current;
+    const flare = flareInstRef.current;
     const hit = hitInstRef.current;
-    if (!body || !halo || !hit) return;
+    if (!body || !corona || !flare || !hit) return;
+
+    const boostAttr = bodyGeo.getAttribute("aBoost") as THREE.InstancedBufferAttribute;
+    const coronaBoostAttr = coronaGeo.getAttribute("aBoost") as THREE.InstancedBufferAttribute;
+    const flarePosAttr = flareGeo.getAttribute("aWorldPos") as THREE.InstancedBufferAttribute;
+    const flareBoostAttr = flareGeo.getAttribute("aFlareBoost") as THREE.InstancedBufferAttribute;
 
     CATALOG_STARS.forEach((star, i) => {
       const isPromoted = promotedSet.has(star.id);
@@ -448,123 +531,133 @@ export default function StarsLayer() {
 
       starScenePosition(star, nav.simMs, displayStarRadius, _vec);
 
+      flarePosAttr.setXYZ(i, _vec.x, _vec.y, _vec.z);
+      const magBoost = THREE.MathUtils.clamp(1.22 - star.apparent_magnitude * 0.12, 0.45, 1.35);
+      const bVal = isPromoted ? 0 : matched ? 1.0 : 0.22;
+      boostAttr.setX(i, bVal);
+      coronaBoostAttr.setX(i, isPromoted ? 0 : matched ? 0.92 : 0.16);
+      flareBoostAttr.setX(i, isPromoted ? 0 : matched ? magBoost : 0.18);
+
       _dummy.position.copy(_vec);
-      _dummy.scale.setScalar(isPromoted ? 0.0001 : matched ? baseSize * 0.72 : baseSize * 0.34);
+      _dummy.scale.setScalar(isPromoted ? 0.0001 : baseSize * 0.92);
       _dummy.updateMatrix();
       body.setMatrixAt(i, _dummy.matrix);
 
-      _dummy.scale.setScalar(isPromoted ? 0.0001 : matched ? baseSize * 2.15 : baseSize * 0.65);
+      _dummy.scale.setScalar(isPromoted ? 0.0001 : baseSize * 2.1);
       _dummy.updateMatrix();
-      halo.setMatrixAt(i, _dummy.matrix);
+      corona.setMatrixAt(i, _dummy.matrix);
 
-      _dummy.scale.setScalar(matched ? Math.max(baseSize * 2.0, 5.2) : 0.0001);
+      _dummy.position.set(0, 0, 0);
+      _dummy.scale.setScalar(1);
+      _dummy.updateMatrix();
+      flare.setMatrixAt(i, _dummy.matrix);
+
+      _dummy.position.copy(_vec);
+      _dummy.scale.setScalar(matched && !isPromoted ? Math.max(baseSize * 2.8, 12.0) : 0.0001);
       _dummy.updateMatrix();
       hit.setMatrixAt(i, _dummy.matrix);
-
-      _color.set(star.color_hex);
-      if (!matched) _color.multiplyScalar(0.16);
-      else _color.multiplyScalar(star.apparent_magnitude < 1.2 ? 1.18 : 0.96);
-      body.setColorAt(i, _color);
-
-      _color.set(star.color_hex).multiplyScalar(matched ? 0.72 : 0.1);
-      halo.setColorAt(i, _color);
     });
 
+    boostAttr.needsUpdate = true;
+    coronaBoostAttr.needsUpdate = true;
+    flarePosAttr.needsUpdate = true;
+    flareBoostAttr.needsUpdate = true;
     body.instanceMatrix.needsUpdate = true;
-    halo.instanceMatrix.needsUpdate = true;
+    corona.instanceMatrix.needsUpdate = true;
+    flare.instanceMatrix.needsUpdate = true;
     hit.instanceMatrix.needsUpdate = true;
-    if (body.instanceColor) body.instanceColor.needsUpdate = true;
-    if (halo.instanceColor) halo.instanceColor.needsUpdate = true;
     body.computeBoundingSphere();
-    halo.computeBoundingSphere();
+    corona.computeBoundingSphere();
     hit.computeBoundingSphere();
-  }, [matchFlags, promotedSet]);
+  }, [matchFlags, promotedSet, bodyGeo, coronaGeo, flareGeo]);
 
   useEffect(
     () => () => {
       bodyGeo.dispose();
+      coronaGeo.dispose();
+      flareGeo.dispose();
       bodyMat.dispose();
-      haloGeo.dispose();
-      haloMat.dispose();
+      coronaMat.dispose();
+      flareMat.dispose();
       hitGeo.dispose();
       hitMat.dispose();
-      distLine.geometry.dispose();
-      (distLine.material as THREE.Material).dispose();
     },
-    [bodyGeo, bodyMat, haloGeo, haloMat, hitGeo, hitMat, distLine],
+    [bodyGeo, coronaGeo, flareGeo, bodyMat, coronaMat, flareMat, hitGeo, hitMat],
   );
 
   useFrame((state) => {
     if (root.current) root.current.visible = nav.mode === "stars";
     if (nav.mode !== "stars") return;
 
-    // Update instance positions only when simulated year changes (proper motion)
+    const t = state.clock.elapsedTime;
+    bodyMat.uniforms.uTime.value = t;
+    coronaMat.uniforms.uTime.value = t;
+    flareMat.uniforms.uTime.value = t;
+
     const yearBucket = Math.floor(nav.simMs / (86400 * 1000 * 365.25));
-    if (yearBucket !== lastYearRef.current) {
-      lastYearRef.current = yearBucket;
+    const refreshPositions = yearBucket !== lastYearRef.current;
+    const refreshHits = refreshPositions || t - hitUpdateRef.current > 0.22;
+
+    if (refreshHits) {
+      hitUpdateRef.current = t;
       const body = bodyInstRef.current;
-      const halo = haloInstRef.current;
+      const corona = coronaInstRef.current;
       const hit = hitInstRef.current;
-      if (body && halo && hit) {
+      const flarePosAttr = flareGeo.getAttribute("aWorldPos") as THREE.InstancedBufferAttribute;
+      let bestId = focusStarId ?? "sirius";
+      let bestD2 = Infinity;
+
+      if (hit) {
         CATALOG_STARS.forEach((star, i) => {
           const isPromoted = promotedSet.has(star.id);
           const matched = matchFlags[i];
           const baseSize = displayStarSize(star);
           starScenePosition(star, nav.simMs, displayStarRadius, _vec);
+          const camDist = _vec.distanceTo(state.camera.position);
+
+          if (camDist * camDist < bestD2 && matched) {
+            bestD2 = camDist * camDist;
+            bestId = star.id;
+          }
+
+          if (refreshPositions && body && corona) {
+            flarePosAttr.setXYZ(i, _vec.x, _vec.y, _vec.z);
+            _dummy.position.copy(_vec);
+            _dummy.scale.setScalar(isPromoted ? 0.0001 : baseSize * 0.92);
+            _dummy.updateMatrix();
+            body.setMatrixAt(i, _dummy.matrix);
+            _dummy.scale.setScalar(isPromoted ? 0.0001 : baseSize * 2.1);
+            _dummy.updateMatrix();
+            corona.setMatrixAt(i, _dummy.matrix);
+          }
+
+          // Scale click target proportionally with distance so every distant star is effortless to focus
           _dummy.position.copy(_vec);
-          _dummy.scale.setScalar(isPromoted ? 0.0001 : matched ? baseSize * 0.72 : baseSize * 0.34);
-          _dummy.updateMatrix();
-          body.setMatrixAt(i, _dummy.matrix);
-          _dummy.scale.setScalar(isPromoted ? 0.0001 : matched ? baseSize * 2.15 : baseSize * 0.65);
-          _dummy.updateMatrix();
-          halo.setMatrixAt(i, _dummy.matrix);
-          _dummy.scale.setScalar(matched ? Math.max(baseSize * 2.0, 5.2) : 0.0001);
+          const hitScale =
+            matched && !isPromoted ? Math.max(baseSize * 2.4, Math.min(camDist * 0.036, 175)) : 0.0001;
+          _dummy.scale.setScalar(hitScale);
           _dummy.updateMatrix();
           hit.setMatrixAt(i, _dummy.matrix);
         });
-        body.instanceMatrix.needsUpdate = true;
-        halo.instanceMatrix.needsUpdate = true;
-        hit.instanceMatrix.needsUpdate = true;
-      }
-    }
 
-    // Periodically promote the closest star to the camera to full procedural shader detail
-    const now = state.clock.elapsedTime;
-    if (now - nearestCheckRef.current > 0.35) {
-      nearestCheckRef.current = now;
-      let bestId = "sun";
-      let bestD2 = Infinity;
-      for (let i = 0; i < CATALOG_STARS.length; i++) {
-        if (!matchFlags[i]) continue;
-        const s = CATALOG_STARS[i];
-        starScenePosition(s, nav.simMs, displayStarRadius, _vec);
-        const d2 = _vec.distanceToSquared(state.camera.position);
-        if (d2 < bestD2) {
-          bestD2 = d2;
-          bestId = s.id;
+        hit.instanceMatrix.needsUpdate = true;
+        if (refreshPositions && body && corona) {
+          lastYearRef.current = yearBucket;
+          flarePosAttr.needsUpdate = true;
+          body.instanceMatrix.needsUpdate = true;
+          corona.instanceMatrix.needsUpdate = true;
+        }
+        if (bestId !== nearestId && !focusStarId) {
+          setNearestId(bestId);
         }
       }
-      if (bestId !== nearestId && bestD2 < 850 * 850) {
-        setNearestId(bestId);
-      }
-    }
-
-    const o = nav.selected ? OBJECT_MAP[nav.selected] : null;
-    const show = !!o && o.layer === "stars" && o.id !== "sol" && nav.mode === "stars";
-    distLine.visible = show;
-    if (show && o) {
-      const a = distLine.geometry.attributes.position as THREE.BufferAttribute;
-      const v = o.pos(_vec, nav.simMs);
-      a.setXYZ(0, 0, 0, 0);
-      a.setXYZ(1, v.x, v.y, v.z);
-      a.needsUpdate = true;
     }
   });
 
   const handlePointerMove = (e: ThreeEvent<PointerEvent>) => {
     if (nav.detailStarId || e.instanceId == null) return;
     const star = CATALOG_STARS[e.instanceId];
-    if (!star || !matchFlags[e.instanceId]) return;
+    if (!star || !matchFlags[e.instanceId] || promotedSet.has(star.id)) return;
     e.stopPropagation();
     document.body.style.cursor = "pointer";
     nav.setHoverStar({ starId: star.id, x: e.nativeEvent.clientX, y: e.nativeEvent.clientY });
@@ -583,18 +676,32 @@ export default function StarsLayer() {
     nav.flyToStar(star.id);
   };
 
+  // Show labels cleanly only for the hovered star (plus a few nearby landmark stars) so the deep vault stays cinematic
   const labeledStars = useMemo(() => {
-    return CATALOG_STARS.filter((s, i) => {
-      if (!matchFlags[i]) return false;
-      if (focusStarId && s.id === focusStarId) return false;
-      if (promotedSet.has(s.id)) return true;
-      return s.apparent_magnitude < 1.3 || (s.featured && s.apparent_magnitude < 3.0);
-    }).slice(0, 26);
-  }, [matchFlags, promotedSet, focusStarId]);
+    const focusStar = focusStarId ? CATALOG_STAR_BY_ID[focusStarId] : null;
+    const focusPos = focusStar
+      ? starScenePosition(focusStar, Date.UTC(2026, 11, 20), displayStarRadius, new THREE.Vector3())
+      : null;
+
+    const picks = new Map<string, CatalogStar>();
+    if (hoverStarId && hoverStarId !== focusStarId && CATALOG_STAR_BY_ID[hoverStarId]) {
+      picks.set(hoverStarId, CATALOG_STAR_BY_ID[hoverStarId]);
+    }
+    if (focusPos) {
+      const nearest = CATALOG_STARS.filter((s, i) => matchFlags[i] && s.id !== focusStarId)
+        .map((s) => ({
+          s,
+          d: starScenePosition(s, Date.UTC(2026, 11, 20), displayStarRadius, new THREE.Vector3()).distanceTo(focusPos),
+        }))
+        .sort((a, b) => a.d - b.d)
+        .slice(0, 6);
+      nearest.forEach(({ s }) => picks.set(s.id, s));
+    }
+    return Array.from(picks.values());
+  }, [matchFlags, focusStarId, hoverStarId]);
 
   return (
     <group ref={root}>
-      <primitive object={distLine} />
       <TourPathStars />
 
       <instancedMesh
@@ -604,9 +711,16 @@ export default function StarsLayer() {
         raycast={noRay}
       />
       <instancedMesh
-        ref={haloInstRef}
-        args={[haloGeo, haloMat, CATALOG_STARS.length]}
+        ref={coronaInstRef}
+        args={[coronaGeo, coronaMat, CATALOG_STARS.length]}
         frustumCulled={false}
+        raycast={noRay}
+      />
+      <instancedMesh
+        ref={flareInstRef}
+        args={[flareGeo, flareMat, CATALOG_STARS.length]}
+        frustumCulled={false}
+        renderOrder={2}
         raycast={noRay}
       />
       <instancedMesh
@@ -630,13 +744,13 @@ export default function StarsLayer() {
           const size = displayStarSize(star);
           const sub =
             star.id === "sun"
-              ? "مبدأ مختصات (۱ AU)"
+              ? "مبدأ مختصات"
               : star.distance_ly != null
                 ? `${fa(star.distance_ly, 1)} س.ن`
                 : undefined;
           return (
             <group key={`lbl-${star.id}`} position={p}>
-              <Label text={star.name_fa} sub={sub} tone={star.color_hex} dy={size * 1.65 + 1.8} />
+              <Label text={star.name_fa} sub={sub} tone={star.color_hex} dy={size * 1.9 + 2.4} />
             </group>
           );
         })}

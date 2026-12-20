@@ -376,10 +376,9 @@ function StarFilterDrawer() {
 
 function TourDrawer() {
   if (!nav.tourOpen) return null;
-  const modeLabel: Record<"mixed" | "stars" | "solar", string> = {
+  const modeLabel: Record<"mixed" | "stars", string> = {
     mixed: "ترکیبی",
     stars: "ستاره‌ها",
-    solar: "منظومه‌ی شمسی",
   };
 
   return (
@@ -492,8 +491,8 @@ function Intro() {
         <button type="button" className="ex-btn ex-btn-primary" onClick={() => nav.begin()}>
           شروع سفر
         </button>
-        <button type="button" className="ex-btn ex-btn-ghost" onClick={() => nav.flyToMode("stars")}>
-          کاوش ۱۰۰ ستاره
+        <button type="button" className="ex-btn ex-btn-ghost" onClick={() => nav.flyToMode("stars", "sirius")}>
+          کاوش ستاره‌ها
         </button>
         <button type="button" className="ex-btn ex-btn-ghost" onClick={() => nav.startTour("showcase")}>
           تور ویژه
@@ -808,7 +807,7 @@ function StarProximityHUD() {
           <span>قبلی</span>
         </button>
         <button type="button" className="ex-prox-exit" onClick={() => nav.exitStarFocus()}>
-          بازگشت به کهکشان
+          نمای راه شیری
         </button>
         <button
           type="button"
@@ -863,16 +862,6 @@ function TimeBar() {
             {s.label}
           </button>
         ))}
-        {nav.mode === "solar" && (
-          <button
-            type="button"
-            className={nav.trueScale ? "on" : ""}
-            onClick={() => nav.toggleTrueScale()}
-            title="تغییر بین اندازه‌ی خوانا و نسبت واقعی شعاع سیارات"
-          >
-            {nav.trueScale ? "نسبت واقعی شعاع" : "اندازه فشرده"}
-          </button>
-        )}
         <button type="button" onClick={() => nav.home()} aria-label="بازگشت به نمای اصلی">
           ⌖
         </button>
@@ -976,7 +965,7 @@ export default function ExplorerUI() {
       {!nav.intro && !nav.activeTourId && !nav.detailStarId && !nav.focusStarId && note && (
         <div className="ex-note">
           {note}
-          {(nav.mode === "solar" || nav.mode === "stars") && (
+          {nav.mode === "stars" && (
             <button type="button" className="ex-note-link" onClick={() => nav.setCreditsOpen(true)}>
               جزئیات منابع
             </button>
