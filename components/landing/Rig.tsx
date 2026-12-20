@@ -87,7 +87,7 @@ export default function Rig() {
     cur.logd += (goal.logd - cur.logd) * k;
     cur.target.lerp(goal.target, 1 - Math.exp(-dt * 4.4));
 
-    const targetFov = nav.flying ? 64 : nav.mode === "stars" && nav.followId ? 44 : 48;
+    const targetFov = nav.flying ? 64 : nav.mode === "stars" && nav.followId ? 42 : 46;
     cur.fov += (targetFov - cur.fov) * (1 - Math.exp(-dt * 3.8));
 
     // در دسکتاپ، زمین هنگام معرفی به چپ می‌رود تا متن جا داشته باشد
@@ -110,8 +110,8 @@ export default function Rig() {
     camera.fov = cur.fov;
 
     // Near/far planes tuned for deep-space precision and zero clipping into star surfaces
-    camera.near = Math.max(0.12, Math.min(dist * 0.025, 2.0));
-    camera.far = Math.max(dist * 10 + 12000, 22000);
+    camera.near = Math.max(0.15, Math.min(dist * 0.025, 2.0));
+    camera.far = Math.max(dist * 12 + 18000, 32000);
     camera.updateProjectionMatrix();
 
     bg.current?.position.copy(camera.position);

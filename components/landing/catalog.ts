@@ -151,7 +151,7 @@ export type GuidedTour = {
   id: string;
   title: string;
   description: string;
-  mode: "mixed" | "stars" | "solar";
+  mode: "mixed" | "stars";
   disclaimer: string;
   stops: string[];
 };
@@ -322,19 +322,20 @@ export function starScenePosition(
   );
 }
 
-export const displayStarRadius = (ly: number) => (ly <= 0 ? 0 : Math.pow(ly, 0.72) * 8.2);
+// Vast real 3D spacing so focusing on one star keeps the other 99 stars genuinely far away
+export const displayStarRadius = (ly: number) => (ly <= 0 ? 0 : Math.pow(ly, 0.78) * 18.0);
 
 export function displayStarSize(star: CatalogStar): number {
-  if (star.id === "sun") return 3.2;
+  if (star.id === "sun") return 4.2;
   const sp = star.spectral_type || "";
   const isSupergiant = /Ia|Ib/.test(sp);
   const isGiant = /III|II/.test(sp);
   const isDwarf = /V/.test(sp) && (star.temperature ?? 5800) < 5200;
-  const base = Math.max(1.7, Math.min(3.5, 2.75 - star.apparent_magnitude * 0.16));
-  if (isSupergiant) return Math.min(5.2, base * 1.55);
-  if (isGiant) return Math.min(4.2, base * 1.24);
-  if (isDwarf) return Math.max(1.55, base * 0.9);
-  return Math.min(3.8, base);
+  const base = Math.max(2.4, Math.min(4.8, 3.85 - star.apparent_magnitude * 0.22));
+  if (isSupergiant) return Math.min(7.8, base * 1.58);
+  if (isGiant) return Math.min(6.0, base * 1.26);
+  if (isDwarf) return Math.max(2.2, base * 0.9);
+  return Math.min(5.2, base);
 }
 
 export function formatRA(deg: number | null): string {

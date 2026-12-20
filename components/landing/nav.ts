@@ -159,7 +159,7 @@ class Nav {
     this.emit();
   }
 
-  resolveTourStopObjectId(stopId: string, tourMode: "mixed" | "stars" | "solar"): string {
+  resolveTourStopObjectId(stopId: string, tourMode: "mixed" | "stars"): string {
     if (stopId === "sun" && (tourMode === "stars" || tourMode === "mixed")) return "sol";
     return OBJECT_MAP[stopId] ? stopId : stopId === "sun" ? "sol" : stopId;
   }
@@ -263,7 +263,7 @@ class Nav {
     };
 
     const star = CATALOG_STAR_BY_ID[starId];
-    const safeClose = star ? Math.max(obj.close, displayStarSize(star) * 3.85, 6.8) : obj.close;
+    const safeClose = star ? Math.max(obj.close, displayStarSize(star) * 4.1, 12.0) : obj.close;
     const targetLogd = Math.log(safeClose);
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -288,7 +288,7 @@ class Nav {
       az: this.goal.az + deltaAz,
       el: targetEl,
       logd: targetLogd,
-      duration: 1.05,
+      duration: 1.15,
       ease: "power3.inOut",
       onUpdate: () => {
         this.goal.az = proxy.az;
@@ -302,67 +302,7 @@ class Nav {
   }
 
   exitStarFocus() {
-    this.cancelTransitions();
-    this.focusStarId = null;
-    this.detailStarId = null;
-    this.detailScrollTo = null;
-    this.selected = null;
-
-    if (this.cameraSnapshot && this.cameraSnapshot.mode === this.mode) {
-      const snap = this.cameraSnapshot;
-      this.cameraSnapshot = null;
-      this.follow =
-        snap.followId && OBJECT_MAP[snap.followId]
-          ? (out, ms) => {
-              OBJECT_MAP[snap.followId!].pos(out, ms);
-            }
-          : null;
-      this.followId = snap.followId;
-
-      const prefersReduced =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (prefersReduced) {
-        this.goal.az = snap.az;
-        this.goal.el = snap.el;
-        this.goal.logd = snap.logd;
-        this.goal.target.set(...snap.target);
-        this.emit();
-        return;
-      }
-
-      const proxy = {
-        az: this.goal.az,
-        el: this.goal.el,
-        logd: this.goal.logd,
-        tx: this.goal.target.x,
-        ty: this.goal.target.y,
-        tz: this.goal.target.z,
-      };
-      this.flyTween = gsap.to(proxy, {
-        az: snap.az,
-        el: snap.el,
-        logd: snap.logd,
-        tx: snap.target[0],
-        ty: snap.target[1],
-        tz: snap.target[2],
-        duration: 0.95,
-        ease: "power3.out",
-        onUpdate: () => {
-          this.goal.az = proxy.az;
-          this.goal.el = proxy.el;
-          this.goal.logd = proxy.logd;
-          this.goal.target.set(proxy.tx, proxy.ty, proxy.tz);
-        },
-        onComplete: () => {
-          this.flyTween = null;
-        },
-      });
-      this.emit();
-      return;
-    }
-
-    this.home();
+    this.flyToMode("galaxy");
   }
 
   openStarDetail(starId: string, opts?: { skipFly?: boolean; scrollTo?: "gift" | null }) {
@@ -499,8 +439,10 @@ class Nav {
     const obj = this.followId ? OBJECT_MAP[this.followId] : null;
     if (obj?.catalogStarId && this.mode === "stars") {
       const star = CATALOG_STAR_BY_ID[obj.catalogStarId];
-      const safeMin = star ? Math.max(displayStarSize(star) * 2.35, 4.2) : Math.max(cfg.min, 4.2);
-      return { min: Math.log(safeMin), max: Math.log(cfg.max) };
+      const sz = star ? displayStarSize(star) : 4.2;
+      const safeMin = Math.max(sz * 2.35, 6.4);
+      const safeMax = Math.max(sz * 9.5, 44);
+      return { min: Math.log(safeMin), max: Math.log(safeMax) };
     }
     const min = obj ? Math.min(cfg.min, obj.close * 0.4) : cfg.min;
     return { min: Math.log(Math.max(min, 0.9)), max: Math.log(cfg.max) };
@@ -539,6 +481,10 @@ class Nav {
   }
 
   home() {
+    if (this.mode === "stars") {
+      this.flyToStar(this.focusStarId ?? "sirius");
+      return;
+    }
     const cfg = MODES[this.mode];
     this.cancelTransitions();
     this.focusStarId = null;
@@ -617,6 +563,41 @@ class Nav {
         az = Math.atan2(sd.x, sd.z) + 0.9;
         el = 0.25;
       }
+
+      if (m === "stars") {
+        // Never dump user into a flat all-stars map; land straight in 360° orbit around Sirius (or requested star)
+        const targetObjId = goId && OBJECT_MAP[goId]?.layer === "stars" ? goId : "sirius";
+        const targetObj = OBJECT_MAP[targetObjId];
+        const starId = targetObj?.catalogStarId ?? "sirius";
+        const star = CATALOG_STAR_BY_ID[starId];
+        const pos = targetObj
+          ? targetObj.pos(new THREE.Vector3(), this.simMs)
+          : new THREE.Vector3();
+        const closeDist = targetObj
+          ? Math.max(targetObj.close, star ? displayStarSize(star) * 4.1 : 17.5, 12.0)
+          : cfg.dist;
+        const preferred = this.getPreferredStarAngles(targetObjId);
+
+        this.focusStarId = starId;
+        this.selected = targetObjId;
+        this.followId = targetObjId;
+        this.follow = targetObj
+          ? (out, ms) => {
+              targetObj.pos(out, ms);
+            }
+          : null;
+        this.cur.target.copy(pos);
+        this.goal.target.copy(pos);
+        this.cur.az = this.goal.az = preferred.az;
+        this.cur.el = this.goal.el = preferred.el;
+        this.cur.logd = Math.log(closeDist * 2.8);
+        this.goal.logd = Math.log(closeDist);
+        this.warp = false;
+        this.emit();
+        if (afterArrive) window.setTimeout(afterArrive, 520);
+        return;
+      }
+
       this.cur.target.set(...cfg.target);
       this.goal.target.copy(this.cur.target);
       this.cur.az = this.goal.az = az;
