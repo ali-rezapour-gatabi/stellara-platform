@@ -1,7 +1,16 @@
 import * as THREE from "three";
+import {
+  CATALOG_PLANET_BY_ID,
+  CATALOG_STARS,
+  displayStarRadius,
+  displayStarSize,
+  formatDec,
+  formatRA,
+  starScenePosition,
+} from "./catalog";
 
 /* ============================================================
-   داده‌های علمی منظومه‌ی شمسی — مرجع: NASA NSSDCA Planetary Fact Sheet
+   داده‌های علمی منظومه‌ی شمسی — مرجع: NASA NSSDCA & JPL Horizons
    (https://nssdc.gsfc.nasa.gov/planetary/factsheet/)
    تفکیک صریح بین داده‌های علمی واقعی و فشرده‌سازی/جلوه‌های بصری
 ============================================================ */
@@ -24,12 +33,12 @@ export const MODES: Record<ModeId, ModeCfg> = {
   solar: {
     id: "solar", label: "منظومه‌ی شمسی", dist: 820, min: 30, max: 1600,
     target: [0, 0, 0], az: 0.62, el: 0.68,
-    note: "فاصله‌های مداری فشرده شده‌اند؛ انحراف محور، خروج از مرکز، شیب مداری و چرخش بر اساس NASA NSSDCA است.",
+    note: "فاصله‌های مداری فشرده شده‌اند؛ مشخصات فیزیکی از NASA NSSDCA و بردارهای مرجع از NASA/JPL Horizons است.",
   },
   stars: {
-    id: "stars", label: "ستاره‌های نزدیک", dist: 430, min: 30, max: 900,
+    id: "stars", label: "نقشه‌ی ستاره‌ها (۲۲ ستاره)", dist: 240, min: 18, max: 520,
     target: [0, 0, 0], az: 0.4, el: 0.45,
-    note: "جهت ستاره‌ها واقعی است؛ فاصله‌ها فشرده شده‌اند",
+    note: "جهت و حرکت خاص ستاره‌ها از Hipparcos (ESA Gaia Archive)؛ فاصله‌ها برای نمایش سه‌بعدی فشرده شده‌اند.",
   },
   galaxy: {
     id: "galaxy", label: "راه شیری", dist: 14000, min: 1500, max: 32000,
@@ -51,6 +60,9 @@ export type SpaceObject = {
   color: string;
   close: number;
   gift?: boolean;
+  catalogStarId?: string;
+  catalogPlanetId?: string;
+  searchTokens?: string;
   missionCredit?: string;
   dataNote?: string;
   rows: [string, string][];
@@ -589,48 +601,48 @@ export function planetOrbitPoints(p: PlanetData, segments = 256): THREE.Vector3[
   return pts;
 }
 
-/* ---------------- ستاره‌ها ---------------- */
+/* ---------------- ستاره‌ها (کاتالوگ علمی ۲۲ ستاره — ESA Gaia Archive / Hipparcos) ---------------- */
 export type StarData = {
-  id: string; name: string; latin: string; ra: number; dec: number; ly: number;
-  mag: number; color: string; size: number; spectral: string; con: string;
-  approx?: boolean; vec: THREE.Vector3;
+  id: string;
+  objectId: string;
+  name: string;
+  latin: string;
+  ra: number;
+  dec: number;
+  ly: number;
+  mag: number;
+  color: string;
+  size: number;
+  spectral: string;
+  con: string;
+  approx?: boolean;
+  hip: number | null;
+  hd: number | null;
+  vec: THREE.Vector3;
 };
 
-export const starRadius = (ly: number) => 6 * Math.sqrt(ly);
+export const starRadius = displayStarRadius;
 
-type Src = [string, string, string, number, number, number, number, string, number, string, string, boolean?];
-const SRC: Src[] = [
-  ["sirius", "شباهنگ", "Sirius", 6.752, -16.72, 8.6, -1.46, "#cfe0ff", 3.2, "A1V", "سگ بزرگ"],
-  ["canopus", "سهیل", "Canopus", 6.4, -52.7, 310, -0.74, "#fff4dc", 3, "A9II", "ناو", true],
-  ["arcturus", "سماک رامح", "Arcturus", 14.262, 19.18, 36.7, -0.05, "#ffb872", 3, "K1.5III", "گاوران"],
-  ["vega", "نسر واقع", "Vega", 18.615, 38.78, 25, 0.03, "#cfe0ff", 3, "A0V", "شلیاق"],
-  ["capella", "عیوق", "Capella", 5.278, 46.0, 43, 0.08, "#ffe9a8", 2.8, "G8III", "ارابه‌ران"],
-  ["rigel", "ریگل", "Rigel", 5.242, -8.2, 860, 0.13, "#a9c6ff", 3, "B8Ia", "جبار", true],
-  ["procyon", "شعرای شامی", "Procyon", 7.655, 5.22, 11.5, 0.34, "#fff3d6", 2.6, "F5IV‑V", "سگ کوچک"],
-  ["betelgeuse", "ابط‌الجوزا", "Betelgeuse", 5.919, 7.41, 550, 0.5, "#ff7a52", 3, "M1‑2Ia", "جبار", true],
-  ["altair", "نسر طایر", "Altair", 19.846, 8.87, 16.7, 0.76, "#e8f0ff", 2.5, "A7V", "عقاب"],
-  ["aldebaran", "دبران", "Aldebaran", 4.599, 16.51, 65, 0.86, "#ffa05c", 2.6, "K5III", "ثور"],
-  ["antares", "قلب‌العقرب", "Antares", 16.49, -26.43, 550, 1.06, "#ff6a4a", 2.8, "M1.5Iab", "کژدم", true],
-  ["spica", "سماک اعزل", "Spica", 13.42, -11.16, 250, 0.97, "#9fbcff", 2.5, "B1III‑IV", "سنبله", true],
-  ["pollux", "پولوکس", "Pollux", 7.755, 28.03, 34, 1.14, "#ffc78a", 2.4, "K0III", "جوزا"],
-  ["fomalhaut", "فم‌الحوت", "Fomalhaut", 22.961, -29.62, 25, 1.16, "#e3ecff", 2.4, "A3V", "ماهی جنوبی"],
-  ["deneb", "ذنب‌الدجاجه", "Deneb", 20.69, 45.28, 2600, 1.25, "#f0f4ff", 2.8, "A2Ia", "دجاجه", true],
-  ["regulus", "قلب‌الاسد", "Regulus", 10.139, 11.97, 79, 1.35, "#b5ccff", 2.2, "B8IVn", "اسد"],
-  ["polaris", "ستاره قطبی", "Polaris", 2.53, 89.26, 430, 1.98, "#fff0c8", 2.2, "F7Ib", "دب اصغر", true],
-  ["acen", "آلفا قنطورس", "Alpha Centauri", 14.66, -60.83, 4.37, -0.01, "#fff2c0", 3, "G2V", "قنطورس"],
-  ["proxima", "پروکسیما قنطورس", "Proxima Centauri", 14.495, -62.68, 4.24, 11.13, "#ff6b4a", 1.5, "M5.5Ve", "قنطورس"],
-  ["bellatrix", "بلاتریکس", "Bellatrix", 5.419, 6.35, 250, 1.64, "#aac4ff", 2, "B2III", "جبار", true],
-  ["alnilam", "النیلم", "Alnilam", 5.603, -1.2, 2000, 1.69, "#a8c4ff", 2.3, "B0Ia", "جبار", true],
-  ["mizar", "میزار", "Mizar", 13.399, 54.93, 83, 2.04, "#dfe8ff", 1.8, "A2V", "دب اکبر"],
-  ["dubhe", "دوبهه", "Dubhe", 11.062, 61.75, 123, 1.79, "#ffc890", 1.9, "K0III", "دب اکبر"],
-  ["barnard", "ستاره بارنارد", "Barnard's Star", 17.963, 4.69, 5.96, 9.5, "#ff8a60", 1.5, "M4V", "مارافعی"],
-];
-
-export const STARS: StarData[] = SRC.map(([id, name, latin, ra, dec, ly, mag, color, size, spectral, con, approx]) => {
-  const a = ra * 15 * RAD;
-  const d = dec * RAD;
-  const vec = new THREE.Vector3(Math.cos(d) * Math.cos(a), Math.sin(d), -Math.cos(d) * Math.sin(a)).multiplyScalar(starRadius(ly));
-  return { id, name, latin, ra, dec, ly, mag, color, size, spectral, con, approx, vec };
+export const STARS: StarData[] = CATALOG_STARS.map((s) => {
+  const vec = starScenePosition(s, Date.UTC(2026, 11, 20), displayStarRadius, new THREE.Vector3());
+  return {
+    id: s.id,
+    objectId: s.id === "sun" ? "sol" : s.id,
+    name: s.name_fa,
+    latin: s.name_en,
+    ra: s.ra ?? 0,
+    dec: s.dec ?? 0,
+    ly: s.distance_ly,
+    mag: s.magnitude,
+    color: s.color_hex,
+    size: displayStarSize(s),
+    spectral: s.spectral_type ?? "—",
+    con: s.constellation,
+    approx: s.data_quality.status === "high_uncertainty",
+    hip: s.catalog_ids.hip,
+    hd: s.catalog_ids.hd,
+    vec,
+  };
 });
 
 /* ---------------- کهکشان ---------------- */
@@ -723,17 +735,33 @@ export const TEXTURE_CREDITS: TextureCredit[] = [
   },
   {
     body: "خورشید (Sun)",
-    asset: "sun.jpg",
+    asset: "sun.jpg · NASA PIA22661",
     resolution: "2048×1024",
-    source: "NASA SDO (Solar Dynamics Observatory) / فتوسفر (via Solar System Scope)",
-    license: "CC BY 4.0",
+    source: "NASA SDO (Solar Dynamics Observatory) — فتوسفر و فوران EUV",
+    license: "CC BY 4.0 / Public Domain",
     kind: "scientific",
   },
   {
-    body: "جو حجمی، تاج خورشید و سایه‌ها",
-    asset: "GLSL Shaders (Rayleigh/Mie, Lommel-Seeliger, Limb Darkening)",
+    body: "کاتالوگ ۲۲ ستاره (RA/Dec، پارالاکس، PM)",
+    asset: "data/catalog/stars.json",
+    resolution: "HIP-1 & HIP-2",
+    source: "ESA Gaia Archive TAP (public.hipparcos & public.hipparcos_newreduction) + NASA Image Library",
+    license: "ESA Open Data",
+    kind: "scientific",
+  },
+  {
+    body: "بردارهای مداری ۸ سیاره",
+    asset: "data/catalog/planets.json · /api/horizons",
+    resolution: "J2000 Ecliptic",
+    source: "NASA/JPL Horizons API v1.2 (500@10 Heliocentric) & NASA NSSDCA Planetary Fact Sheet",
+    license: "Public Domain (NASA/JPL)",
+    kind: "scientific",
+  },
+  {
+    body: "جو حجمی، تاج خورشید و شیدر ستاره‌ها",
+    asset: "GLSL Shaders (Rayleigh/Mie, Lommel-Seeliger, Blackbody)",
     resolution: "Procedural",
-    source: "محاسبه‌ی لحظه‌ای در شیدر WebGL بر پایه قوانین اپتیک جوی و هندسه‌ی پرتو",
+    source: "محاسبه‌ی لحظه‌ای در شیدر WebGL بر پایه رنگ طیف B-V و اپتیک جوی",
     license: "STELLARA Shader",
     kind: "procedural",
   },
@@ -741,18 +769,18 @@ export const TEXTURE_CREDITS: TextureCredit[] = [
 
 export const SCIENTIFIC_VS_ARTISTIC = {
   scientific: [
-    "نقشه‌های سطح، ابر و شب واقعی مأموریت‌های NASA، JPL و ESA (Blue Marble، LRO، MESSENGER، Magellan، MOLA، Cassini، Voyager 2 و SDO).",
-    "انحراف محور واقعی (از جمله پس‌رو بودن زهره با ۱۷۷٫۴° و خوابیده بودن اورانوس با ۹۷٫۸°).",
-    "مدارهای کپلری بیضوی با خروج از مرکز (e) و شیب مداری (i) واقعی از NASA NSSDCA.",
-    "دوره‌ی چرخش محوری، پخ‌شدگی قطبی غول‌های گازی، نسبت حلقه‌های زحل و قفل گرانشی ماه.",
-    "مدل‌های نوری فیزیکی: پراکندگی لومل-سیلیگر برای اجرام سنگی بی‌هوا، انعکاس اقیانوس‌ها با نقشه Specular، سایه‌ی متقابل زحل و حلقه‌ها و تیرگی لبه‌ی خورشید.",
+    "مختصات نجومی (RA/Dec ICRS)، پارالاکس، حرکت خاص، قدر ظاهری، شاخص رنگ B-V و نوع طیفی ۲۱ ستاره مستقیماً از Hipparcos-1 و Hipparcos-2 (ESA Gaia Archive) دریافت شده‌اند.",
+    "مختصات سه‌بعدی ستاره‌ها (بر حسب پارسک) از رابطه‌ی دقیق کارتزین کروی محاسبه شده و بدون دستکاری در stars.json ذخیره می‌شوند.",
+    "بردارهای موقعیت و سرعت ۸ سیاره از NASA JPL Horizons API (اپوک مرجع ۲۰۲۶-۱۲-۲۰ با قابلیت به‌روزرسانی زنده از /api/horizons) و مشخصات فیزیکی از NASA NSSDCA استخراج شده‌اند.",
+    "نقشه‌های سطح، ابر و شب سیارات و ماه از مأموریت‌های واقعی NASA/JPL/ESA هستند و رنگ ستاره‌ها از دمای فوتومتریک B-V محاسبه می‌شود.",
+    "انحراف محور واقعی (از جمله پس‌رو بودن زهره با ۱۷۷٫۴° و خوابیده بودن اورانوس با ۹۷٫۸°)، پخ‌شدگی قطبی و سایه‌ی متقابل زحل و حلقه‌ها حفظ شده‌اند.",
   ],
   artistic: [
-    "فاصله‌های مداری و در حالت پیش‌فرض اندازه‌ی سیارات برای خوانایی در یک قاب فشرده شده‌اند (گزینه‌ی «مقیاس نسبی واقعی» نسبت حقیقی شعاع‌ها را نمایش می‌دهد).",
-    "شدت هاله‌ی خورشید، بلوم بسیار ملایم، پس‌زمینه‌ی کهکشانی و روشنایی شب‌تابی بسیار ناچیز سمت تاریک (برای دیده شدن ساختار) جلوه‌های بصری کنترل‌شده هستند.",
-    "پراکندگی جوی و لایه‌ی ابرهای در حال حرکت زمین/زهره تقریبی تک‌پراکندگی (Single-Scattering) برای حفظ نرخ فریم هستند.",
-    "برجستگی دهانه‌های عطارد، ماه و مریخ از مشتق مکانی روشنایی تکسچر (screen-space bump) سنتز می‌شود و جایگزین DEM لیزری کامل نیست.",
-    "حلقه‌های کم‌نور اورانوس و کمربند سیارک‌ها بازسازی رویه‌ای با الهام از نسبت‌های واقعی هستند.",
+    "فاصله‌های مداری و فاصله‌های بین‌ستاره‌ای برای نمایش در یک قاب فشرده شده‌اند (گزینه‌ی «نسبت واقعی شعاع» نسبت حقیقی اندازه‌ی سیارات را نمایش می‌دهد).",
+    "خط مسیر تور راهنما صرفاً یک عنصر گرافیکی رابط کاربری است و مسیر فیزیکی سفر بین ستاره‌ها محسوب نمی‌شود.",
+    "بیشتر ستاره‌ها عکس مستقیم سطح ندارند؛ برای آن‌ها از شیدر فیزیکی بر پایه‌ی رنگ طیف B-V استفاده می‌شود و تصاویر رنگ کاذب یا تصویرسازی با برچسب مجزا مشخص شده‌اند.",
+    "شدت هاله‌ی خورشید، بلوم بسیار ملایم، پراکندگی جوی Single-Scattering و پس‌زمینه‌ی کهکشانی جلوه‌های بصری کنترل‌شده هستند.",
+    "برجستگی دهانه‌های عطارد، ماه و مریخ با مشتق مکانی روشنایی تکسچر (screen-space bump) و حلقه‌های کم‌نور اورانوس به‌صورت رویه‌ای بازسازی شده‌اند.",
   ],
 };
 
@@ -768,6 +796,7 @@ export const OBJECTS: SpaceObject[] = [
     kind: "سیاره‌ی ما",
     color: "#5298ff",
     close: 3.9,
+    catalogPlanetId: "earth",
     missionCredit: "NASA Blue Marble (MODIS), Black Marble, SRTM/GEBCO",
     dataNote: "مدل سه‌بعدی شامل انحراف محور ۲۳٫۴°، پخ‌شدگی قطبی ۰٫۰۰۳۳۵، نقشه‌ی نرمال و Specular واقعی اقیانوس‌ها، سایه‌ی ابرها و جو Rayleigh/Mie.",
     rows: [
@@ -804,8 +833,9 @@ export const OBJECTS: SpaceObject[] = [
     name: "خورشید",
     latin: "Sun",
     kind: "ستاره‌ی رده‌ی G2V",
-    color: "#ffcf94",
+    color: "#fff4e4",
     close: 65,
+    catalogStarId: "sun",
     missionCredit: "NASA SDO (Solar Dynamics Observatory)",
     dataNote: "بافت فتوسفر خورشید همراه با قانون تیرگی لبه (Limb Darkening) و تاج کنترل‌شده برای نمایش طبیعی بدون اغراق رنگی.",
     rows: [
@@ -817,44 +847,66 @@ export const OBJECTS: SpaceObject[] = [
     ],
     pos: ORIGIN,
   },
-  ...PLANETS.map<SpaceObject>((p) => ({
-    id: p.id,
-    layer: "solar",
-    name: p.name,
-    latin: p.latin,
-    kind: p.id === "jupiter" || p.id === "saturn" ? "غول گازی" : p.id === "uranus" || p.id === "neptune" ? "غول یخی" : "سیاره‌ی سنگی",
-    color: p.color,
-    close: Math.max(p.size * 3.8, 16),
-    missionCredit: p.missionCredit,
-    dataNote: p.dataNote,
-    rows: [
-      ["فاصله از خورشید", `${p.aFa} AU`],
-      ["خروج از مرکز / شیب", `${p.eccFa} · ${p.inclFa}`],
-      ["انحراف محور", p.tiltFa],
-      ["طول سال / روز", `${p.yearFa} · ${p.dayFa}`],
-      ["قطر استوایی", p.diameterFa],
-      ["آلبدوی باند", p.albedoFa],
-      ["جو", p.atmoFa],
-    ],
-    pos: (out, ms) => planetPos(p, out, ms),
-  })),
-  ...STARS.map<SpaceObject>((s) => ({
-    id: s.id,
-    layer: "stars",
-    name: s.name,
-    latin: s.latin,
-    kind: "ستاره",
-    color: s.color,
-    close: 26,
-    gift: true,
-    rows: [
-      ["فاصله", `${s.approx ? "حدود " : ""}${fa(s.ly, 1)} سال نوری`],
-      ["قدر ظاهری", fa(s.mag)],
-      ["رده‌ی طیفی", s.spectral],
-      ["صورت فلکی", s.con],
-    ],
-    pos: (out) => out.copy(s.vec),
-  })),
+  ...PLANETS.map<SpaceObject>((p) => {
+    const cp = CATALOG_PLANET_BY_ID[p.id];
+    return {
+      id: p.id,
+      layer: "solar",
+      name: cp ? cp.name_fa : p.name,
+      latin: p.latin,
+      kind: p.id === "jupiter" || p.id === "saturn" ? "غول گازی" : p.id === "uranus" || p.id === "neptune" ? "غول یخی" : "سیاره‌ی سنگی",
+      color: p.color,
+      close: Math.max(p.size * 3.8, 16),
+      catalogPlanetId: p.id,
+      missionCredit: p.missionCredit,
+      dataNote: p.dataNote,
+      searchTokens: `${p.name} ${cp?.name_fa ?? ""} ${p.latin} JPL ${cp?.jpl_command_id ?? ""}`.toLowerCase(),
+      rows: [
+        ["فاصله از خورشید", `${p.aFa} AU`],
+        ["خروج از مرکز / شیب", `${p.eccFa} · ${p.inclFa}`],
+        ["انحراف محور", p.tiltFa],
+        ["طول سال / روز", `${p.yearFa} · ${p.dayFa}`],
+        ["قطر استوایی", p.diameterFa],
+        ["چگالی / جرم", cp ? `${fa(cp.density.value, 3)} g/cm³` : "—"],
+        ["آلبدوی باند", p.albedoFa],
+      ],
+      pos: (out, ms) => planetPos(p, out, ms),
+    };
+  }),
+  ...CATALOG_STARS.map<SpaceObject>((s) => {
+    const objId = s.id === "sun" ? "sol" : s.id;
+    return {
+      id: objId,
+      layer: "stars",
+      name: s.name_fa,
+      latin: s.name_en,
+      kind: s.id === "sun" ? "ستاره‌ی مبدأ (خورشید)" : "ستاره‌ی کاتالوگ",
+      color: s.color_hex,
+      close: s.id === "sun" ? 28 : 22,
+      gift: s.id !== "sun",
+      catalogStarId: s.id,
+      missionCredit: s.image_source,
+      dataNote: s.data_quality.discrepancies[0] ?? s.data_quality.notes,
+      searchTokens: [
+        s.name_fa,
+        s.name_en,
+        ...s.alt_names,
+        s.catalog_ids.hip ? `HIP ${s.catalog_ids.hip}` : "",
+        s.catalog_ids.hd ? `HD ${s.catalog_ids.hd}` : "",
+        s.catalog_ids.hr ? `HR ${s.catalog_ids.hr}` : "",
+        s.catalog_ids.common ?? "",
+      ].join(" ").toLowerCase(),
+      rows: [
+        ["شناسه کاتالوگ", s.catalog_ids.hip ? `HIP ${s.catalog_ids.hip}${s.catalog_ids.hd ? ` · HD ${s.catalog_ids.hd}` : ""}` : "Sol (مرکز)"],
+        ["مختصات سماوی", s.ra != null ? `${formatRA(s.ra)} / ${formatDec(s.dec)}` : "مبدأ منظومه"],
+        ["فاصله", s.id === "sun" ? "۰ pc (۱ AU از زمین)" : `${fa(s.distance_ly, 2)} ± ${fa(s.distance_ly_err ?? 0, 2)} سال نوری`],
+        ["قدر ظاهری / طیف", `${fa(s.magnitude, 2)} · ${s.spectral_type ?? "—"}`],
+        ["دمای مؤثر (تخمین B-V)", s.temperature ? `${fa(s.temperature, 0)} K` : "—"],
+        ["صورت فلکی", s.constellation],
+      ],
+      pos: (out, ms) => starScenePosition(s, ms, displayStarRadius, out),
+    };
+  }),
   {
     id: "milkyway-sun",
     layer: "galaxy",

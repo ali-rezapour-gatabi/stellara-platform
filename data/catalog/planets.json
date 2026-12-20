@@ -1,0 +1,601 @@
+{
+  "schema": "STELLARA Planetary Catalog v1.0",
+  "generated_at": "2026-12-20T00:00:00Z",
+  "coordinate_frame": "Ecliptic J2000 (Heliocentric 500@10)",
+  "note": "State vectors fetched live from NASA JPL Horizons API (500@10 Heliocentric). Live updates available via /api/horizons.",
+  "count": 8,
+  "planets": [
+    {
+      "id": "mercury",
+      "jpl_command_id": "199",
+      "name_fa": "تیر (عطارد)",
+      "name_en": "Mercury",
+      "radius": {
+        "value": 2439.7,
+        "unit": "km",
+        "relative_to_earth": 0.383
+      },
+      "mass": {
+        "value": 3.3011e+23,
+        "unit": "kg"
+      },
+      "density": {
+        "value": 5.427,
+        "unit": "g/cm^3"
+      },
+      "rotation_period": {
+        "value": 1407.6,
+        "unit": "hours",
+        "retrograde": false
+      },
+      "orbital_period": {
+        "value": 87.969,
+        "unit": "days"
+      },
+      "axial_tilt": {
+        "value": 0.034,
+        "unit": "deg"
+      },
+      "semi_major_axis": {
+        "value": 0.3871,
+        "unit": "AU"
+      },
+      "oblateness": 0,
+      "bond_albedo": 0.068,
+      "atmosphere": "اگزوسفر بسیار رقیق (اکسیژن، سدیم، هیدروژن)",
+      "orbital_elements": {
+        "eccentricity": 0.2056,
+        "inclination_deg": 7,
+        "ascending_node_deg": 48.33,
+        "perihelion_deg": 77.46,
+        "mean_longitude_j2000_deg": 252.25,
+        "frame": "Ecliptic J2000"
+      },
+      "position_vector": {
+        "x": -0.1932108660515835,
+        "y": -0.4216102447154531,
+        "z": -0.01673524810822183,
+        "unit": "AU",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "velocity_vector": {
+        "vx": 0.01991451892633669,
+        "vy": -0.0103494120405918,
+        "vz": -0.00267228028848372,
+        "unit": "AU/day",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "texture_url": "/textures/mercury.jpg",
+      "image_source": "NASA/JPL/JHUAPL MESSENGER (via Solar System Scope, CC BY 4.0)",
+      "source_urls": [
+        "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+        "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=199"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T00:00:00Z",
+        "primary_source": "NASA JPL Horizons API v1.2 & NASA NSSDCA Planetary Fact Sheet"
+      }
+    },
+    {
+      "id": "venus",
+      "jpl_command_id": "299",
+      "name_fa": "ناهید (زهره)",
+      "name_en": "Venus",
+      "radius": {
+        "value": 6051.8,
+        "unit": "km",
+        "relative_to_earth": 0.949
+      },
+      "mass": {
+        "value": 4.8675e+24,
+        "unit": "kg"
+      },
+      "density": {
+        "value": 5.243,
+        "unit": "g/cm^3"
+      },
+      "rotation_period": {
+        "value": -5832.5,
+        "unit": "hours",
+        "retrograde": true
+      },
+      "orbital_period": {
+        "value": 224.701,
+        "unit": "days"
+      },
+      "axial_tilt": {
+        "value": 177.36,
+        "unit": "deg"
+      },
+      "semi_major_axis": {
+        "value": 0.7233,
+        "unit": "AU"
+      },
+      "oblateness": 0,
+      "bond_albedo": 0.77,
+      "atmosphere": "۹۶٫۵٪ CO₂ و ابرهای اسید سولفوریک",
+      "orbital_elements": {
+        "eccentricity": 0.0068,
+        "inclination_deg": 3.39,
+        "ascending_node_deg": 76.68,
+        "perihelion_deg": 131.53,
+        "mean_longitude_j2000_deg": 181.98,
+        "frame": "Ecliptic J2000"
+      },
+      "position_vector": {
+        "x": -0.3802337112052302,
+        "y": 0.6089200273423171,
+        "z": 0.03030768471237125,
+        "unit": "AU",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "velocity_vector": {
+        "vx": -0.01722455509821398,
+        "vy": -0.0108244990034205,
+        "vz": 0.0008450928553758592,
+        "unit": "AU/day",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "texture_url": "/textures/venus_atmosphere.jpg",
+      "image_source": "NASA/JPL Magellan & Mariner/Pioneer/Venus Express (CC BY 4.0)",
+      "source_urls": [
+        "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+        "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=299"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T00:00:00Z",
+        "primary_source": "NASA JPL Horizons API v1.2 & NASA NSSDCA Planetary Fact Sheet"
+      }
+    },
+    {
+      "id": "earth",
+      "jpl_command_id": "399",
+      "name_fa": "زمین",
+      "name_en": "Earth",
+      "radius": {
+        "value": 6378.1,
+        "unit": "km",
+        "relative_to_earth": 1
+      },
+      "mass": {
+        "value": 5.9724e+24,
+        "unit": "kg"
+      },
+      "density": {
+        "value": 5.514,
+        "unit": "g/cm^3"
+      },
+      "rotation_period": {
+        "value": 23.9345,
+        "unit": "hours",
+        "retrograde": false
+      },
+      "orbital_period": {
+        "value": 365.256,
+        "unit": "days"
+      },
+      "axial_tilt": {
+        "value": 23.44,
+        "unit": "deg"
+      },
+      "semi_major_axis": {
+        "value": 1,
+        "unit": "AU"
+      },
+      "oblateness": 0.00335,
+      "bond_albedo": 0.294,
+      "atmosphere": "۷۸٪ نیتروژن، ۲۱٪ اکسیژن، ۱٪ آرگون",
+      "orbital_elements": {
+        "eccentricity": 0.0167,
+        "inclination_deg": 0,
+        "ascending_node_deg": 0,
+        "perihelion_deg": 102.94,
+        "mean_longitude_j2000_deg": 100.46,
+        "frame": "Ecliptic J2000"
+      },
+      "position_vector": {
+        "x": 0.03907411801958589,
+        "y": 0.9830972745038035,
+        "z": -0.00006427475164474823,
+        "unit": "AU",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "velocity_vector": {
+        "vx": -0.01746631158899187,
+        "vy": 0.0006125484797884986,
+        "vz": -1.296490494969452e-7,
+        "unit": "AU/day",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "texture_url": "/textures/earth_day.jpg",
+      "image_source": "NASA Blue Marble (MODIS), Black Marble, SRTM/GEBCO (Public Domain)",
+      "source_urls": [
+        "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+        "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=399"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T00:00:00Z",
+        "primary_source": "NASA JPL Horizons API v1.2 & NASA NSSDCA Planetary Fact Sheet"
+      }
+    },
+    {
+      "id": "mars",
+      "jpl_command_id": "499",
+      "name_fa": "بهرام (مریخ)",
+      "name_en": "Mars",
+      "radius": {
+        "value": 3396.2,
+        "unit": "km",
+        "relative_to_earth": 0.532
+      },
+      "mass": {
+        "value": 6.4171e+23,
+        "unit": "kg"
+      },
+      "density": {
+        "value": 3.934,
+        "unit": "g/cm^3"
+      },
+      "rotation_period": {
+        "value": 24.6229,
+        "unit": "hours",
+        "retrograde": false
+      },
+      "orbital_period": {
+        "value": 686.98,
+        "unit": "days"
+      },
+      "axial_tilt": {
+        "value": 25.19,
+        "unit": "deg"
+      },
+      "semi_major_axis": {
+        "value": 1.5237,
+        "unit": "AU"
+      },
+      "oblateness": 0.00648,
+      "bond_albedo": 0.25,
+      "atmosphere": "۹۵٪ CO₂ بسیار رقیق و غبار اکسید آهن",
+      "orbital_elements": {
+        "eccentricity": 0.0934,
+        "inclination_deg": 1.85,
+        "ascending_node_deg": 49.56,
+        "perihelion_deg": 336.04,
+        "mean_longitude_j2000_deg": 355.45,
+        "frame": "Ecliptic J2000"
+      },
+      "position_vector": {
+        "x": -0.8945705819861987,
+        "y": 1.372119130590639,
+        "z": 0.05068900426000163,
+        "unit": "AU",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "velocity_vector": {
+        "vx": -0.01119388175830679,
+        "vy": -0.006451704266346557,
+        "vz": 0.0001392536495633303,
+        "unit": "AU/day",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "texture_url": "/textures/mars.jpg",
+      "image_source": "NASA/JPL Viking & MGS/MOLA (via Solar System Scope, CC BY 4.0)",
+      "source_urls": [
+        "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+        "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=499"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T00:00:00Z",
+        "primary_source": "NASA JPL Horizons API v1.2 & NASA NSSDCA Planetary Fact Sheet"
+      }
+    },
+    {
+      "id": "jupiter",
+      "jpl_command_id": "599",
+      "name_fa": "برجیس (مشتری)",
+      "name_en": "Jupiter",
+      "radius": {
+        "value": 71492,
+        "unit": "km",
+        "relative_to_earth": 11.209
+      },
+      "mass": {
+        "value": 1.8982e+27,
+        "unit": "kg"
+      },
+      "density": {
+        "value": 1.326,
+        "unit": "g/cm^3"
+      },
+      "rotation_period": {
+        "value": 9.925,
+        "unit": "hours",
+        "retrograde": false
+      },
+      "orbital_period": {
+        "value": 4332.59,
+        "unit": "days"
+      },
+      "axial_tilt": {
+        "value": 3.13,
+        "unit": "deg"
+      },
+      "semi_major_axis": {
+        "value": 5.2034,
+        "unit": "AU"
+      },
+      "oblateness": 0.06487,
+      "bond_albedo": 0.343,
+      "atmosphere": "۹۰٪ هیدروژن، ۱۰٪ هلیوم و ابرهای آمونیاک",
+      "orbital_elements": {
+        "eccentricity": 0.0489,
+        "inclination_deg": 1.304,
+        "ascending_node_deg": 100.46,
+        "perihelion_deg": 14.75,
+        "mean_longitude_j2000_deg": 34.4,
+        "frame": "Ecliptic J2000"
+      },
+      "position_vector": {
+        "x": -3.929598994661645,
+        "y": 3.603426565537484,
+        "z": 0.07295106067170293,
+        "unit": "AU",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "velocity_vector": {
+        "vx": -0.005191188857819396,
+        "vy": -0.005213782819528715,
+        "vz": 0.0001378695380145578,
+        "unit": "AU/day",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "texture_url": "/textures/jupiter.jpg",
+      "image_source": "NASA/JPL Voyager, Cassini & Hubble (via Solar System Scope, CC BY 4.0)",
+      "source_urls": [
+        "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+        "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=599"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T00:00:00Z",
+        "primary_source": "NASA JPL Horizons API v1.2 & NASA NSSDCA Planetary Fact Sheet"
+      }
+    },
+    {
+      "id": "saturn",
+      "jpl_command_id": "699",
+      "name_fa": "کیوان (زحل)",
+      "name_en": "Saturn",
+      "radius": {
+        "value": 60268,
+        "unit": "km",
+        "relative_to_earth": 9.449
+      },
+      "mass": {
+        "value": 5.6834e+26,
+        "unit": "kg"
+      },
+      "density": {
+        "value": 0.687,
+        "unit": "g/cm^3"
+      },
+      "rotation_period": {
+        "value": 10.656,
+        "unit": "hours",
+        "retrograde": false
+      },
+      "orbital_period": {
+        "value": 10759.22,
+        "unit": "days"
+      },
+      "axial_tilt": {
+        "value": 26.73,
+        "unit": "deg"
+      },
+      "semi_major_axis": {
+        "value": 9.5371,
+        "unit": "AU"
+      },
+      "oblateness": 0.09796,
+      "bond_albedo": 0.342,
+      "atmosphere": "۹۶٪ هیدروژن، ۳٪ هلیوم و مه هیدروکربنی",
+      "orbital_elements": {
+        "eccentricity": 0.0565,
+        "inclination_deg": 2.485,
+        "ascending_node_deg": 113.66,
+        "perihelion_deg": 92.43,
+        "mean_longitude_j2000_deg": 49.94,
+        "frame": "Ecliptic J2000"
+      },
+      "position_vector": {
+        "x": 9.140333630981631,
+        "y": 2.201783400310694,
+        "z": -0.4021869257015369,
+        "unit": "AU",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "velocity_vector": {
+        "vx": -0.001614793854738863,
+        "vy": 0.005408406743660562,
+        "vz": -0.00002964859589003325,
+        "unit": "AU/day",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "texture_url": "/textures/saturn.jpg",
+      "image_source": "NASA/JPL-Caltech/SSI/ESA Cassini-Huygens (via Solar System Scope, CC BY 4.0)",
+      "source_urls": [
+        "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+        "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=699"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T00:00:00Z",
+        "primary_source": "NASA JPL Horizons API v1.2 & NASA NSSDCA Planetary Fact Sheet"
+      }
+    },
+    {
+      "id": "uranus",
+      "jpl_command_id": "799",
+      "name_fa": "اورانوس",
+      "name_en": "Uranus",
+      "radius": {
+        "value": 25559,
+        "unit": "km",
+        "relative_to_earth": 4.007
+      },
+      "mass": {
+        "value": 8.681e+25,
+        "unit": "kg"
+      },
+      "density": {
+        "value": 1.27,
+        "unit": "g/cm^3"
+      },
+      "rotation_period": {
+        "value": -17.24,
+        "unit": "hours",
+        "retrograde": true
+      },
+      "orbital_period": {
+        "value": 30688.5,
+        "unit": "days"
+      },
+      "axial_tilt": {
+        "value": 97.77,
+        "unit": "deg"
+      },
+      "semi_major_axis": {
+        "value": 19.191,
+        "unit": "AU"
+      },
+      "oblateness": 0.02293,
+      "bond_albedo": 0.3,
+      "atmosphere": "هیدروژن، هلیوم و ۲٫۳٪ متان",
+      "orbital_elements": {
+        "eccentricity": 0.0457,
+        "inclination_deg": 0.772,
+        "ascending_node_deg": 74,
+        "perihelion_deg": 170.96,
+        "mean_longitude_j2000_deg": 313.23,
+        "frame": "Ecliptic J2000"
+      },
+      "position_vector": {
+        "x": 8.647325208026695,
+        "y": 17.3959660328608,
+        "z": -0.04751396192893008,
+        "unit": "AU",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "velocity_vector": {
+        "vx": -0.003556558741744919,
+        "vy": 0.001564476695164242,
+        "vz": 0.00005202783852060202,
+        "unit": "AU/day",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "texture_url": "/textures/uranus.jpg",
+      "image_source": "NASA/JPL Voyager 2 (via Solar System Scope, CC BY 4.0) — حلقه‌ها رویه‌ای",
+      "source_urls": [
+        "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+        "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=799"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T00:00:00Z",
+        "primary_source": "NASA JPL Horizons API v1.2 & NASA NSSDCA Planetary Fact Sheet"
+      }
+    },
+    {
+      "id": "neptune",
+      "jpl_command_id": "899",
+      "name_fa": "نپتون",
+      "name_en": "Neptune",
+      "radius": {
+        "value": 24764,
+        "unit": "km",
+        "relative_to_earth": 3.883
+      },
+      "mass": {
+        "value": 1.0241e+26,
+        "unit": "kg"
+      },
+      "density": {
+        "value": 1.638,
+        "unit": "g/cm^3"
+      },
+      "rotation_period": {
+        "value": 16.11,
+        "unit": "hours",
+        "retrograde": false
+      },
+      "orbital_period": {
+        "value": 60182,
+        "unit": "days"
+      },
+      "axial_tilt": {
+        "value": 28.32,
+        "unit": "deg"
+      },
+      "semi_major_axis": {
+        "value": 30.069,
+        "unit": "AU"
+      },
+      "oblateness": 0.01708,
+      "bond_albedo": 0.29,
+      "atmosphere": "هیدروژن، هلیوم، متان و ابرهای یخی سیروس",
+      "orbital_elements": {
+        "eccentricity": 0.0113,
+        "inclination_deg": 1.769,
+        "ascending_node_deg": 131.78,
+        "perihelion_deg": 44.97,
+        "mean_longitude_j2000_deg": 304.88,
+        "frame": "Ecliptic J2000"
+      },
+      "position_vector": {
+        "x": 29.8228255835593,
+        "y": 1.632225913700494,
+        "z": -0.7208762083887315,
+        "unit": "AU",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "velocity_vector": {
+        "vx": -0.0001976497161626014,
+        "vy": 0.003149443975852374,
+        "vz": -0.00006050784342098877,
+        "unit": "AU/day",
+        "epoch": "2026-12-20T00:00:00Z",
+        "frame": "Ecliptic J2000 (Heliocentric 500@10)"
+      },
+      "texture_url": "/textures/neptune.jpg",
+      "image_source": "NASA/JPL Voyager 2 & Hubble (via Solar System Scope, CC BY 4.0)",
+      "source_urls": [
+        "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+        "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=899"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T00:00:00Z",
+        "primary_source": "NASA JPL Horizons API v1.2 & NASA NSSDCA Planetary Fact Sheet"
+      }
+    }
+  ]
+}

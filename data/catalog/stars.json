@@ -1,0 +1,1517 @@
+{
+  "schema": "STELLARA Star Catalog v1.0",
+  "generated_at": "2026-12-20T07:05:00Z",
+  "coordinate_frame": "ICRS J1991.25 (Hipparcos via ESA Gaia Archive TAP)",
+  "note": "Coordinates in parsecs are strictly scientific. 3D scene visualization compresses radial distance for readability without altering these values.",
+  "count": 22,
+  "stars": [
+    {
+      "id": "sun",
+      "name_fa": "خورشید",
+      "name_en": "Sun",
+      "alt_names": [
+        "Sol",
+        "خور",
+        "آفتاب"
+      ],
+      "constellation": "— (مرکز منظومه‌ی شمسی)",
+      "catalog_ids": {
+        "hip": null,
+        "hd": null,
+        "hr": null,
+        "common": "Sol"
+      },
+      "ra": null,
+      "dec": null,
+      "epoch": "J2000.0 (ICRS — Heliocentric origin)",
+      "parallax": null,
+      "distance_pc": 0,
+      "distance_ly": 0,
+      "proper_motion": null,
+      "magnitude": -26.74,
+      "spectral_type": "G2V",
+      "b_v": 0.653,
+      "temperature": 5778,
+      "temperature_source": "IAU/NASA Solar Fact Sheet (effective photospheric temperature)",
+      "radius": {
+        "value": 695700,
+        "unit": "km",
+        "relative_to_sun": 1
+      },
+      "mass": {
+        "value": 1.9885e+30,
+        "unit": "kg",
+        "relative_to_sun": 1
+      },
+      "coordinates_3d": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "unit": "pc",
+        "frame": "ICRS Heliocentric (J2000.0)"
+      },
+      "color_hex": "#fff2e7",
+      "image_url": "https://images-assets.nasa.gov/image/PIA22661/PIA22661~medium.jpg",
+      "image_source": "NASA/SDO (Solar Dynamics Observatory) — PIA22661",
+      "image_type": "false_color",
+      "image_note": "تصویر EUV واقعی از رصدخانه دینامیک خورشیدی ناسا (رنگ کاذب طول‌موج فرابنفش).",
+      "source_urls": [
+        "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+        "https://images.nasa.gov/details/PIA22661"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "NASA NSSDCA Sun Fact Sheet",
+        "discrepancies": [],
+        "notes": "خورشید مبدأ مختصات سه‌بعدی در کاتالوگ ستاره‌ای است (فاصله ۱ AU از زمین)."
+      }
+    },
+    {
+      "id": "sirius",
+      "name_fa": "شباهنگ",
+      "name_en": "Sirius",
+      "alt_names": [
+        "Alpha Canis Majoris",
+        "α CMa",
+        "شعرای یمانی"
+      ],
+      "constellation": "سگ بزرگ (Canis Major)",
+      "catalog_ids": {
+        "hip": 32349,
+        "hd": 48915,
+        "hr": 2491
+      },
+      "ra": 101.288541,
+      "dec": -16.713143,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 379.21,
+        "uncertainty_mas": 1.58,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 379.21,
+        "hip1_err_mas": 1.58,
+        "hip2_mas": 379.21,
+        "hip2_err_mas": 1.58
+      },
+      "distance_pc": 2.6371,
+      "distance_pc_err": 0.011,
+      "distance_ly": 8.6,
+      "distance_ly_err": 0.04,
+      "proper_motion": {
+        "ra_mas_yr": -546.01,
+        "dec_mas_yr": -1223.07,
+        "ra_err_mas_yr": 1.33,
+        "dec_err_mas_yr": 1.24
+      },
+      "magnitude": -1.44,
+      "spectral_type": "A0m...",
+      "b_v": 0.009,
+      "temperature": 10014,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": -0.4944,
+        "y": 2.4768,
+        "z": -0.7584,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#cadaff",
+      "image_url": null,
+      "image_source": "Physical shader (no resolved disk image in local NASA library search)",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+32349"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "canopus",
+      "name_fa": "سهیل",
+      "name_en": "Canopus",
+      "alt_names": [
+        "Alpha Carinae",
+        "α Car"
+      ],
+      "constellation": "ناو (Carina)",
+      "catalog_ids": {
+        "hip": 30438,
+        "hd": 45348,
+        "hr": 2326
+      },
+      "ra": 95.987878,
+      "dec": -52.695718,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 10.55,
+        "uncertainty_mas": 0.56,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 10.43,
+        "hip1_err_mas": 0.53,
+        "hip2_mas": 10.55,
+        "hip2_err_mas": 0.56
+      },
+      "distance_pc": 94.7867,
+      "distance_pc_err": 5.0313,
+      "distance_ly": 309.15,
+      "distance_ly_err": 16.41,
+      "proper_motion": {
+        "ra_mas_yr": 19.93,
+        "dec_mas_yr": 23.24,
+        "ra_err_mas_yr": 0.52,
+        "dec_err_mas_yr": 0.69
+      },
+      "magnitude": -0.62,
+      "spectral_type": "F0Ib",
+      "b_v": 0.164,
+      "temperature": 8453,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": -5.9926,
+        "y": 57.1319,
+        "z": -75.396,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#d7e2ff",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+30438"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "alpha-centauri",
+      "name_fa": "آلفا قنطورس",
+      "name_en": "Alpha Centauri",
+      "alt_names": [
+        "Rigil Kentaurus",
+        "α Cen A",
+        "رجل قنطورس"
+      ],
+      "constellation": "قنطورس (Centaurus)",
+      "catalog_ids": {
+        "hip": 71683,
+        "hd": 128620,
+        "hr": 5459
+      },
+      "ra": 219.920408,
+      "dec": -60.835145,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 754.81,
+        "uncertainty_mas": 4.11,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 742.12,
+        "hip1_err_mas": 1.4,
+        "hip2_mas": 754.81,
+        "hip2_err_mas": 4.11
+      },
+      "distance_pc": 1.3248,
+      "distance_pc_err": 0.0072,
+      "distance_ly": 4.32,
+      "distance_ly_err": 0.02,
+      "proper_motion": {
+        "ra_mas_yr": -3679.25,
+        "dec_mas_yr": 473.67,
+        "ra_err_mas_yr": 3.89,
+        "dec_err_mas_yr": 3.24
+      },
+      "magnitude": -0.01,
+      "spectral_type": "G2V",
+      "b_v": 0.71,
+      "temperature": 5568,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": -0.4952,
+        "y": -0.4143,
+        "z": -1.1569,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#ffefe0",
+      "image_url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000214/GSFC_20171208_Archive_e000214~small.jpg",
+      "image_source": "NASA/ESA Hubble Space Telescope — GSFC_20171208_Archive_e000214",
+      "image_type": "real_image",
+      "image_note": "تصویر مستقیم تلسکوپ فضایی هابل از سامانه دوتایی آلفا قنطورس A و B.",
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+71683",
+        "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000214/GSFC_20171208_Archive_e000214~small.jpg"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [
+          "اختلاف پارالاکس بین Hipparcos-1 (742.12±1.4 mas ≈ 4.4 ly) و Hipparcos-2 (754.81±4.11 mas ≈ 4.3 ly)؛ مقدار HIP-2 برای محاسبه‌ی مختصات انتخاب شده و عدم قطعیت بالا حفظ شده است.",
+          "تصویر مستقیم تلسکوپ فضایی هابل از سامانه دوتایی آلفا قنطورس A و B."
+        ],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "arcturus",
+      "name_fa": "سماک رامح",
+      "name_en": "Arcturus",
+      "alt_names": [
+        "Alpha Boötis",
+        "α Boo"
+      ],
+      "constellation": "گاوران (Boötes)",
+      "catalog_ids": {
+        "hip": 69673,
+        "hd": 124897,
+        "hr": 5340
+      },
+      "ra": 213.918114,
+      "dec": 19.18727,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 88.83,
+        "uncertainty_mas": 0.54,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 88.85,
+        "hip1_err_mas": 0.74,
+        "hip2_mas": 88.83,
+        "hip2_err_mas": 0.54
+      },
+      "distance_pc": 11.2575,
+      "distance_pc_err": 0.0684,
+      "distance_ly": 36.72,
+      "distance_ly_err": 0.22,
+      "proper_motion": {
+        "ra_mas_yr": -1093.39,
+        "dec_mas_yr": -2000.06,
+        "ra_err_mas_yr": 0.44,
+        "dec_err_mas_yr": 0.39
+      },
+      "magnitude": -0.05,
+      "spectral_type": "K2IIIp",
+      "b_v": 1.239,
+      "temperature": 4234,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": -8.8229,
+        "y": -5.9328,
+        "z": 3.6998,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#ffd3b0",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+69673"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "vega",
+      "name_fa": "نسر واقع",
+      "name_en": "Vega",
+      "alt_names": [
+        "Alpha Lyrae",
+        "α Lyr"
+      ],
+      "constellation": "شلیاق (Lyra)",
+      "catalog_ids": {
+        "hip": 91262,
+        "hd": 172167,
+        "hr": 7001
+      },
+      "ra": 279.234108,
+      "dec": 38.782993,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 130.23,
+        "uncertainty_mas": 0.36,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 128.93,
+        "hip1_err_mas": 0.55,
+        "hip2_mas": 130.23,
+        "hip2_err_mas": 0.36
+      },
+      "distance_pc": 7.6787,
+      "distance_pc_err": 0.0212,
+      "distance_ly": 25.04,
+      "distance_ly_err": 0.07,
+      "proper_motion": {
+        "ra_mas_yr": 200.94,
+        "dec_mas_yr": 286.23,
+        "ra_err_mas_yr": 0.32,
+        "dec_err_mas_yr": 0.4
+      },
+      "magnitude": 0.03,
+      "spectral_type": "A0Vvar",
+      "b_v": -0.001,
+      "temperature": 10138,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": 0.9605,
+        "y": -5.9082,
+        "z": 4.8097,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#c9daff",
+      "image_url": "https://images-assets.nasa.gov/image/PIA07217/PIA07217~small.jpg",
+      "image_source": "NASA/JPL-Caltech Spitzer — PIA07217",
+      "image_type": "artist_impression",
+      "image_note": "تصویرسازی هنری ناسا از قرص غباری اطراف نسر واقع؛ عکس مستقیم از سطح ستاره نیست.",
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+91262",
+        "https://images-assets.nasa.gov/image/PIA07217/PIA07217~small.jpg"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [
+          "اختلاف پارالاکس بین Hipparcos-1 (128.93±0.55 mas ≈ 25.3 ly) و Hipparcos-2 (130.23±0.36 mas ≈ 25.0 ly)؛ مقدار HIP-2 برای محاسبه‌ی مختصات انتخاب شده و عدم قطعیت بالا حفظ شده است.",
+          "تصویرسازی هنری ناسا از قرص غباری اطراف نسر واقع؛ عکس مستقیم از سطح ستاره نیست."
+        ],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "capella",
+      "name_fa": "عیوق",
+      "name_en": "Capella",
+      "alt_names": [
+        "Alpha Aurigae",
+        "α Aur"
+      ],
+      "constellation": "ارابه‌ران (Auriga)",
+      "catalog_ids": {
+        "hip": 24608,
+        "hd": 34029,
+        "hr": 1708
+      },
+      "ra": 79.172065,
+      "dec": 45.999029,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 76.2,
+        "uncertainty_mas": 0.46,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 77.29,
+        "hip1_err_mas": 0.89,
+        "hip2_mas": 76.2,
+        "hip2_err_mas": 0.46
+      },
+      "distance_pc": 13.1234,
+      "distance_pc_err": 0.0792,
+      "distance_ly": 42.8,
+      "distance_ly_err": 0.26,
+      "proper_motion": {
+        "ra_mas_yr": 75.25,
+        "dec_mas_yr": -426.89,
+        "ra_err_mas_yr": 0.54,
+        "dec_err_mas_yr": 0.28
+      },
+      "magnitude": 0.08,
+      "spectral_type": "M1: comp",
+      "b_v": 0.795,
+      "temperature": 5296,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": 1.7126,
+        "y": 8.9541,
+        "z": 9.44,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#ffead8",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+24608"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [
+          "اختلاف پارالاکس بین Hipparcos-1 (77.29±0.89 mas ≈ 42.2 ly) و Hipparcos-2 (76.2±0.46 mas ≈ 42.8 ly)؛ مقدار HIP-2 برای محاسبه‌ی مختصات انتخاب شده و عدم قطعیت بالا حفظ شده است."
+        ],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "rigel",
+      "name_fa": "رجل‌الجبار",
+      "name_en": "Rigel",
+      "alt_names": [
+        "Beta Orionis",
+        "β Ori",
+        "ریگل"
+      ],
+      "constellation": "جبار / شکارچی (Orion)",
+      "catalog_ids": {
+        "hip": 24436,
+        "hd": 34085,
+        "hr": 1713
+      },
+      "ra": 78.634464,
+      "dec": -8.20164,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 3.78,
+        "uncertainty_mas": 0.34,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 4.22,
+        "hip1_err_mas": 0.81,
+        "hip2_mas": 3.78,
+        "hip2_err_mas": 0.34
+      },
+      "distance_pc": 264.5503,
+      "distance_pc_err": 23.7955,
+      "distance_ly": 862.85,
+      "distance_ly_err": 77.61,
+      "proper_motion": {
+        "ra_mas_yr": 1.31,
+        "dec_mas_yr": 0.5,
+        "ra_err_mas_yr": 0.4,
+        "dec_err_mas_yr": 0.3
+      },
+      "magnitude": 0.18,
+      "spectral_type": "B8Ia",
+      "b_v": -0.03,
+      "temperature": 10516,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": 51.6011,
+        "y": 256.7097,
+        "z": -37.74,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#c6d8ff",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+24436"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "procyon",
+      "name_fa": "شعرای شامی",
+      "name_en": "Procyon",
+      "alt_names": [
+        "Alpha Canis Minoris",
+        "α CMi"
+      ],
+      "constellation": "سگ کوچک (Canis Minor)",
+      "catalog_ids": {
+        "hip": 37279,
+        "hd": 61421,
+        "hr": 2943
+      },
+      "ra": 114.827242,
+      "dec": 5.227508,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 284.56,
+        "uncertainty_mas": 1.26,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 285.93,
+        "hip1_err_mas": 0.88,
+        "hip2_mas": 284.56,
+        "hip2_err_mas": 1.26
+      },
+      "distance_pc": 3.5142,
+      "distance_pc_err": 0.0156,
+      "distance_ly": 11.46,
+      "distance_ly_err": 0.05,
+      "proper_motion": {
+        "ra_mas_yr": -714.59,
+        "dec_mas_yr": -1036.8,
+        "ra_err_mas_yr": 2.06,
+        "dec_err_mas_yr": 1.15
+      },
+      "magnitude": 0.4,
+      "spectral_type": "F5IV-V",
+      "b_v": 0.432,
+      "temperature": 6714,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": -1.4694,
+        "y": 3.1761,
+        "z": 0.3202,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#fef8ff",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+37279"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [
+          "اختلاف پارالاکس بین Hipparcos-1 (285.93±0.88 mas ≈ 11.4 ly) و Hipparcos-2 (284.56±1.26 mas ≈ 11.5 ly)؛ مقدار HIP-2 برای محاسبه‌ی مختصات انتخاب شده و عدم قطعیت بالا حفظ شده است."
+        ],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "achernar",
+      "name_fa": "آخرالنهر",
+      "name_en": "Achernar",
+      "alt_names": [
+        "Alpha Eridani",
+        "α Eri"
+      ],
+      "constellation": "نهر (Eridanus)",
+      "catalog_ids": {
+        "hip": 7588,
+        "hd": 10144,
+        "hr": 472
+      },
+      "ra": 24.428132,
+      "dec": -57.23666,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 23.39,
+        "uncertainty_mas": 0.57,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 22.68,
+        "hip1_err_mas": 0.57,
+        "hip2_mas": 23.39,
+        "hip2_err_mas": 0.57
+      },
+      "distance_pc": 42.7533,
+      "distance_pc_err": 1.0419,
+      "distance_ly": 139.44,
+      "distance_ly_err": 3.4,
+      "proper_motion": {
+        "ra_mas_yr": 87,
+        "dec_mas_yr": -38.24,
+        "ra_err_mas_yr": 0.58,
+        "dec_err_mas_yr": 0.5
+      },
+      "magnitude": 0.45,
+      "spectral_type": "B3Vp",
+      "b_v": -0.158,
+      "temperature": 12650,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": 21.0656,
+        "y": 9.5683,
+        "z": -35.9518,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#bcd2ff",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+7588"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [
+          "اختلاف پارالاکس بین Hipparcos-1 (22.68±0.57 mas ≈ 143.8 ly) و Hipparcos-2 (23.39±0.57 mas ≈ 139.4 ly)؛ مقدار HIP-2 برای محاسبه‌ی مختصات انتخاب شده و عدم قطعیت بالا حفظ شده است."
+        ],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "betelgeuse",
+      "name_fa": "ابط‌الجوزا",
+      "name_en": "Betelgeuse",
+      "alt_names": [
+        "Alpha Orionis",
+        "α Ori",
+        "بتلگئوس"
+      ],
+      "constellation": "جبار / شکارچی (Orion)",
+      "catalog_ids": {
+        "hip": 27989,
+        "hd": 39801,
+        "hr": 2061
+      },
+      "ra": 88.792871,
+      "dec": 7.407037,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 6.55,
+        "uncertainty_mas": 0.83,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 7.63,
+        "hip1_err_mas": 1.64,
+        "hip2_mas": 6.55,
+        "hip2_err_mas": 0.83
+      },
+      "distance_pc": 152.6718,
+      "distance_pc_err": 19.3462,
+      "distance_ly": 497.95,
+      "distance_ly_err": 63.1,
+      "proper_motion": {
+        "ra_mas_yr": 27.54,
+        "dec_mas_yr": 11.3,
+        "ra_err_mas_yr": 1.03,
+        "dec_err_mas_yr": 0.65
+      },
+      "magnitude": 0.45,
+      "spectral_type": "M2Ib",
+      "b_v": 1.5,
+      "temperature": 3794,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": 3.1895,
+        "y": 151.3642,
+        "z": 19.682,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#ffc99c",
+      "image_url": "https://images-assets.nasa.gov/image/PIA16680/PIA16680~thumb.jpg",
+      "image_source": "ESA/NASA Herschel Space Observatory — PIA16680",
+      "image_type": "false_color",
+      "image_note": "تصویر فروسرخ رصدخانه هرشل از پوشش گازی پیرامون ابط‌الجوزا (رنگ کاذب).",
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+27989",
+        "https://images-assets.nasa.gov/image/PIA16680/PIA16680~thumb.jpg"
+      ],
+      "data_quality": {
+        "status": "high_uncertainty",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [
+          "اختلاف پارالاکس بین Hipparcos-1 (7.63±1.64 mas ≈ 427.5 ly) و Hipparcos-2 (6.55±0.83 mas ≈ 497.9 ly)؛ مقدار HIP-2 برای محاسبه‌ی مختصات انتخاب شده و عدم قطعیت بالا حفظ شده است.",
+          "تصویر فروسرخ رصدخانه هرشل از پوشش گازی پیرامون ابط‌الجوزا (رنگ کاذب)."
+        ],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "hadar",
+      "name_fa": "رجل قنطورس (حدار)",
+      "name_en": "Hadar",
+      "alt_names": [
+        "Beta Centauri",
+        "β Cen",
+        "Agena"
+      ],
+      "constellation": "قنطورس (Centaurus)",
+      "catalog_ids": {
+        "hip": 68702,
+        "hd": 122451,
+        "hr": 5267
+      },
+      "ra": 210.956019,
+      "dec": -60.372979,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 8.32,
+        "uncertainty_mas": 0.5,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 6.21,
+        "hip1_err_mas": 0.56,
+        "hip2_mas": 8.32,
+        "hip2_err_mas": 0.5
+      },
+      "distance_pc": 120.1923,
+      "distance_pc_err": 7.2231,
+      "distance_ly": 392.01,
+      "distance_ly_err": 23.56,
+      "proper_motion": {
+        "ra_mas_yr": -33.27,
+        "dec_mas_yr": -23.16,
+        "ra_err_mas_yr": 0.5,
+        "dec_err_mas_yr": 0.41
+      },
+      "magnitude": 0.61,
+      "spectral_type": "B1III",
+      "b_v": -0.231,
+      "temperature": 14381,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": -50.954,
+        "y": -30.5631,
+        "z": -104.4786,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#b7ceff",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+68702"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [
+          "اختلاف پارالاکس بین Hipparcos-1 (6.21±0.56 mas ≈ 525.2 ly) و Hipparcos-2 (8.32±0.5 mas ≈ 392.0 ly)؛ مقدار HIP-2 برای محاسبه‌ی مختصات انتخاب شده و عدم قطعیت بالا حفظ شده است."
+        ],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "altair",
+      "name_fa": "نسر طایر",
+      "name_en": "Altair",
+      "alt_names": [
+        "Alpha Aquilae",
+        "α Aql"
+      ],
+      "constellation": "عقاب (Aquila)",
+      "catalog_ids": {
+        "hip": 97649,
+        "hd": 187642,
+        "hr": 7557
+      },
+      "ra": 297.694508,
+      "dec": 8.867385,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 194.95,
+        "uncertainty_mas": 0.57,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 194.44,
+        "hip1_err_mas": 0.94,
+        "hip2_mas": 194.95,
+        "hip2_err_mas": 0.57
+      },
+      "distance_pc": 5.1295,
+      "distance_pc_err": 0.015,
+      "distance_ly": 16.73,
+      "distance_ly_err": 0.05,
+      "proper_motion": {
+        "ra_mas_yr": 536.23,
+        "dec_mas_yr": 385.29,
+        "ra_err_mas_yr": 0.51,
+        "dec_err_mas_yr": 0.47
+      },
+      "magnitude": 0.76,
+      "spectral_type": "A7IV-V",
+      "b_v": 0.221,
+      "temperature": 8004,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": 2.3555,
+        "y": -4.4876,
+        "z": 0.7907,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#dde6ff",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+97649"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [
+          "اختلاف پارالاکس بین Hipparcos-1 (194.44±0.94 mas ≈ 16.8 ly) و Hipparcos-2 (194.95±0.57 mas ≈ 16.7 ly)؛ مقدار HIP-2 برای محاسبه‌ی مختصات انتخاب شده و عدم قطعیت بالا حفظ شده است."
+        ],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "acrux",
+      "name_fa": "آکروکس (نیّر صلیب)",
+      "name_en": "Acrux",
+      "alt_names": [
+        "Alpha Crucis",
+        "α Cru"
+      ],
+      "constellation": "صلیب جنوبی (Crux)",
+      "catalog_ids": {
+        "hip": 60718,
+        "hd": 108248,
+        "hr": 4730
+      },
+      "ra": 186.649756,
+      "dec": -63.099057,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 10.13,
+        "uncertainty_mas": 0.5,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 10.17,
+        "hip1_err_mas": 0.67,
+        "hip2_mas": 10.13,
+        "hip2_err_mas": 0.5
+      },
+      "distance_pc": 98.7167,
+      "distance_pc_err": 4.8725,
+      "distance_ly": 321.97,
+      "distance_ly_err": 15.89,
+      "proper_motion": {
+        "ra_mas_yr": -35.83,
+        "dec_mas_yr": -14.86,
+        "ra_err_mas_yr": 0.47,
+        "dec_err_mas_yr": 0.43
+      },
+      "magnitude": 0.77,
+      "spectral_type": "B0.5IV",
+      "b_v": -0.243,
+      "temperature": 14719,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": -44.3638,
+        "y": -5.1721,
+        "z": -88.0346,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#b6ceff",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": "یادداشت علمی: Acrux (HIP 60718) همان آلفا صلیب جنوبی است و با Acrab (β Sco) متفاوت است.",
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+60718"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [
+          "یادداشت علمی: Acrux (HIP 60718) همان آلفا صلیب جنوبی است و با Acrab (β Sco) متفاوت است."
+        ],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "aldebaran",
+      "name_fa": "دبران",
+      "name_en": "Aldebaran",
+      "alt_names": [
+        "Alpha Tauri",
+        "α Tau"
+      ],
+      "constellation": "ثور (Taurus)",
+      "catalog_ids": {
+        "hip": 21421,
+        "hd": 29139,
+        "hr": 1457
+      },
+      "ra": 68.980002,
+      "dec": 16.509762,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 48.94,
+        "uncertainty_mas": 0.77,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 50.09,
+        "hip1_err_mas": 0.95,
+        "hip2_mas": 48.94,
+        "hip2_err_mas": 0.77
+      },
+      "distance_pc": 20.4332,
+      "distance_pc_err": 0.3215,
+      "distance_ly": 66.64,
+      "distance_ly_err": 1.05,
+      "proper_motion": {
+        "ra_mas_yr": 63.45,
+        "dec_mas_yr": -188.94,
+        "ra_err_mas_yr": 0.84,
+        "dec_err_mas_yr": 0.65
+      },
+      "magnitude": 0.87,
+      "spectral_type": "K5III",
+      "b_v": 1.538,
+      "temperature": 3737,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": 7.0271,
+        "y": 18.2871,
+        "z": 5.8067,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#ffc799",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+21421"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [
+          "اختلاف پارالاکس بین Hipparcos-1 (50.09±0.95 mas ≈ 65.1 ly) و Hipparcos-2 (48.94±0.77 mas ≈ 66.6 ly)؛ مقدار HIP-2 برای محاسبه‌ی مختصات انتخاب شده و عدم قطعیت بالا حفظ شده است."
+        ],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "antares",
+      "name_fa": "قلب‌العقرب",
+      "name_en": "Antares",
+      "alt_names": [
+        "Alpha Scorpii",
+        "α Sco"
+      ],
+      "constellation": "کژدم (Scorpius)",
+      "catalog_ids": {
+        "hip": 80763,
+        "hd": 148478,
+        "hr": 6134
+      },
+      "ra": 247.351948,
+      "dec": -26.431946,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 5.89,
+        "uncertainty_mas": 1,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 5.4,
+        "hip1_err_mas": 1.68,
+        "hip2_mas": 5.89,
+        "hip2_err_mas": 1
+      },
+      "distance_pc": 169.7793,
+      "distance_pc_err": 28.825,
+      "distance_ly": 553.75,
+      "distance_ly_err": 94.01,
+      "proper_motion": {
+        "ra_mas_yr": -12.11,
+        "dec_mas_yr": -23.3,
+        "ra_err_mas_yr": 1.22,
+        "dec_err_mas_yr": 0.76
+      },
+      "magnitude": 1.06,
+      "spectral_type": "M1Ib + B2.5V",
+      "b_v": 1.865,
+      "temperature": 3316,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": -58.5426,
+        "y": -140.3077,
+        "z": -75.5746,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#ffbb82",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+80763"
+      ],
+      "data_quality": {
+        "status": "high_uncertainty",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "spica",
+      "name_fa": "سماک اعزل",
+      "name_en": "Spica",
+      "alt_names": [
+        "Alpha Virginis",
+        "α Vir"
+      ],
+      "constellation": "سنبله (Virgo)",
+      "catalog_ids": {
+        "hip": 65474,
+        "hd": 116658,
+        "hr": 5056
+      },
+      "ra": 201.298352,
+      "dec": -11.161245,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 13.06,
+        "uncertainty_mas": 0.7,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 12.44,
+        "hip1_err_mas": 0.86,
+        "hip2_mas": 13.06,
+        "hip2_err_mas": 0.7
+      },
+      "distance_pc": 76.5697,
+      "distance_pc_err": 4.104,
+      "distance_ly": 249.74,
+      "distance_ly_err": 13.39,
+      "proper_motion": {
+        "ra_mas_yr": -42.35,
+        "dec_mas_yr": -30.67,
+        "ra_err_mas_yr": 0.62,
+        "dec_err_mas_yr": 0.37
+      },
+      "magnitude": 0.98,
+      "spectral_type": "B1V",
+      "b_v": -0.235,
+      "temperature": 14492,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": -69.9908,
+        "y": -27.286,
+        "z": -14.8217,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#b6ceff",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+65474"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [
+          "اختلاف پارالاکس بین Hipparcos-1 (12.44±0.86 mas ≈ 262.2 ly) و Hipparcos-2 (13.06±0.7 mas ≈ 249.7 ly)؛ مقدار HIP-2 برای محاسبه‌ی مختصات انتخاب شده و عدم قطعیت بالا حفظ شده است."
+        ],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "pollux",
+      "name_fa": "پولوکس (رأس‌التوأم المؤخر)",
+      "name_en": "Pollux",
+      "alt_names": [
+        "Beta Geminorum",
+        "β Gem"
+      ],
+      "constellation": "جوزا (Gemini)",
+      "catalog_ids": {
+        "hip": 37826,
+        "hd": 62509,
+        "hr": 2990
+      },
+      "ra": 116.330683,
+      "dec": 28.02631,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 96.54,
+        "uncertainty_mas": 0.27,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 96.74,
+        "hip1_err_mas": 0.87,
+        "hip2_mas": 96.54,
+        "hip2_err_mas": 0.27
+      },
+      "distance_pc": 10.3584,
+      "distance_pc_err": 0.029,
+      "distance_ly": 33.78,
+      "distance_ly_err": 0.09,
+      "proper_motion": {
+        "ra_mas_yr": -626.55,
+        "dec_mas_yr": -45.8,
+        "ra_err_mas_yr": 0.3,
+        "dec_err_mas_yr": 0.18
+      },
+      "magnitude": 1.16,
+      "spectral_type": "K0IIIvar",
+      "b_v": 0.991,
+      "temperature": 4764,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": -4.0557,
+        "y": 8.195,
+        "z": 4.8672,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#ffdfc6",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": "یادداشت علمی: Pollux (HIP 37826) در صورت فلکی جوزا است؛ «رأس‌الغول» (Algol) ستاره‌ای دیگر در برساوش (β Per / HIP 14576) است.",
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+37826"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [
+          "یادداشت علمی: Pollux (HIP 37826) در صورت فلکی جوزا است؛ «رأس‌الغول» (Algol) ستاره‌ای دیگر در برساوش (β Per / HIP 14576) است."
+        ],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "fomalhaut",
+      "name_fa": "فم‌الحوت",
+      "name_en": "Fomalhaut",
+      "alt_names": [
+        "Alpha Piscis Austrini",
+        "α PsA"
+      ],
+      "constellation": "ماهی جنوبی (Piscis Austrinus)",
+      "catalog_ids": {
+        "hip": 113368,
+        "hd": 216956,
+        "hr": 8728
+      },
+      "ra": 344.411773,
+      "dec": -29.621837,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 129.81,
+        "uncertainty_mas": 0.47,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 130.08,
+        "hip1_err_mas": 0.92,
+        "hip2_mas": 129.81,
+        "hip2_err_mas": 0.47
+      },
+      "distance_pc": 7.7036,
+      "distance_pc_err": 0.0279,
+      "distance_ly": 25.13,
+      "distance_ly_err": 0.09,
+      "proper_motion": {
+        "ra_mas_yr": 328.95,
+        "dec_mas_yr": -164.67,
+        "ra_err_mas_yr": 0.5,
+        "dec_err_mas_yr": 0.35
+      },
+      "magnitude": 1.17,
+      "spectral_type": "A3V",
+      "b_v": 0.145,
+      "temperature": 8615,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": 6.4504,
+        "y": -1.7996,
+        "z": -3.8077,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#d5e1ff",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+113368"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "deneb",
+      "name_fa": "دنب (ذنب‌الدجاجه)",
+      "name_en": "Deneb",
+      "alt_names": [
+        "Alpha Cygni",
+        "α Cyg"
+      ],
+      "constellation": "دجاجه (Cygnus)",
+      "catalog_ids": {
+        "hip": 102098,
+        "hd": 197345,
+        "hr": 7924
+      },
+      "ra": 310.357973,
+      "dec": 45.280334,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 2.31,
+        "uncertainty_mas": 0.32,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 1.01,
+        "hip1_err_mas": 0.57,
+        "hip2_mas": 2.31,
+        "hip2_err_mas": 0.32
+      },
+      "distance_pc": 432.9004,
+      "distance_pc_err": 59.9689,
+      "distance_ly": 1411.93,
+      "distance_ly_err": 195.59,
+      "proper_motion": {
+        "ra_mas_yr": 2.01,
+        "dec_mas_yr": 1.85,
+        "ra_err_mas_yr": 0.34,
+        "dec_err_mas_yr": 0.27
+      },
+      "magnitude": 1.25,
+      "spectral_type": "A2Ia",
+      "b_v": 0.092,
+      "temperature": 9106,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": 197.2507,
+        "y": -232.1135,
+        "z": 307.6009,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#d1deff",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+102098"
+      ],
+      "data_quality": {
+        "status": "high_uncertainty",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [
+          "اختلاف پارالاکس بین Hipparcos-1 (1.01±0.57 mas ≈ 3229.3 ly) و Hipparcos-2 (2.31±0.32 mas ≈ 1411.9 ly)؛ مقدار HIP-2 برای محاسبه‌ی مختصات انتخاب شده و عدم قطعیت بالا حفظ شده است."
+        ],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "regulus",
+      "name_fa": "قلب‌الاسد",
+      "name_en": "Regulus",
+      "alt_names": [
+        "Alpha Leonis",
+        "α Leo"
+      ],
+      "constellation": "اسد (Leo)",
+      "catalog_ids": {
+        "hip": 49669,
+        "hd": 87901,
+        "hr": 3982
+      },
+      "ra": 152.09358,
+      "dec": 11.967195,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 41.13,
+        "uncertainty_mas": 0.35,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 42.09,
+        "hip1_err_mas": 0.79,
+        "hip2_mas": 41.13,
+        "hip2_err_mas": 0.35
+      },
+      "distance_pc": 24.3132,
+      "distance_pc_err": 0.2069,
+      "distance_ly": 79.3,
+      "distance_ly_err": 0.67,
+      "proper_motion": {
+        "ra_mas_yr": -248.73,
+        "dec_mas_yr": 5.59,
+        "ra_err_mas_yr": 0.35,
+        "dec_err_mas_yr": 0.21
+      },
+      "magnitude": 1.36,
+      "spectral_type": "B7V",
+      "b_v": -0.087,
+      "temperature": 11359,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": -21.0189,
+        "y": 11.1319,
+        "z": 5.0414,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#c2d5ff",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+49669"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [
+          "اختلاف پارالاکس بین Hipparcos-1 (42.09±0.79 mas ≈ 77.5 ly) و Hipparcos-2 (41.13±0.35 mas ≈ 79.3 ly)؛ مقدار HIP-2 برای محاسبه‌ی مختصات انتخاب شده و عدم قطعیت بالا حفظ شده است."
+        ],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    },
+    {
+      "id": "polaris",
+      "name_fa": "ستاره قطبی (جدی)",
+      "name_en": "Polaris",
+      "alt_names": [
+        "Alpha Ursae Minoris",
+        "α UMi"
+      ],
+      "constellation": "دب اصغر (Ursa Minor)",
+      "catalog_ids": {
+        "hip": 11767,
+        "hd": 8890,
+        "hr": 424
+      },
+      "ra": 37.946143,
+      "dec": 89.264138,
+      "epoch": "J1991.25 (ICRS — Hipparcos epoch)",
+      "parallax": {
+        "value_mas": 7.54,
+        "uncertainty_mas": 0.11,
+        "source": "Hipparcos-2 (van Leeuwen 2007)",
+        "hip1_mas": 7.56,
+        "hip1_err_mas": 0.48,
+        "hip2_mas": 7.54,
+        "hip2_err_mas": 0.11
+      },
+      "distance_pc": 132.626,
+      "distance_pc_err": 1.9349,
+      "distance_ly": 432.57,
+      "distance_ly_err": 6.31,
+      "proper_motion": {
+        "ra_mas_yr": 44.48,
+        "dec_mas_yr": -11.85,
+        "ra_err_mas_yr": 0.11,
+        "dec_err_mas_yr": 0.13
+      },
+      "magnitude": 1.97,
+      "spectral_type": "F7:Ib-IIv SB",
+      "b_v": 0.636,
+      "temperature": 5830,
+      "temperature_source": "Photometric estimate from Hipparcos B-V via Ballesteros (2012)",
+      "radius": null,
+      "mass": null,
+      "coordinates_3d": {
+        "x": 1.3432,
+        "y": 1.0474,
+        "z": 132.6151,
+        "unit": "pc",
+        "frame": "ICRS Cartesian (x=d·cos(Dec)·cos(RA), y=d·cos(Dec)·sin(RA), z=d·sin(Dec))"
+      },
+      "color_hex": "#fff3e8",
+      "image_url": null,
+      "image_source": "Physical shader",
+      "image_type": "shader_procedural",
+      "image_note": null,
+      "source_urls": [
+        "https://gea.esac.esa.int/archive/",
+        "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HIP+11767"
+      ],
+      "data_quality": {
+        "status": "verified",
+        "fetched_at": "2026-12-20T07:05:00Z",
+        "primary_source": "ESA Gaia Archive (public.hipparcos & public.hipparcos_newreduction)",
+        "discrepancies": [],
+        "notes": "جرم و شعاع دقیق فقط از کاتالوگ‌های ثانویه استخراج می‌شوند؛ برای پرهیز از جعل، در نبود پاسخ مستقیم API برابر null ثبت شده‌اند."
+      }
+    }
+  ]
+}

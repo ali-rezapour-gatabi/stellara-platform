@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { PLANETS, daysSince, orbitR, planetOrbitPoints, planetPos, type PlanetData } from "./data";
+import { GUIDED_TOUR_BY_ID } from "./catalog";
+import { OBJECT_MAP, PLANETS, daysSince, orbitR, planetOrbitPoints, planetPos, type PlanetData } from "./data";
 import { hover, nav, pick } from "./nav";
 import { useNavSelector } from "./useNav";
 import {
@@ -269,6 +270,62 @@ function Sun({ active }: { active: boolean }) {
   );
 }
 
+function TourPathSolar() {
+  const activeTourId = useNavSelector((n) => n.activeTourId);
+  const lastKeyRef = useRef<string>("");
+  const lineObj = useMemo(() => {
+    const geo = new THREE.BufferGeometry();
+    const mat = new THREE.LineDashedMaterial({
+      color: "#ffcf8a",
+      dashSize: 10,
+      gapSize: 6,
+      transparent: true,
+      opacity: 0.7,
+    });
+    return new THREE.Line(geo, mat);
+  }, []);
+
+  useEffect(
+    () => () => {
+      lineObj.geometry.dispose();
+      (lineObj.material as THREE.Material).dispose();
+    },
+    [lineObj],
+  );
+
+  useFrame(() => {
+    const tour = activeTourId ? GUIDED_TOUR_BY_ID[activeTourId] : null;
+    if (!tour || nav.mode !== "solar" || tour.mode === "stars") {
+      lineObj.visible = false;
+      return;
+    }
+    const hourBucket = Math.floor(nav.simMs / 3600000);
+    const key = `${activeTourId}:${hourBucket}`;
+    if (key === lastKeyRef.current) {
+      lineObj.visible = lineObj.geometry.attributes.position != null;
+      return;
+    }
+    lastKeyRef.current = key;
+    const pts: THREE.Vector3[] = [];
+    for (const stopId of tour.stops) {
+      const o = OBJECT_MAP[stopId];
+      if (o && o.layer === "solar") {
+        pts.push(o.pos(new THREE.Vector3(), nav.simMs));
+      }
+    }
+    if (pts.length < 2) {
+      lineObj.visible = false;
+      return;
+    }
+    lineObj.geometry.dispose();
+    lineObj.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+    lineObj.computeLineDistances();
+    lineObj.visible = true;
+  });
+
+  return <primitive object={lineObj} />;
+}
+
 export default function SolarLayer() {
   const root = useRef<THREE.Group>(null);
   const active = useNavSelector((n) => n.mode === "solar");
@@ -310,6 +367,7 @@ export default function SolarLayer() {
       {PLANETS.map((p) => (
         <OrbitLine key={`o-${p.id}`} p={p} />
       ))}
+      <TourPathSolar />
       <points geometry={belt} raycast={noRay}>
         <pointsMaterial size={1.2} vertexColors transparent opacity={0.58} sizeAttenuation depthWrite={false} />
       </points>
