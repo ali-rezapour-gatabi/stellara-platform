@@ -17,14 +17,17 @@ import { fa } from "./data";
 import { nav } from "./nav";
 import { useNavSelector } from "./useNav";
 import { glowTexture, spikeTexture } from "./materials";
+import { useOptionalTexture } from "./useOptionalTexture";
 import {
   createProminenceGeometry,
   getStarProfile,
+  makeChromosphereRimMaterial,
   makeDebrisDiskMaterial,
   makeDiskRingGeo,
   makeInstancedCoronaMaterial,
   makeInstancedFlareMaterial,
   makeInstancedPhotosphereMaterial,
+  makeOuterCoronaVeilMaterial,
   makeProminenceMaterial,
   makeStellarCoronaMaterial,
   makeStellarPhotosphereMaterial,
@@ -41,10 +44,12 @@ function CompanionStar({
   comp,
   parentSeed,
   glow,
+  sdoTex,
 }: {
   comp: StarCompanion;
   parentSeed: number;
   glow: THREE.Texture;
+  sdoTex: THREE.Texture | null;
 }) {
   const grp = useRef<THREE.Group>(null);
   const body = useRef<THREE.Mesh>(null);
@@ -70,8 +75,8 @@ function CompanionStar({
       limbPower: 0.48,
       polarScale: 0.99,
       gravityDarkening: 0,
-      coronaScale: comp.isWhiteDwarf ? 1.6 : 1.38,
-      coronaIntensity: comp.isWhiteDwarf ? 0.85 : 0.68,
+      coronaScale: 1.62,
+      coronaIntensity: comp.isWhiteDwarf ? 0.9 : 0.72,
       prominenceCount: 0,
       prominenceColor: comp.colorHex,
       prominenceHeight: 0,
@@ -82,14 +87,21 @@ function CompanionStar({
   }, [comp, parentSeed]);
 
   const photoMat = useMemo(() => makeStellarPhotosphereMaterial(cProfile), [cProfile]);
+  const chromoMat = useMemo(() => makeChromosphereRimMaterial(cProfile), [cProfile]);
   const coronaMat = useMemo(() => makeStellarCoronaMaterial(cProfile), [cProfile]);
+
+  useEffect(() => {
+    photoMat.uniforms.uTex.value = sdoTex;
+    photoMat.uniforms.uHasTex.value = sdoTex ? 1 : 0;
+  }, [photoMat, sdoTex]);
 
   useEffect(
     () => () => {
       photoMat.dispose();
+      chromoMat.dispose();
       coronaMat.dispose();
     },
-    [photoMat, coronaMat],
+    [photoMat, chromoMat, coronaMat],
   );
 
   useFrame((state) => {
@@ -102,6 +114,7 @@ function CompanionStar({
       Math.sin(a) * Math.cos(comp.inclination) * comp.orbitRatio,
     );
     photoMat.uniforms.uTime.value = t;
+    chromoMat.uniforms.uTime.value = t;
     coronaMat.uniforms.uTime.value = t;
     if (body.current) body.current.rotation.y = t * cProfile.rotationSpeed;
   });
@@ -109,17 +122,20 @@ function CompanionStar({
   return (
     <group ref={grp}>
       <mesh ref={body} material={photoMat} scale={comp.sizeRatio} raycast={noRay}>
+        <sphereGeometry args={[1, 36, 28]} />
+      </mesh>
+      <mesh material={chromoMat} scale={comp.sizeRatio * 1.024} raycast={noRay}>
         <sphereGeometry args={[1, 28, 22]} />
       </mesh>
-      <mesh material={coronaMat} scale={comp.sizeRatio * cProfile.coronaScale} raycast={noRay}>
-        <sphereGeometry args={[1, 22, 16]} />
+      <mesh material={coronaMat} scale={comp.sizeRatio * 1.62} raycast={noRay}>
+        <sphereGeometry args={[1, 28, 20]} />
       </mesh>
       <sprite scale={[comp.sizeRatio * 3.6, comp.sizeRatio * 3.6, 1]} raycast={noRay}>
         <spriteMaterial
           map={glow}
           color={comp.colorHex}
           transparent
-          opacity={comp.isWhiteDwarf ? 0.36 : 0.24}
+          opacity={comp.isWhiteDwarf ? 0.34 : 0.22}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           toneMapped={true}
@@ -129,50 +145,16 @@ function CompanionStar({
   );
 }
 
-function makeVolumetricHaloMaterial(colorHex: string): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    uniforms: {
-      uColor: { value: new THREE.Color(colorHex) },
-      uIntensity: { value: 0.24 },
-    },
-    vertexShader: /* glsl */ `
-      varying vec3 vNormalV;
-      varying vec3 vViewPos;
-      void main() {
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vViewPos = -mv.xyz;
-        vNormalV = normalize(normalMatrix * normal);
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 uColor;
-      uniform float uIntensity;
-      varying vec3 vNormalV;
-      varying vec3 vViewPos;
-      void main() {
-        vec3 V = normalize(vViewPos);
-        float core = clamp(dot(-normalize(vNormalV), V), 0.0, 1.0);
-        float halo = pow(core, 3.6) * uIntensity;
-        gl_FragColor = vec4(uColor * halo, halo);
-      }
-    `,
-    side: THREE.BackSide,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    toneMapped: true,
-  });
-}
-
 function HeroStar({
   star,
   glow,
   spikes,
+  sdoTex,
 }: {
   star: CatalogStar;
   glow: THREE.Texture;
   spikes: THREE.Texture;
+  sdoTex: THREE.Texture | null;
 }) {
   const grp = useRef<THREE.Group>(null);
   const bodyWrap = useRef<THREE.Group>(null);
@@ -183,11 +165,9 @@ function HeroStar({
   const r = size * 0.92;
   const profile = useMemo(() => getStarProfile(star), [star]);
   const photoMat = useMemo(() => makeStellarPhotosphereMaterial(profile), [profile]);
+  const chromoMat = useMemo(() => makeChromosphereRimMaterial(profile), [profile]);
   const coronaMat = useMemo(() => makeStellarCoronaMaterial(profile), [profile]);
-  const volHaloMat = useMemo(
-    () => makeVolumetricHaloMaterial(profile.coronaOuterColor || star.color_hex),
-    [profile.coronaOuterColor, star.color_hex],
-  );
+  const outerVeilMat = useMemo(() => makeOuterCoronaVeilMaterial(profile), [profile]);
   const promGeos = useMemo(
     () =>
       profile.prominenceCount > 0
@@ -212,17 +192,23 @@ function HeroStar({
     [star],
   );
 
+  useEffect(() => {
+    photoMat.uniforms.uTex.value = sdoTex;
+    photoMat.uniforms.uHasTex.value = sdoTex ? 1 : 0;
+  }, [photoMat, sdoTex]);
+
   useEffect(
     () => () => {
       photoMat.dispose();
+      chromoMat.dispose();
       coronaMat.dispose();
-      volHaloMat.dispose();
+      outerVeilMat.dispose();
       promGeos.forEach((g) => g.dispose());
       promMat?.dispose();
       diskGeo?.dispose();
       diskMat?.dispose();
     },
-    [photoMat, coronaMat, volHaloMat, promGeos, promMat, diskGeo, diskMat],
+    [photoMat, chromoMat, coronaMat, outerVeilMat, promGeos, promMat, diskGeo, diskMat],
   );
 
   useFrame((state) => {
@@ -230,33 +216,44 @@ function HeroStar({
     starScenePosition(star, nav.simMs, displayStarRadius, grp.current.position);
     const t = state.clock.elapsedTime;
     photoMat.uniforms.uTime.value = t;
+    chromoMat.uniforms.uTime.value = t;
     coronaMat.uniforms.uTime.value = t;
+    outerVeilMat.uniforms.uTime.value = t;
     if (promMat) promMat.uniforms.uTime.value = t;
     if (diskMat) diskMat.uniforms.uTime.value = t;
     if (bodyWrap.current) bodyWrap.current.rotation.y = t * profile.rotationSpeed;
 
     const camDist = state.camera.position.distanceTo(grp.current.position);
     const distRatio = camDist / Math.max(r, 0.5);
-    const spriteFade = THREE.MathUtils.smoothstep(distRatio, 5.2, 16.0);
-    if (glowMatRef.current) glowMatRef.current.opacity = 0.5 * spriteFade;
-    if (spikeMatRef.current) spikeMatRef.current.opacity = 0.22 * spriteFade;
-    volHaloMat.uniforms.uIntensity.value = 0.16 + 0.18 * THREE.MathUtils.smoothstep(distRatio, 3.0, 14.0);
+    const spriteFade = THREE.MathUtils.smoothstep(distRatio, 5.8, 16.5);
+    if (glowMatRef.current) glowMatRef.current.opacity = 0.44 * spriteFade;
+    if (spikeMatRef.current) spikeMatRef.current.opacity = 0.2 * spriteFade;
+    outerVeilMat.uniforms.uIntensity.value =
+      profile.coronaIntensity * (0.22 + 0.14 * THREE.MathUtils.smoothstep(distRatio, 2.8, 12.0));
   });
 
   return (
     <group ref={grp} position={initialPos}>
       <group scale={r}>
-        <mesh material={volHaloMat} scale={2.6} raycast={noRay}>
-          <sphereGeometry args={[1, 32, 24]} />
+        {/* Layer 3: Extended K-corona solar-wind streamer veil */}
+        <mesh material={outerVeilMat} scale={2.85} raycast={noRay}>
+          <sphereGeometry args={[1, 40, 28]} />
         </mesh>
 
         <group ref={bodyWrap} scale={[1, profile.polarScale, 1]}>
+          {/* Layer 0: NASA SDO + MHD granulated photosphere */}
           <mesh material={photoMat} raycast={noRay}>
+            <sphereGeometry args={[1, 80, 64]} />
+          </mesh>
+          {/* Layer 1: Boiling fiery chromosphere spicule rim */}
+          <mesh material={chromoMat} scale={1.022} raycast={noRay}>
             <sphereGeometry args={[1, 64, 48]} />
           </mesh>
+          {/* Tapered wispy magnetic prominence loop bundles */}
           {promMat && promGeos.map((g, idx) => <mesh key={idx} geometry={g} material={promMat} raycast={noRay} />)}
-          <mesh material={coronaMat} scale={profile.coronaScale} raycast={noRay}>
-            <sphereGeometry args={[1, 40, 28]} />
+          {/* Layer 2: True 10-step volumetric raymarched corona */}
+          <mesh material={coronaMat} scale={1.62} raycast={noRay}>
+            <sphereGeometry args={[1, 48, 36]} />
           </mesh>
         </group>
 
@@ -270,7 +267,7 @@ function HeroStar({
         )}
 
         {profile.companions.map((comp, idx) => (
-          <CompanionStar key={idx} comp={comp} parentSeed={profile.seed} glow={glow} />
+          <CompanionStar key={idx} comp={comp} parentSeed={profile.seed} glow={glow} sdoTex={sdoTex} />
         ))}
       </group>
 
@@ -446,6 +443,7 @@ export default function StarsLayer() {
 
   const glow = useMemo(() => glowTexture(), []);
   const spikes = useMemo(() => spikeTexture(), []);
+  const sdoTex = useOptionalTexture("/textures/sun.jpg", true);
 
   const instAttrs = useMemo(() => buildInstancedStarAttributes(CATALOG_STARS.length), []);
 
@@ -734,7 +732,7 @@ export default function StarsLayer() {
 
       {promotedIds.map((id) => {
         const star = CATALOG_STAR_BY_ID[id];
-        return star ? <HeroStar key={star.id} star={star} glow={glow} spikes={spikes} /> : null;
+        return star ? <HeroStar key={star.id} star={star} glow={glow} spikes={spikes} sdoTex={sdoTex} /> : null;
       })}
 
       {active &&

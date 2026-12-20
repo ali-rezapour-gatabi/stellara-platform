@@ -2,8 +2,8 @@
 
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
-import { ToneMappingMode } from "postprocessing";
+import { Bloom, EffectComposer, Noise, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { BlendFunction, ToneMappingMode } from "postprocessing";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import Rig from "./Rig";
@@ -71,23 +71,24 @@ export default function ExplorerCanvas({ onReady }: { onReady: () => void }) {
       camera={{ fov: 46, near: 0.15, far: 28000, position: [0, 2, 8] }}
       style={{ touchAction: "none" }}
     >
-      <color attach="background" args={["#040711"]} />
+      <color attach="background" args={["#02040a"]} />
       <Rig />
       <DeepSpaceEnv />
       <EarthLayer />
       <StarsLayer />
-      <GalaxyLayer count={mobile ? 45000 : 130000} dustCount={mobile ? 1800 : 3600} />
+      <GalaxyLayer count={mobile ? 55000 : 150000} dustCount={mobile ? 2200 : 4400} />
       <Reticle />
       <ReadySignal onReady={onReady} />
       <EffectComposer multisampling={0}>
         <Bloom
-          intensity={0.32}
-          luminanceThreshold={1.02}
-          luminanceSmoothing={0.28}
+          intensity={0.34}
+          luminanceThreshold={1.04}
+          luminanceSmoothing={0.26}
           mipmapBlur
-          radius={0.5}
+          radius={0.52}
         />
-        <Vignette eskil={false} offset={0.34} darkness={0.44} />
+        <Noise opacity={0.018} blendFunction={BlendFunction.SOFT_LIGHT} />
+        <Vignette eskil={false} offset={0.36} darkness={0.46} />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       </EffectComposer>
     </Canvas>
