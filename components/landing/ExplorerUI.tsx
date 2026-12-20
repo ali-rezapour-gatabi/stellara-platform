@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Gift, SlidersHorizontal, X } from "lucide-react";
 import {
   CATALOG_PLANET_BY_ID,
   CATALOG_STARS,
@@ -10,6 +11,9 @@ import {
   CONSTELLATIONS,
   GUIDED_TOURS,
   GUIDED_TOUR_BY_ID,
+  IMAGE_TYPE_LABEL,
+  formatDec,
+  formatRA,
   hasActiveFilters,
   matchesStarFilters,
   type CatalogPlanet,
@@ -122,7 +126,7 @@ function TopBar() {
                       onClick={() => {
                         setQ("");
                         if (st && o.layer === "stars") {
-                          nav.openStarDetail(st.id);
+                          nav.flyToStar(st.id);
                         } else {
                           nav.goTo(o.id);
                         }
@@ -185,7 +189,7 @@ function TopBar() {
 
 function StarHoverTooltip() {
   useSyncExternalStore(giftStore.subscribe, giftStore.getVersion, giftStore.getVersion);
-  if (!nav.hoverStar || nav.detailStarId || nav.intro) return null;
+  if (!nav.hoverStar || nav.detailStarId || nav.intro || nav.hoverStar.starId === nav.focusStarId) return null;
   const star = CATALOG_STAR_BY_ID[nav.hoverStar.starId];
   if (!star) return null;
 
@@ -344,7 +348,7 @@ function StarFilterDrawer() {
                 type="button"
                 className="ex-filter-item"
                 onClick={() => {
-                  nav.openStarDetail(s.id);
+                  nav.flyToStar(s.id);
                 }}
               >
                 <div className="ex-filter-item-main">
@@ -670,6 +674,157 @@ function InfoPanel() {
   );
 }
 
+function StarProximityHUD() {
+  useSyncExternalStore(giftStore.subscribe, giftStore.getVersion, giftStore.getVersion);
+  const [failedStarId, setFailedStarId] = useState<string | null>(null);
+
+  const star = nav.focusStarId ? CATALOG_STAR_BY_ID[nav.focusStarId] : null;
+  const imgFailed = !!star && failedStarId === star.id;
+
+  const ordered = useMemo(() => {
+    const filtered = CATALOG_STARS.filter((s) => matchesStarFilters(s, nav.starFilters));
+    if (star && filtered.some((s) => s.id === star.id)) return filtered;
+    return CATALOG_STARS;
+  }, [star]);
+
+  if (!star || nav.detailStarId || nav.intro || nav.mode !== "stars") return null;
+
+  const status = giftStore.getStatus(star.id);
+  const canGift = status === "available" || status === "reserved";
+  const idx = ordered.findIndex((s) => s.id === star.id);
+  const prevStar = idx >= 0 ? ordered[(idx - 1 + ordered.length) % ordered.length] : null;
+  const nextStar = idx >= 0 ? ordered[(idx + 1) % ordered.length] : null;
+
+  const distLabel =
+    star.id === "sun"
+      ? "۱ AU"
+      : star.distance_ly != null
+        ? `${fa(star.distance_ly, star.distance_ly < 10 ? 2 : 1)} س‌ن`
+        : "—";
+
+  return (
+    <aside
+      className="ex-prox-hud"
+      style={{ "--c": star.color_hex } as React.CSSProperties}
+      aria-label={`مشخصات ${star.name_fa}`}
+    >
+      <div className="ex-prox-head">
+        <div className="ex-prox-thumb">
+          {!imgFailed && star.main_image_url ? (
+            <Image
+              src={star.main_image_url}
+              alt={star.name_en}
+              fill
+              unoptimized
+              sizes="74px"
+              referrerPolicy="no-referrer"
+              className="ex-prox-thumb-img"
+              onError={() => setFailedStarId(star.id)}
+            />
+          ) : (
+            <div
+              className="ex-prox-thumb-fb"
+              style={{
+                background: `radial-gradient(circle at 50% 45%, ${star.color_hex}88 0%, #070b18 68%, #04060c 100%)`,
+              }}
+            />
+          )}
+        </div>
+
+        <div className="ex-prox-title">
+          <div className="ex-prox-name-row">
+            <span className="ex-color-dot" style={{ background: star.color_hex }} aria-hidden="true" />
+            <strong>{star.name_fa}</strong>
+            <span className={`ex-hover-status is-${status}`}>{GIFT_STATUS_LABEL[status]}</span>
+          </div>
+          <small dir="ltr" className="ex-prox-en">
+            {star.name_en}
+            {star.catalog_ids.hip != null ? ` · HIP ${star.catalog_ids.hip}` : ""}
+          </small>
+          <span className="ex-prox-src">
+            {IMAGE_TYPE_LABEL[star.image_type]} · <span dir="ltr">{star.image_source}</span>
+          </span>
+        </div>
+      </div>
+
+      <dl className="ex-prox-specs">
+        <div>
+          <dt>فاصله</dt>
+          <dd>{distLabel}</dd>
+        </div>
+        <div>
+          <dt>طیف</dt>
+          <dd dir="ltr">{star.spectral_type ?? "—"}</dd>
+        </div>
+        <div>
+          <dt>دما</dt>
+          <dd dir="ltr">{star.temperature != null ? `${star.temperature.toLocaleString("en-US")} K` : "—"}</dd>
+        </div>
+        <div>
+          <dt>قدر ظاهری</dt>
+          <dd dir="ltr">{star.apparent_magnitude.toFixed(2)}</dd>
+        </div>
+        {star.ra != null && star.dec != null && (
+          <div className="is-wide">
+            <dt>مختصات</dt>
+            <dd dir="ltr">
+              {formatRA(star.ra)} · {formatDec(star.dec)}
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      <p className="ex-prox-desc">{star.scientific_description_fa}</p>
+
+      <div className="ex-prox-actions">
+        <button
+          type="button"
+          className="ex-prox-btn is-detail"
+          onClick={() => nav.openStarDetail(star.id, { skipFly: true })}
+        >
+          مشاهده اطلاعات کامل
+        </button>
+        {canGift && (
+          <button
+            type="button"
+            className="ex-prox-btn is-gift"
+            onClick={() => nav.openStarDetail(star.id, { skipFly: true, scrollTo: "gift" })}
+          >
+            <Gift size={13} />
+            <span>هدیه دادن</span>
+          </button>
+        )}
+      </div>
+
+      <div className="ex-prox-nav">
+        <button
+          type="button"
+          className="ex-prox-nav-btn"
+          disabled={!prevStar}
+          onClick={() => prevStar && nav.flyToStar(prevStar.id)}
+          aria-label={prevStar ? `ستاره قبلی: ${prevStar.name_fa}` : "ستاره قبلی"}
+        >
+          <ChevronRight size={14} />
+          <span>قبلی</span>
+        </button>
+        <button type="button" className="ex-prox-exit" onClick={() => nav.exitStarFocus()}>
+          بازگشت به کهکشان
+        </button>
+        <button
+          type="button"
+          className="ex-prox-nav-btn"
+          disabled={!nextStar}
+          onClick={() => nextStar && nav.flyToStar(nextStar.id)}
+          aria-label={nextStar ? `ستاره بعدی: ${nextStar.name_fa}` : "ستاره بعدی"}
+        >
+          <span>بعدی</span>
+          <ChevronLeft size={14} />
+        </button>
+      </div>
+    </aside>
+  );
+}
+
 function Clock() {
   const [label, setLabel] = useState("");
   useEffect(() => {
@@ -814,10 +969,11 @@ export default function ExplorerUI() {
       <TourDrawer />
       {nav.intro && <Intro />}
       <InfoPanel />
+      <StarProximityHUD />
       <StarHoverTooltip />
       <ActiveTourBar />
       <TimeBar />
-      {!nav.intro && !nav.activeTourId && !nav.detailStarId && note && (
+      {!nav.intro && !nav.activeTourId && !nav.detailStarId && !nav.focusStarId && note && (
         <div className="ex-note">
           {note}
           {(nav.mode === "solar" || nav.mode === "stars") && (
@@ -827,7 +983,7 @@ export default function ExplorerUI() {
           )}
         </div>
       )}
-      {!nav.intro && !nav.interacted && !nav.activeTourId && !nav.detailStarId && (
+      {!nav.intro && !nav.interacted && !nav.activeTourId && !nav.detailStarId && !nav.focusStarId && (
         <div className="ex-hint">بکشید تا بچرخد · اسکرول برای زوم · روی هر ستاره کلیک کنید</div>
       )}
       <StarDetailView />
