@@ -71,77 +71,97 @@ vec3 perturbNormal(vec3 N, vec3 pos, vec2 uv, vec3 mapN, float scale) {
 }
 
 void main() {
-  vec3 base;
+  // Textures uploaded with SRGBColorSpace are hardware-decoded to linear on WebGL2!
+  vec3 albedo;
   if (uHasDay > 0.5) {
-    base = texture2D(uDay, vUv).rgb;
+    albedo = texture2D(uDay, vUv).rgb;
   } else {
     float n = fbm(vObj * 2.2);
     float lat = abs(vObj.y);
     float landMask = smoothstep(0.50, 0.54, n);
-    vec3 ocean = mix(vec3(0.008, 0.045, 0.16), vec3(0.02, 0.12, 0.32), smoothstep(0.2, 0.5, n));
-    vec3 land = mix(vec3(0.06, 0.18, 0.06), vec3(0.36, 0.28, 0.16), smoothstep(0.54, 0.72, n));
-    base = mix(ocean, land, landMask);
-    base = mix(base, vec3(0.84, 0.88, 0.92), smoothstep(0.82, 0.92, lat));
+    vec3 ocean = mix(vec3(0.002, 0.015, 0.055), vec3(0.005, 0.032, 0.11), smoothstep(0.2, 0.5, n));
+    vec3 land = mix(vec3(0.018, 0.058, 0.018), vec3(0.14, 0.10, 0.05), smoothstep(0.54, 0.72, n));
+    albedo = mix(ocean, land, landMask);
+    albedo = mix(albedo, vec3(0.68, 0.74, 0.82), smoothstep(0.82, 0.92, lat));
   }
 
-  vec3 albedo = pow(max(base, 0.0001), vec3(2.2));
   vec3 geomN = normalize(vWN);
   vec3 N = uHasNormal > 0.5
-    ? perturbNormal(geomN, vWP, vUv, texture2D(uNormal, vUv).xyz, 1.15)
+    ? perturbNormal(geomN, vWP, vUv, texture2D(uNormal, vUv).xyz, 1.38)
     : geomN;
   vec3 V = normalize(cameraPosition - vWP);
   vec3 L = normalize(uSunDir);
 
   float waterMask = uHasSpec > 0.5
     ? texture2D(uSpec, vUv).r
-    : smoothstep(0.02, 0.14, base.b - base.r);
+    : smoothstep(0.02, 0.10, albedo.b - albedo.r);
 
-  // سایه‌ی نرم ابرها روی سطح زمین (با اختلاف چرخش لحظه‌ای ابرها)
+  // Subtle multi-octave wind ripple normal perturbation on oceans so sun glint dances authentically
+  if (waterMask > 0.25) {
+    vec3 wpDir = normalize(vObj);
+    float w1 = noise(wpDir * 135.0 + vec3(uCloudOffset * 80.0, 0.0, -uCloudOffset * 55.0)) - 0.5;
+    float w2 = noise(wpDir * 240.0 - vec3(0.0, uCloudOffset * 65.0, uCloudOffset * 40.0)) - 0.5;
+    vec3 tX = normalize(cross(vec3(0.0, 1.0, 0.001), geomN));
+    vec3 tY = cross(geomN, tX);
+    N = normalize(N + (tX * w1 + tY * w2) * 0.032 * waterMask);
+  }
+
+  // Soft 2-tap cloud shadows cast onto oceans and continents
   float cloudShadow = 1.0;
   if (uHasClouds > 0.5) {
     vec2 cuv = vec2(fract(vUv.x + uCloudOffset), vUv.y);
-    // انحراف بسیار جزئی سایه در جهت مخالف خورشید برای عمق واقعی
-    vec2 shift = vec2(-dot(L, cross(vec3(0.0, 1.0, 0.0), geomN)) * 0.0022, -L.y * 0.0012);
-    float cd = texture2D(uClouds, vec2(fract(cuv.x + shift.x), clamp(cuv.y + shift.y, 0.0, 1.0))).r;
-    cloudShadow = 1.0 - smoothstep(0.18, 0.88, cd) * 0.45;
+    vec2 sunTan = vec2(-dot(L, cross(vec3(0.0, 1.0, 0.0), geomN)), -L.y);
+    float cd1 = texture2D(uClouds, vec2(fract(cuv.x + sunTan.x * 0.0028), clamp(cuv.y + sunTan.y * 0.0016, 0.0, 1.0))).r;
+    float cd2 = texture2D(uClouds, vec2(fract(cuv.x + sunTan.x * 0.0052), clamp(cuv.y + sunTan.y * 0.0028, 0.0, 1.0))).r;
+    float cd = cd1 * 0.65 + cd2 * 0.35;
+    cloudShadow = 1.0 - smoothstep(0.16, 0.86, cd) * 0.58;
   }
 
   float geomNdl = dot(geomN, L);
   float ndl = dot(N, L);
-  float dayAmt = smoothstep(-0.10, 0.18, geomNdl);
-  float diff = clamp((ndl + 0.03) / 1.03, 0.0, 1.0) * smoothstep(-0.12, 0.12, geomNdl);
+  float dayAmt = smoothstep(-0.10, 0.16, geomNdl);
+  float diff = clamp((ndl + 0.02) / 1.02, 0.0, 1.0) * smoothstep(-0.08, 0.12, geomNdl);
 
-  // بازتاب آینه‌ای اقیانوس‌ها با GGX (فقط روی آب، نه خشکی و نه زیر ابر ضخیم)
-  float rough = mix(0.88, 0.16, waterMask);
+  // Subtle continental AO & deep rich ocean albedo darkening
+  albedo = mix(albedo * 0.92, albedo * vec3(0.76, 0.88, 1.08), waterMask * 0.38);
+
+  // Crisp Cook-Torrance GGX sun glint strictly on oceans not occluded by thick cloud decks
+  float rough = mix(0.9, 0.145, waterMask);
   vec3 H = normalize(L + V);
   float D = distributionGGX(max(dot(N, H), 0.0), rough);
-  float F = 0.02 + 0.98 * pow(clamp(1.0 - max(dot(V, H), 0.0), 0.0, 1.0), 5.0) * mix(0.15, 1.0, waterMask);
-  float spec = D * F * max(ndl, 0.0) * smoothstep(-0.04, 0.12, geomNdl) * mix(0.06, 0.9, waterMask) * cloudShadow;
+  float F = 0.022 + 0.978 * pow(clamp(1.0 - max(dot(V, H), 0.0), 0.0, 1.0), 5.0) * mix(0.12, 1.0, waterMask);
+  float spec = D * F * max(ndl, 0.0) * smoothstep(-0.03, 0.12, geomNdl) * mix(0.04, 1.15, waterMask) * cloudShadow;
 
-  vec3 sunCol = vec3(1.0, 0.98, 0.94) * 1.65;
-  vec3 dayLin = albedo * (0.015 + diff * sunCol * cloudShadow) + sunCol * spec * 0.42;
+  vec3 sunCol = vec3(1.0, 0.97, 0.92) * 2.05;
+  vec3 dayLin = albedo * (0.007 + diff * sunCol * cloudShadow) + sunCol * spec * 0.56;
 
-  // حذف کف آبی تیره در نقشه‌ی Black Marble تا قاره‌ها در شب کاملاً واقعی و تاریک باشند
-  vec3 nightLin = albedo * 0.008;
+  // Authentic Black Marble city lights (true dark ocean floors, warm sodium/LED clusters under clouds)
+  vec3 nightLin = albedo * 0.0025;
   if (uHasNight > 0.5) {
     vec3 rawNight = texture2D(uNight, vUv).rgb;
-    float lum = dot(rawNight, vec3(0.299, 0.587, 0.114));
-    float mask = smoothstep(0.10, 0.32, lum);
-    // رنگ گرم چراغ‌های شهری (سدیم و LED)
-    vec3 cityTint = mix(vec3(1.0, 0.72, 0.38), vec3(1.0, 0.9, 0.72), smoothstep(0.35, 0.85, lum));
-    nightLin += cityTint * pow(mask, 1.25) * 0.95;
+    float lum = dot(rawNight, vec3(0.2126, 0.7152, 0.0722));
+    float mask = smoothstep(0.035, 0.22, lum);
+    float cloudDim = 1.0;
+    if (uHasClouds > 0.5) {
+      vec2 cuv = vec2(fract(vUv.x + uCloudOffset), vUv.y);
+      cloudDim = 1.0 - smoothstep(0.28, 0.88, texture2D(uClouds, cuv).r) * 0.68;
+    }
+    vec3 cityTint = mix(vec3(1.0, 0.56, 0.18), vec3(1.0, 0.84, 0.58), smoothstep(0.18, 0.72, lum));
+    nightLin += cityTint * pow(mask, 1.35) * 1.18 * cloudDim;
   }
 
   vec3 colLin = mix(nightLin, dayLin, dayAmt);
 
-  // پراکندگی Rayleigh در امتداد خط غروب (Terminator) و لبه‌ی جو
-  float twilight = exp(-pow((geomNdl + 0.02) * 6.0, 2.0));
-  colLin += vec3(0.55, 0.22, 0.08) * twilight * 0.09;
-  float rim = pow(1.0 - max(dot(geomN, V), 0.0), 3.6);
-  colLin += vec3(0.18, 0.42, 0.95) * rim * (0.04 + 0.58 * smoothstep(-0.26, 0.42, geomNdl));
+  // Subtle Rayleigh horizon aerial perspective + warm sunset terminator band (linear HDR)
+  float twilight = exp(-pow((geomNdl + 0.015) * 6.8, 2.0));
+  colLin += vec3(0.48, 0.15, 0.04) * twilight * 0.11;
 
-  vec3 col = pow(max(colLin, 0.0), vec3(1.0 / 2.2));
-  gl_FragColor = vec4(col, 1.0);
+  float mu = max(dot(geomN, V), 0.0);
+  float rim = pow(1.0 - mu, 3.8);
+  vec3 skyScat = vec3(0.10, 0.34, 0.96);
+  colLin += skyScat * rim * (0.015 + 0.44 * smoothstep(-0.22, 0.42, geomNdl));
+
+  gl_FragColor = vec4(max(colLin, 0.0), 1.0);
 }`;
 
 const cloudFrag = /* glsl */ `
@@ -155,17 +175,52 @@ varying vec3 vWP;
 varying vec3 vObj;
 ${GLSL_NOISE}
 void main() {
-  float c = uHasClouds > 0.5
-    ? texture2D(uClouds, vUv).r
-    : smoothstep(0.54, 0.82, fbm(vObj * 3.0 + vec3(uTime * 0.008, 0.0, 0.0)));
+  vec2 sunShift = vec2(
+    dot(normalize(uSunDir), cross(vec3(0.0, 1.0, 0.0), normalize(vWN))) * 0.0024,
+    normalize(uSunDir).y * 0.0014
+  );
+  float c;
+  float cSun;
+  if (uHasClouds > 0.5) {
+    c = texture2D(uClouds, vUv).r;
+    cSun = texture2D(uClouds, vec2(fract(vUv.x + sunShift.x), clamp(vUv.y + sunShift.y, 0.0, 1.0))).r;
+  } else {
+    c = smoothstep(0.54, 0.82, fbm(vObj * 3.0 + vec3(uTime * 0.008, 0.0, 0.0)));
+    cSun = c;
+  }
   vec3 N = normalize(vWN);
   vec3 L = normalize(uSunDir);
+  vec3 V = normalize(cameraPosition - vWP);
   float ndl = dot(N, L);
-  float day = smoothstep(-0.14, 0.25, ndl);
+  // 2-tap self-shadowing gives cumulus bands crisp 3D depth
+  float selfShadow = clamp(1.0 - (cSun - c) * 2.4, 0.48, 1.24);
+  float day = smoothstep(-0.10, 0.22, ndl);
+  float twi = exp(-pow((ndl + 0.01) * 6.4, 2.0));
+  float forwardSilver = pow(max(dot(-V, L), 0.0), 5.0) * (1.0 - c * 0.5) * 0.35;
+  vec3 dayCol = vec3(0.96, 0.97, 1.0) * (0.14 + max(ndl, 0.0) * 1.48 * selfShadow + forwardSilver);
+  vec3 litCol = mix(vec3(0.004, 0.007, 0.014), dayCol, day);
+  litCol += vec3(0.85, 0.34, 0.12) * twi * 0.28 * selfShadow;
+  gl_FragColor = vec4(max(litCol, 0.0), smoothstep(0.08, 0.9, c) * 0.9);
+}`;
+
+const innerAtmoFrag = /* glsl */ `
+uniform vec3 uSunDir;
+varying vec3 vWN;
+varying vec3 vWP;
+void main() {
+  vec3 N = normalize(vWN);
+  vec3 V = normalize(cameraPosition - vWP);
+  vec3 L = normalize(uSunDir);
+  float mu = max(dot(N, V), 0.0);
+  float ndl = dot(N, L);
+  float fresnel = pow(1.0 - mu, 3.2);
+  float dayLit = smoothstep(-0.22, 0.35, ndl);
   float twi = exp(-pow((ndl + 0.02) * 5.8, 2.0));
-  vec3 litCol = mix(vec3(0.015, 0.02, 0.03), vec3(0.96, 0.97, 0.99) * (0.28 + max(ndl, 0.0) * 1.15), day);
-  litCol += vec3(0.9, 0.46, 0.22) * twi * 0.16;
-  gl_FragColor = vec4(litCol, smoothstep(0.06, 0.92, c) * 0.88);
+  vec3 blue = vec3(0.16, 0.48, 1.0);
+  vec3 gold = vec3(1.0, 0.48, 0.18);
+  vec3 col = mix(blue, gold, clamp(twi * 0.65, 0.0, 0.72));
+  float alpha = fresnel * (dayLit * 0.58 + twi * 0.34);
+  gl_FragColor = vec4(col * (0.95 + dayLit * 0.45), clamp(alpha, 0.0, 0.72));
 }`;
 
 export default function EarthLayer() {
@@ -208,6 +263,7 @@ export default function EarthLayer() {
         },
         vertexShader: earthVert,
         fragmentShader: earthFrag,
+        toneMapped: true,
       }),
     [sunDir],
   );
@@ -225,6 +281,21 @@ export default function EarthLayer() {
         fragmentShader: cloudFrag,
         transparent: true,
         depthWrite: false,
+        toneMapped: true,
+      }),
+    [sunDir],
+  );
+
+  const innerAtmoMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: { uSunDir: { value: sunDir } },
+        vertexShader: earthVert,
+        fragmentShader: innerAtmoFrag,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: true,
       }),
     [sunDir],
   );
@@ -234,10 +305,10 @@ export default function EarthLayer() {
       makeAtmosphereMaterial({
         sunPos: sunDir,
         isDir: true,
-        color: "#4a90ff",
-        sunsetColor: "#ff8c4c",
-        intensity: 0.78,
-        mie: 0.35,
+        color: "#3c84ff",
+        sunsetColor: "#ff7e3d",
+        intensity: 0.92,
+        mie: 0.45,
       }),
     [sunDir],
   );
@@ -247,10 +318,10 @@ export default function EarthLayer() {
       makePlanetPBRMaterial({
         lightPos: moonLight,
         isDir: false,
-        roughness: 0.96,
-        ambient: 0.018, // Earthshine بسیار لطیف
-        airless: true, // Lommel-Seeliger برای سنگ‌پوش بی‌هوای ماه
-        bumpStrength: 0.9,
+        roughness: 0.97,
+        ambient: 0.008,
+        airless: true,
+        bumpStrength: 1.45,
       }),
     [moonLight],
   );
@@ -270,17 +341,19 @@ export default function EarthLayer() {
     cloudMat.uniforms.uHasClouds.value = cloudTex ? 1 : 0;
     moonMat.uniforms.uMap.value = moonTex;
     moonMat.uniforms.uHasMap.value = moonTex ? 1 : 0;
-    moonMat.uniforms.uColor.value.set(moonTex ? "#ffffff" : "#b3b0aa");
+    moonMat.uniforms.uColor.value.set(moonTex ? "#ffffff" : "#9c9994");
+    moonMat.uniforms.uEarthshineAmt.value = 0.04;
   }, [day, night, normalTex, specTex, cloudTex, moonTex, earthMat, cloudMat, moonMat]);
 
   useEffect(
     () => () => {
       earthMat.dispose();
       cloudMat.dispose();
+      innerAtmoMat.dispose();
       atmoMat.dispose();
       moonMat.dispose();
     },
-    [earthMat, cloudMat, atmoMat, moonMat],
+    [earthMat, cloudMat, innerAtmoMat, atmoMat, moonMat],
   );
 
   useFrame((state) => {
@@ -301,12 +374,12 @@ export default function EarthLayer() {
     if (moon.current) {
       moonDirection(nav.simMs, tmp);
       moon.current.position.copy(tmp).multiplyScalar(14);
-      // قفل گرانشی واقعی ماه — یک سمت همواره رو به زمین است
       moon.current.rotation.y = Math.atan2(-tmp.x, -tmp.z);
+      moonMat.uniforms.uEarthshineDir.value.copy(tmp).negate().normalize();
     }
     moonLight.copy(sunDir).multiplyScalar(1000);
-    sunSprite.current?.position.copy(sunDir).multiplyScalar(170);
-    sunFlare.current?.position.copy(sunDir).multiplyScalar(170);
+    sunSprite.current?.position.copy(sunDir).multiplyScalar(175);
+    sunFlare.current?.position.copy(sunDir).multiplyScalar(175);
   });
 
   return (
@@ -314,25 +387,28 @@ export default function EarthLayer() {
       {/* پخ‌شدگی قطبی واقعی زمین (f = 0.00335) در دستگاه استوایی */}
       <group scale={[1, 1 - 0.00335, 1]}>
         <mesh ref={earth} material={earthMat} onClick={pick("earth-close")} {...hover}>
-          <sphereGeometry args={[1, 128, 128]} />
+          <sphereGeometry args={[1, 160, 128]} />
         </mesh>
         <mesh ref={clouds} material={cloudMat} scale={1.011} raycast={noRay}>
-          <sphereGeometry args={[1, 96, 96]} />
+          <sphereGeometry args={[1, 112, 96]} />
         </mesh>
-        <mesh material={atmoMat} scale={1.045} raycast={noRay}>
-          <sphereGeometry args={[1, 64, 64]} />
+        <mesh material={innerAtmoMat} scale={1.019} raycast={noRay}>
+          <sphereGeometry args={[1, 96, 80]} />
+        </mesh>
+        <mesh material={atmoMat} scale={1.046} raycast={noRay}>
+          <sphereGeometry args={[1, 80, 64]} />
         </mesh>
       </group>
 
       <mesh ref={moon} material={moonMat} scale={0.2727} onClick={pick("moon")} {...hover}>
-        <sphereGeometry args={[1, 64, 64]} />
+        <sphereGeometry args={[1, 96, 80]} />
       </mesh>
 
-      <sprite ref={sunSprite} scale={[38, 38, 1]} raycast={noRay}>
-        <spriteMaterial map={glow} color="#fff7e8" transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+      <sprite ref={sunSprite} scale={[26, 26, 1]} raycast={noRay}>
+        <spriteMaterial map={glow} color="#fff7ea" transparent opacity={0.95} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={true} />
       </sprite>
-      <sprite ref={sunFlare} scale={[95, 95, 1]} raycast={noRay}>
-        <spriteMaterial map={spikes} color="#fff2dd" transparent opacity={0.26} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+      <sprite ref={sunFlare} scale={[68, 68, 1]} raycast={noRay}>
+        <spriteMaterial map={spikes} color="#fff0d8" transparent opacity={0.24} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={true} />
       </sprite>
     </group>
   );

@@ -3,16 +3,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { Bloom, EffectComposer, ToneMapping } from "@react-three/postprocessing";
-import { ToneMappingMode } from "postprocessing";
+import { Bloom, EffectComposer, Noise, ToneMapping } from "@react-three/postprocessing";
+import { BlendFunction, ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import type { CatalogStar } from "./catalog";
 import { GLSL_NOISE, seededRandom } from "./materials";
+import { useOptionalTexture } from "./useOptionalTexture";
 import {
   createProminenceGeometry,
   getStarProfile,
+  makeChromosphereRimMaterial,
   makeDebrisDiskMaterial,
   makeDiskRingGeo,
+  makeOuterCoronaVeilMaterial,
   makeProminenceMaterial,
   makeStellarCoronaMaterial,
   makeStellarPhotosphereMaterial,
@@ -193,36 +196,50 @@ function BackdropField({ seed }: { seed: number }) {
 }
 
 function StarModel({ profile, accentHex }: { profile: StarProfile; accentHex: string }) {
+  const sdoTex = useOptionalTexture("/textures/sun.jpg", true);
   const bodyRef = useRef<THREE.Mesh>(null);
   const diskRef = useRef<THREE.Mesh>(null);
   const matsRef = useRef<{
     photo: THREE.ShaderMaterial | null;
+    chromo: THREE.ShaderMaterial | null;
     corona: THREE.ShaderMaterial | null;
+    veil: THREE.ShaderMaterial | null;
     prom: THREE.ShaderMaterial | null;
     disk: THREE.ShaderMaterial | null;
-  }>({ photo: null, corona: null, prom: null, disk: null });
+  }>({ photo: null, chromo: null, corona: null, veil: null, prom: null, disk: null });
 
   const assets = useMemo(() => {
     const photoMat = makeStellarPhotosphereMaterial(profile);
+    const chromoMat = makeChromosphereRimMaterial(profile);
     const coronaMat = makeStellarCoronaMaterial(profile);
+    const veilMat = makeOuterCoronaVeilMaterial(profile);
     const promMat = makeProminenceMaterial(profile.prominenceColor, profile.seed);
     const promGeos = createProminenceGeometry(profile.prominenceCount, profile.prominenceHeight, profile.seed);
     const diskMat = profile.disk ? makeDebrisDiskMaterial(profile.disk, profile.seed) : null;
     const diskGeo = profile.disk ? makeDiskRingGeo(profile.disk.innerRatio, profile.disk.outerRatio, 96) : null;
-    return { photoMat, coronaMat, promMat, promGeos, diskMat, diskGeo };
+    return { photoMat, chromoMat, coronaMat, veilMat, promMat, promGeos, diskMat, diskGeo };
   }, [profile]);
+
+  useEffect(() => {
+    assets.photoMat.uniforms.uTex.value = sdoTex;
+    assets.photoMat.uniforms.uHasTex.value = sdoTex ? 1 : 0;
+  }, [assets.photoMat, sdoTex]);
 
   useEffect(() => {
     matsRef.current = {
       photo: assets.photoMat,
+      chromo: assets.chromoMat,
       corona: assets.coronaMat,
+      veil: assets.veilMat,
       prom: assets.promMat,
       disk: assets.diskMat,
     };
     return () => {
-      matsRef.current = { photo: null, corona: null, prom: null, disk: null };
+      matsRef.current = { photo: null, chromo: null, corona: null, veil: null, prom: null, disk: null };
       assets.photoMat.dispose();
+      assets.chromoMat.dispose();
       assets.coronaMat.dispose();
+      assets.veilMat.dispose();
       assets.promMat.dispose();
       assets.promGeos.forEach((g) => g.dispose());
       assets.diskMat?.dispose();
@@ -234,7 +251,9 @@ function StarModel({ profile, accentHex }: { profile: StarProfile; accentHex: st
     const t = clock.getElapsedTime();
     const m = matsRef.current;
     if (m.photo) m.photo.uniforms.uTime.value = t;
+    if (m.chromo) m.chromo.uniforms.uTime.value = t;
     if (m.corona) m.corona.uniforms.uTime.value = t;
+    if (m.veil) m.veil.uniforms.uTime.value = t;
     if (m.prom) m.prom.uniforms.uTime.value = t;
     if (m.disk) m.disk.uniforms.uTime.value = t;
     if (bodyRef.current) {
@@ -249,15 +268,21 @@ function StarModel({ profile, accentHex }: { profile: StarProfile; accentHex: st
     <group>
       <MiniSpaceDome accentHex={accentHex} />
       <BackdropField seed={profile.seed} />
+      <mesh material={assets.veilMat} scale={2.8}>
+        <sphereGeometry args={[1, 40, 28]} />
+      </mesh>
       <group scale={[1, profile.polarScale, 1]}>
         <mesh ref={bodyRef} material={assets.photoMat}>
-          <sphereGeometry args={[1, 72, 72]} />
+          <sphereGeometry args={[1, 80, 64]} />
+        </mesh>
+        <mesh material={assets.chromoMat} scale={1.022}>
+          <sphereGeometry args={[1, 64, 48]} />
         </mesh>
         {assets.promGeos.map((g, idx) => (
           <mesh key={idx} geometry={g} material={assets.promMat} />
         ))}
-        <mesh material={assets.coronaMat}>
-          <sphereGeometry args={[profile.coronaScale, 48, 48]} />
+        <mesh material={assets.coronaMat} scale={1.62}>
+          <sphereGeometry args={[1, 48, 36]} />
         </mesh>
       </group>
 
@@ -331,7 +356,8 @@ export default function StarMiniViewport({ star }: { star: CatalogStar }) {
               maxDistance={8.0}
             />
             <EffectComposer multisampling={0}>
-              <Bloom intensity={0.26} luminanceThreshold={1.06} luminanceSmoothing={0.28} mipmapBlur radius={0.45} />
+              <Bloom intensity={0.32} luminanceThreshold={1.04} luminanceSmoothing={0.26} mipmapBlur radius={0.5} />
+              <Noise opacity={0.016} blendFunction={BlendFunction.SOFT_LIGHT} />
               <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
             </EffectComposer>
           </Canvas>

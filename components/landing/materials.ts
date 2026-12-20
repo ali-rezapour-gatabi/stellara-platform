@@ -156,7 +156,7 @@ export function radialRing(inner: number, outer: number, segments = 192) {
   return g;
 }
 
-/* ---------- متریال جو حجمی (Rayleigh + Mie Single Scattering Approximation) ---------- */
+/* ---------- متریال جو حجمی (Rayleigh + Mie Single Scattering Approximation — Linear HDR) ---------- */
 export function makeAtmosphereMaterial(opts: {
   sunPos: THREE.Vector3;
   isDir?: boolean;
@@ -171,8 +171,8 @@ export function makeAtmosphereMaterial(opts: {
       uIsDir: { value: opts.isDir ? 1 : 0 },
       uColor: { value: new THREE.Color(opts.color) },
       uSunset: { value: new THREE.Color(opts.sunsetColor ?? opts.color) },
-      uIntensity: { value: opts.intensity ?? 0.7 },
-      uMie: { value: opts.mie ?? 0.3 },
+      uIntensity: { value: opts.intensity ?? 0.72 },
+      uMie: { value: opts.mie ?? 0.38 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vWN;
@@ -196,30 +196,31 @@ export function makeAtmosphereMaterial(opts: {
         vec3 N = normalize(vWN);
         vec3 V = normalize(cameraPosition - vWP);
         vec3 L = uIsDir > 0.5 ? normalize(uSun) : normalize(uSun - vWP);
-        // BackSide: dot(N, V) منفی است در مرکز و نزدیک ۰ در لبه‌ی خارجی جو
-        float rim = clamp(1.0 - max(-dot(N, V), 0.0), 0.0, 1.0);
-        float limb = pow(rim, 3.6);
+        float mu = max(-dot(N, V), 0.0);
+        // BackSide outer atmosphere: concentrated razor-sharp ISS horizon arc
+        float rim = clamp(1.0 - mu, 0.0, 1.0);
+        float limb = pow(rim, 4.4);
+        float innerFalloff = smoothstep(0.0, 0.22, mu);
         float ndl = dot(N, L);
-        // نور خورشید + خط غروب گرم (Terminator scattering)
-        float dayLit = smoothstep(-0.32, 0.42, ndl);
-        float twilight = exp(-pow((ndl + 0.04) * 5.2, 2.0));
-        // پراکندگی Mie به جلو هنگام نگاه به سمت خورشید از پشت سیاره
-        float forwardScatter = pow(max(dot(-V, L), 0.0), 6.0) * uMie * rim;
-        vec3 col = mix(uColor, uSunset, clamp(twilight * 0.65 + forwardScatter * 0.35, 0.0, 0.85));
-        float alpha = limb * (dayLit * 0.92 + twilight * 0.45 + forwardScatter * 0.65) * uIntensity;
-        // نرم‌کردن لبه‌ی بسیار بیرونی پوسته‌ی جو
-        float outerFade = smoothstep(0.0, 0.24, max(-dot(N, V), 0.0));
-        alpha *= outerFade;
-        gl_FragColor = vec4(col * (1.1 + dayLit * 0.35), clamp(alpha, 0.0, 0.92));
+        float dayLit = smoothstep(-0.24, 0.38, ndl);
+        float twilight = exp(-pow((ndl + 0.04) * 5.6, 2.0));
+        // Henyey-Greenstein-inspired forward Mie glow behind the terminator
+        float cosTheta = max(dot(-V, L), 0.0);
+        float forwardMie = pow(cosTheta, 8.0) * uMie * rim;
+        vec3 rayleigh = mix(uColor * 0.82, uColor * 1.35, pow(rim, 2.0));
+        vec3 col = mix(rayleigh, uSunset * 1.25, clamp(twilight * 0.72 + forwardMie * 0.42, 0.0, 0.88));
+        float alpha = limb * innerFalloff * (dayLit * 0.88 + twilight * 0.48 + forwardMie * 0.82) * uIntensity;
+        gl_FragColor = vec4(col * (0.95 + dayLit * 0.42 + forwardMie * 0.6), clamp(alpha, 0.0, 0.94));
       }`,
     transparent: true,
     depthWrite: false,
     side: THREE.BackSide,
     blending: THREE.AdditiveBlending,
+    toneMapped: true,
   });
 }
 
-/* ---------- متریال PBR علمی برای سیارات ---------- */
+/* ---------- متریال PBR علمی برای سیارات (True Linear HDR برای ACES Filmic) ---------- */
 export function makePlanetPBRMaterial(o: {
   lightPos: THREE.Vector3;
   isDir?: boolean;
@@ -252,13 +253,15 @@ export function makePlanetPBRMaterial(o: {
       uColor: { value: new THREE.Color("#ffffff") },
       uLight: { value: o.lightPos },
       uIsDir: { value: o.isDir ? 1 : 0 },
-      uRoughness: { value: o.roughness ?? 0.88 },
-      uAmbient: { value: o.ambient ?? 0.025 },
+      uRoughness: { value: o.roughness ?? 0.9 },
+      uAmbient: { value: o.ambient ?? 0.012 },
       uAirless: { value: o.airless ? 1 : 0 },
       uBump: { value: o.bumpStrength ?? 0 },
       uAtmoTint: { value: new THREE.Color("#5298ff") },
       uAtmoAmt: { value: 0 },
-      uSunColor: { value: new THREE.Color("#fff9ee") },
+      uSunColor: { value: new THREE.Color("#fff7eb") },
+      uEarthshineDir: { value: new THREE.Vector3(-1, 0, 0) },
+      uEarthshineAmt: { value: 0 },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -284,11 +287,12 @@ export function makePlanetPBRMaterial(o: {
       uniform vec3 uColor; uniform vec3 uLight; uniform float uIsDir;
       uniform float uRoughness; uniform float uAmbient; uniform float uAirless; uniform float uBump;
       uniform vec3 uAtmoTint; uniform float uAtmoAmt; uniform vec3 uSunColor;
+      uniform vec3 uEarthshineDir; uniform float uEarthshineAmt;
       varying vec2 vUv; varying vec3 vWN; varying vec3 vWP; varying vec3 vObj;
+      ${GLSL_NOISE}
 
       const float PI = 3.14159265;
 
-      // GGX / Trowbridge-Reitz specular BRDF
       float distributionGGX(float NdotH, float r) {
         float a = r * r;
         float a2 = a * a;
@@ -296,12 +300,10 @@ export function makePlanetPBRMaterial(o: {
         return a2 / max(PI * d * d, 0.0001);
       }
 
-      // Fresnel Schlick
       float fresnelSchlick(float cosT, float F0) {
         return F0 + (1.0 - F0) * pow(clamp(1.0 - cosT, 0.0, 1.0), 5.0);
       }
 
-      // Tangent frame via derivatives for normal & bump mapping
       vec3 perturbNormal(vec3 N, vec3 pos, vec2 uv, vec3 mapN, float scale) {
         vec3 q0 = dFdx(pos);
         vec3 q1 = dFdy(pos);
@@ -316,56 +318,63 @@ export function makePlanetPBRMaterial(o: {
       }
 
       void main() {
-        vec3 base = uHasMap > 0.5 ? texture2D(uMap, vUv).rgb : uColor;
-        // تبدیل sRGB→Linear تقریبی برای محاسبه‌ی PBR دقیق‌تر
-        vec3 albedo = pow(max(base, 0.0001), vec3(2.2));
+        // Textures uploaded with SRGBColorSpace are already hardware-decoded to linear on WebGL2!
+        vec3 albedo = uHasMap > 0.5 ? texture2D(uMap, vUv).rgb : uColor;
         vec3 N = normalize(vWN);
         vec3 geomN = N;
         vec3 V = normalize(cameraPosition - vWP);
         vec3 L = uIsDir > 0.5 ? normalize(uLight) : normalize(uLight - vWP);
 
-        // نقشه‌ی نرمال واقعی یا برجستگی مشتق روشنایی دهانه‌ها
         if (uHasNormal > 0.5) {
           vec3 mapN = texture2D(uNormalMap, vUv).xyz;
-          N = perturbNormal(N, vWP, vUv, mapN, 1.15);
+          N = perturbNormal(N, vWP, vUv, mapN, 1.35);
         } else if (uBump > 0.01 && uHasMap > 0.5) {
-          float lum = dot(base, vec3(0.299, 0.587, 0.114));
+          float lum = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
+          float grain = 0.0;
+          if (uAirless > 0.5) {
+            // Subtle high-frequency procedural regolith micro-relief so craters never look smooth up close
+            vec3 sp = normalize(vObj);
+            grain = (fbm(sp * 38.0) - 0.5) * 0.14 + (noise(sp * 110.0) - 0.5) * 0.06;
+            albedo *= clamp(1.0 + grain * 0.42, 0.84, 1.16);
+          }
+          float h = lum + grain * 0.65;
           vec3 dpdx = dFdx(vWP);
           vec3 dpdy = dFdy(vWP);
-          float dldx = dFdx(lum);
-          float dldy = dFdy(lum);
+          float dldx = dFdx(h);
+          float dldy = dFdy(h);
           vec3 r1 = cross(dpdy, N);
           vec3 r2 = cross(N, dpdx);
           float det = dot(dpdx, r1);
           if (abs(det) > 1e-6) {
             vec3 surfGrad = sign(det) * (dldx * r1 + dldy * r2);
-            N = normalize(abs(det) * N - surfGrad * uBump * 0.45);
+            N = normalize(abs(det) * N - surfGrad * uBump * 0.92);
           }
         }
 
-        // بازتاب اقیانوس‌ها با specularMap واقعی زمین
         float waterMask = uHasSpec > 0.5 ? texture2D(uSpecMap, vUv).r : 0.0;
-        float rough = mix(uRoughness, 0.19, waterMask);
+        float rough = mix(uRoughness, 0.17, waterMask);
 
         float ndl = dot(N, L);
         float geomNdl = dot(geomN, L);
         float ndv = max(dot(N, V), 0.001);
 
-        // ترمینیتور نرم برای اجرام دارای جو، تیز برای اجرام بی‌هوا
-        float wrap = uAirless > 0.5 ? 0.0 : 0.04;
+        // Airless bodies (Moon) have razor-sharp grazing shadow relief & crisp terminator
+        float wrap = uAirless > 0.5 ? 0.0 : 0.025;
         float diff = clamp((ndl + wrap) / (1.0 + wrap), 0.0, 1.0);
-        // جلوگیری از نشت نور از پشت خط ترمینیتور روی بخش‌های دارای برجستگی
-        float terminatorGate = smoothstep(-0.08, 0.08, geomNdl);
+        float terminatorGate = uAirless > 0.5
+          ? smoothstep(-0.025, 0.045, geomNdl)
+          : smoothstep(-0.07, 0.08, geomNdl);
         diff *= terminatorGate;
 
-        // مدل Lommel-Seeliger برای سنگ‌پوش بی‌هوا (ماه و عطارد) — توزیع واقعی‌تر نور در لبه‌ها
         if (uAirless > 0.5) {
+          // Physically grounded Lommel-Seeliger + Hapke opposition brightening for lunar regolith
           float mu0 = max(ndl, 0.0);
-          float ls = mu0 / max(mu0 + ndv * 0.65, 0.08);
-          diff = mix(mu0, ls * 1.15, 0.62) * terminatorGate;
+          float ls = mu0 / max(mu0 + ndv * 0.58, 0.075);
+          float phase = clamp(dot(L, V), 0.0, 1.0);
+          float opposition = 1.0 + 0.16 * pow(phase, 6.0);
+          diff = mix(mu0, ls * 1.18, 0.68) * opposition * terminatorGate;
         }
 
-        // سایه‌ی حلقه‌ها روی سطح زحل (analytic ray-plane intersection)
         float ringShadow = 1.0;
         if (uHasRingShadow > 0.5 && geomNdl > -0.15) {
           float denom = dot(L, uRingAxis);
@@ -377,41 +386,44 @@ export function makePlanetPBRMaterial(o: {
               if (dist >= uRingInner && dist <= uRingOuter) {
                 float u = (dist - uRingInner) / (uRingOuter - uRingInner);
                 float a = texture2D(uRingMap, vec2(u, 0.5)).a;
-                ringShadow = 1.0 - a * 0.88;
+                ringShadow = 1.0 - a * 0.9;
               }
             }
           }
         }
 
-        // سایه‌ی ابرها روی سطح (Earth / Venus)
         float cloudShadow = 1.0;
         if (uHasClouds > 0.5 && geomNdl > -0.1) {
           vec2 cuv = vec2(fract(vUv.x + uCloudRotOffset), vUv.y);
           float ca = texture2D(uCloudMap, cuv).r;
-          cloudShadow = 1.0 - smoothstep(0.2, 0.85, ca) * 0.42;
+          cloudShadow = 1.0 - smoothstep(0.18, 0.85, ca) * 0.48;
         }
 
-        // مؤلفه‌ی آینه‌ای Cook-Torrance GGX (برای اقیانوس‌ها بسیار مشخص و برای خشکی بسیار محو)
         vec3 H = normalize(L + V);
         float ndh = max(dot(N, H), 0.0);
         float vdh = max(dot(V, H), 0.0);
         float D = distributionGGX(ndh, rough);
-        float F = fresnelSchlick(vdh, mix(0.02, 0.04, waterMask));
-        float spec = D * F * max(ndl, 0.0) * terminatorGate * mix(0.18, 2.2, waterMask);
+        float F = fresnelSchlick(vdh, mix(0.025, 0.04, waterMask));
+        float spec = D * F * max(ndl, 0.0) * terminatorGate * mix(0.12, 2.4, waterMask);
 
-        vec3 sun = uSunColor * 1.48 * ringShadow * cloudShadow;
-        vec3 colLin = albedo * (uAmbient + diff * sun) + sun * spec * 0.42;
+        // True linear HDR sunlight energy for ACES Filmic
+        vec3 sun = uSunColor * 1.85 * ringShadow * cloudShadow;
+        vec3 earthshine = vec3(0.0);
+        if (uEarthshineAmt > 0.001) {
+          float es = clamp(dot(geomN, normalize(uEarthshineDir)), 0.0, 1.0);
+          earthshine = vec3(0.12, 0.24, 0.48) * es * uEarthshineAmt * (1.0 - terminatorGate * 0.85);
+        }
 
-        // بازتاب ظریف فرنل جو روی لبه
+        vec3 colLin = albedo * (uAmbient + earthshine + diff * sun) + sun * spec * 0.52;
+
         if (uAtmoAmt > 0.001) {
-          float rim = pow(1.0 - max(dot(geomN, V), 0.0), 3.4);
+          float rim = pow(1.0 - max(dot(geomN, V), 0.0), 3.6);
           colLin += uAtmoTint * rim * uAtmoAmt * smoothstep(-0.22, 0.48, geomNdl);
         }
 
-        // بازگشت به sRGB (با tone mapping در سطح Canvas یا کنترل‌شده)
-        vec3 col = pow(max(colLin, 0.0), vec3(1.0 / 2.2));
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(max(colLin, 0.0), 1.0);
       }`,
+    toneMapped: true,
   });
 }
 
