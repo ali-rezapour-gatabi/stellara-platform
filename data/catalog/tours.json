@@ -1,0 +1,86 @@
+{
+  "schema": "STELLARA Guided Tours v1.0",
+  "tours": [
+    {
+      "id": "showcase",
+      "title": "ویترین ویژه STELLARA",
+      "description": "آغاز با ۶ جرم نمادین: خورشید، زمین، کیوان، شباهنگ، نسر واقع و ابط‌الجوزا.",
+      "mode": "mixed",
+      "disclaimer": "مسیر نمایش‌داده‌شده صرفاً خط راهنمای گرافیکی تور است، نه مسیر فیزیکی سفر.",
+      "stops": [
+        "earth",
+        "saturn",
+        "sun",
+        "sirius",
+        "vega",
+        "betelgeuse"
+      ]
+    },
+    {
+      "id": "brightest",
+      "title": "درخشان‌ترین ستاره‌های آسمان",
+      "description": "تور سه‌بعدی در میان پرنورترین ستاره‌های دیده‌شده از زمین در کاتالوگ Hipparcos.",
+      "mode": "stars",
+      "disclaimer": "مسیر نمایش‌داده‌شده صرفاً خط راهنمای گرافیکی تور است، نه مسیر فیزیکی سفر.",
+      "stops": [
+        "sun",
+        "sirius",
+        "canopus",
+        "alpha-centauri",
+        "arcturus",
+        "vega",
+        "capella",
+        "rigel"
+      ]
+    },
+    {
+      "id": "giants",
+      "title": "غول‌های سرخ و ابرغول‌ها",
+      "description": "سفر میان غول‌های کهن و ابرغول‌های آبی و سرخ با عدم قطعیت پارالاکس بیشتر.",
+      "mode": "stars",
+      "disclaimer": "مسیر نمایش‌داده‌شده صرفاً خط راهنمای گرافیکی تور است، نه مسیر فیزیکی سفر.",
+      "stops": [
+        "aldebaran",
+        "arcturus",
+        "betelgeuse",
+        "antares",
+        "rigel",
+        "deneb"
+      ]
+    },
+    {
+      "id": "neighbors",
+      "title": "همسایه‌های نزدیک خورشید",
+      "description": "ستاره‌هایی که در شعاع ۲۵ سال نوری از خورشید قرار دارند.",
+      "mode": "stars",
+      "disclaimer": "مسیر نمایش‌داده‌شده صرفاً خط راهنمای گرافیکی تور است، نه مسیر فیزیکی سفر.",
+      "stops": [
+        "sun",
+        "alpha-centauri",
+        "sirius",
+        "procyon",
+        "altair",
+        "vega",
+        "fomalhaut"
+      ]
+    },
+    {
+      "id": "solar-system",
+      "title": "منظومه‌ی شمسی",
+      "description": "گشت‌وگذار از خورشید تا نپتون با مدارها و موقعیت‌های بر پایه‌ی JPL Horizons.",
+      "mode": "solar",
+      "disclaimer": "فاصله‌های مداری فشرده شده‌اند تا تمام ۸ سیاره قابل مشاهده باشند.",
+      "stops": [
+        "sun",
+        "mercury",
+        "venus",
+        "earth",
+        "mars",
+        "jupiter",
+        "saturn",
+        "uranus",
+        "neptune"
+      ]
+    }
+  ]
+}

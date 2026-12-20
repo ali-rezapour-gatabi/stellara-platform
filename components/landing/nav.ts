@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { MODES, NEXT_MODE, OBJECT_MAP, sunDirection, type ModeId } from "./data";
 
+import { GUIDED_TOUR_BY_ID } from "./catalog";
+
 export const SPEEDS = [
   { id: "live", label: "زنده", v: 1 },
   { id: "hour", label: "ساعت/ثانیه", v: 3600 },
@@ -9,6 +11,12 @@ export const SPEEDS = [
 ];
 
 type FollowFn = (out: THREE.Vector3, ms: number) => void;
+
+export type LiveHorizonsState = {
+  epoch: string;
+  source: string;
+  vectors: Record<string, { pos: [number, number, number]; vel: [number, number, number] }>;
+};
 
 class Nav {
   mode: ModeId = "earth";
@@ -22,6 +30,10 @@ class Nav {
   reverse = false;
   trueScale = false;
   creditsOpen = false;
+  tourOpen = false;
+  activeTourId: string | null = null;
+  tourStopIdx = 0;
+  liveHorizons: LiveHorizonsState | null = null;
   simMs = Date.now();
   introShift = 0;
 
@@ -85,6 +97,48 @@ class Nav {
   }
   setCreditsOpen(open: boolean) {
     this.creditsOpen = open;
+    this.emit();
+  }
+  toggleTourMenu(open?: boolean) {
+    this.tourOpen = open ?? !this.tourOpen;
+    this.emit();
+  }
+  resolveTourStopObjectId(stopId: string, tourMode: "mixed" | "stars" | "solar"): string {
+    if (stopId === "sun" && tourMode === "stars") return "sol";
+    if (stopId === "sun" && tourMode === "mixed") return "sol";
+    return OBJECT_MAP[stopId] ? stopId : stopId === "sun" ? "sol" : stopId;
+  }
+  startTour(tourId: string) {
+    const tour = GUIDED_TOUR_BY_ID[tourId];
+    if (!tour || tour.stops.length === 0) return;
+    this.activeTourId = tourId;
+    this.tourStopIdx = 0;
+    this.tourOpen = false;
+    const objId = this.resolveTourStopObjectId(tour.stops[0], tour.mode);
+    this.goTo(objId);
+  }
+  goTourStop(idx: number) {
+    if (!this.activeTourId) return;
+    const tour = GUIDED_TOUR_BY_ID[this.activeTourId];
+    if (!tour) return;
+    const clamped = ((idx % tour.stops.length) + tour.stops.length) % tour.stops.length;
+    this.tourStopIdx = clamped;
+    const objId = this.resolveTourStopObjectId(tour.stops[clamped], tour.mode);
+    this.goTo(objId);
+  }
+  nextTourStop() {
+    this.goTourStop(this.tourStopIdx + 1);
+  }
+  prevTourStop() {
+    this.goTourStop(this.tourStopIdx - 1);
+  }
+  endTour() {
+    this.activeTourId = null;
+    this.tourStopIdx = 0;
+    this.emit();
+  }
+  setLiveHorizons(data: LiveHorizonsState) {
+    this.liveHorizons = data;
     this.emit();
   }
 
