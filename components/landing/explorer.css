@@ -1,0 +1,211 @@
+/* ===== Stellara Explorer — پیشوند ex- ===== */
+.ex-root {
+  --bg: #04060c;
+  --gold: #ffcf8a;
+  --gold-2: #ffa95c;
+  --text: #eaf0ff;
+  --muted: rgba(234, 240, 255, 0.66);
+  --line: rgba(255, 255, 255, 0.12);
+  --glass: rgba(8, 11, 24, 0.55);
+
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-vazir), Tahoma, "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ex-root *, .ex-root *::before, .ex-root *::after { box-sizing: border-box; }
+.ex-canvas { position: absolute; inset: 0; touch-action: none; }
+.ex-root button { font: inherit; color: inherit; cursor: pointer; }
+.ex-root button:disabled { cursor: default; opacity: 0.6; }
+.ex-root :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* ===== نوار بالا ===== */
+.ex-top {
+  position: absolute; top: 0; inset-inline: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.8rem clamp(0.75rem, 2.5vw, 1.6rem);
+  pointer-events: none;
+}
+.ex-top > * { pointer-events: auto; }
+.ex-logo {
+  color: #fff; text-decoration: none; font-weight: 800;
+  letter-spacing: 0.28em; font-size: 0.95rem; white-space: nowrap;
+}
+.ex-logo span { color: var(--gold); margin-inline-start: 0.4em; }
+
+.ex-tabs {
+  display: flex; gap: 0.2rem; padding: 0.25rem;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.ex-tabs button {
+  border: 0; background: none; padding: 0.5rem 1rem; border-radius: 999px;
+  font-size: 0.9rem; color: var(--muted); white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+.ex-tabs button:hover:not(:disabled) { color: #fff; }
+.ex-tabs button.on { background: rgba(255, 255, 255, 0.14); color: #fff; }
+
+.ex-top-end { display: flex; align-items: center; gap: 0.6rem; }
+.ex-search { position: relative; }
+.ex-search input {
+  width: 14rem; padding: 0.55rem 1rem; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--glass);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  color: var(--text); font: inherit; font-size: 0.88rem; user-select: text; -webkit-user-select: text;
+}
+.ex-search input::placeholder { color: var(--muted); }
+.ex-search ul {
+  position: absolute; top: calc(100% + 0.4rem); inset-inline: 0; margin: 0; padding: 0.3rem;
+  list-style: none; border: 1px solid var(--line); border-radius: 16px;
+  background: rgba(8, 11, 24, 0.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+.ex-search li button {
+  width: 100%; display: flex; justify-content: space-between; gap: 0.6rem;
+  padding: 0.5rem 0.7rem; border: 0; background: none; border-radius: 10px; text-align: start;
+}
+.ex-search li button:hover { background: rgba(255, 255, 255, 0.1); }
+.ex-search small { color: var(--muted); }
+
+.ex-cta {
+  padding: 0.55rem 1.1rem; border-radius: 999px; text-decoration: none; white-space: nowrap;
+  font-weight: 700; font-size: 0.88rem; color: #1a1028;
+  background: linear-gradient(120deg, var(--gold), var(--gold-2));
+  box-shadow: 0 0 26px rgba(255, 175, 100, 0.35);
+}
+
+/* ===== معرفی ===== */
+.ex-intro {
+  position: absolute; z-index: 10; inset-inline-start: clamp(1.25rem, 6vw, 6rem);
+  top: 50%; transform: translateY(-46%); max-width: 36rem;
+}
+.ex-eyebrow {
+  display: inline-block; padding: 0.35rem 0.95rem; border-radius: 999px;
+  border: 1px solid rgba(255, 207, 138, 0.4); background: rgba(255, 207, 138, 0.08);
+  color: var(--gold); font-size: 0.9rem;
+}
+.ex-intro h1 {
+  margin: 1.1rem 0; font-weight: 800; line-height: 1.2;
+  font-size: clamp(2.6rem, 6.4vw, 5.6rem);
+  background: linear-gradient(170deg, #fff 30%, #ffe2b8 70%, #ff9bb5);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 30px rgba(2, 3, 10, 0.7));
+}
+.ex-intro p { margin: 0; font-size: clamp(1rem, 1.5vw, 1.2rem); line-height: 2; color: var(--muted); }
+.ex-intro small { display: block; margin-top: 1.4rem; color: rgba(234, 240, 255, 0.45); }
+.ex-intro-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 2rem; }
+
+.ex-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0.85rem 1.6rem; border-radius: 999px; text-decoration: none;
+  font-weight: 700; border: 1px solid transparent; transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.ex-btn-primary { color: #1a1028; background: linear-gradient(120deg, var(--gold), var(--gold-2)); box-shadow: 0 0 34px rgba(255, 175, 100, 0.35); }
+.ex-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 52px rgba(255, 175, 100, 0.55); }
+.ex-btn-ghost { color: #fff; border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.06); backdrop-filter: blur(8px); }
+.ex-btn-ghost:hover { background: rgba(255, 255, 255, 0.14); }
+
+/* ===== پنل اطلاعات ===== */
+.ex-panel {
+  position: absolute; z-index: 15; inset-inline-end: 1.2rem; top: 5rem; width: 21rem; max-width: calc(100vw - 2rem);
+  padding: 1.3rem 1.3rem 1.1rem; border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  background: rgba(8, 11, 24, 0.7); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 0 50px color-mix(in srgb, var(--c) 22%, transparent);
+  animation: ex-in 0.35s ease both;
+}
+.ex-panel-close { position: absolute; top: 0.5rem; inset-inline-start: 0.8rem; border: 0; background: none; font-size: 1.5rem; line-height: 1; color: var(--muted); }
+.ex-chip { font-size: 0.78rem; color: var(--c); }
+.ex-panel h2 { margin: 0.2rem 0 0; font-size: 1.7rem; font-weight: 800; }
+.ex-panel > small { color: var(--muted); }
+.ex-panel dl { margin: 1rem 0; display: grid; gap: 0.1rem; font-size: 0.88rem; }
+.ex-panel dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-top: 1px solid var(--line); }
+.ex-panel dt { color: var(--muted); }
+.ex-panel dd { margin: 0; text-align: end; }
+.ex-panel-actions { display: grid; gap: 0.5rem; }
+.ex-panel-actions .ex-btn { padding: 0.7rem 1rem; font-size: 0.92rem; }
+
+/* ===== نوار زمان ===== */
+.ex-time {
+  position: absolute; z-index: 15; bottom: 1rem; inset-inline: 0; margin-inline: auto; width: max-content; max-width: calc(100vw - 1.5rem);
+  display: flex; align-items: center; gap: 1rem; padding: 0.4rem 0.5rem 0.4rem 1.1rem;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--glass);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.ex-clock { font-size: 0.85rem; color: var(--text); white-space: nowrap; }
+.ex-time-btns { display: flex; gap: 0.15rem; overflow-x: auto; }
+.ex-time-btns button {
+  border: 0; background: none; padding: 0.45rem 0.8rem; border-radius: 999px;
+  font-size: 0.8rem; color: var(--muted); white-space: nowrap;
+}
+.ex-time-btns button:hover { color: #fff; }
+.ex-time-btns button.on { background: rgba(255, 255, 255, 0.14); color: #fff; }
+
+.ex-note {
+  position: absolute; z-index: 12; bottom: 4.6rem; inset-inline-start: 1.2rem;
+  padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.78rem; color: var(--muted);
+  border: 1px solid var(--line); background: var(--glass);
+}
+.ex-hint {
+  position: absolute; z-index: 12; bottom: 4.6rem; inset-inline: 0; text-align: center;
+  font-size: 0.85rem; color: var(--muted); pointer-events: none;
+}
+
+/* ===== برچسب‌ها و حلقه‌ی انتخاب داخل صحنه ===== */
+.ex-label {
+  --c: #eaf0ff;
+  white-space: nowrap; font-family: var(--font-vazir), Tahoma, sans-serif;
+  font-size: 0.8rem; color: var(--c); text-align: center;
+  text-shadow: 0 1px 12px rgba(2, 3, 10, 0.95); pointer-events: none;
+}
+.ex-label small { display: block; font-size: 0.68rem; opacity: 0.7; }
+.ex-reticle {
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+  animation: ex-pulse 1.8s ease-in-out infinite;
+}
+
+/* ===== افکت پرش و لودر ===== */
+.ex-warp {
+  position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at center, rgba(120, 150, 255, 0.35), #04060c 70%);
+  transition: opacity 0.55s ease;
+}
+.ex-warp.on { opacity: 0.96; }
+
+.ex-loader {
+  position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1rem; background: var(--bg);
+  transition: opacity 0.9s ease, visibility 0.9s;
+}
+.ex-loader.is-hidden { opacity: 0; visibility: hidden; }
+.ex-loader-logo { font-weight: 800; letter-spacing: 0.4em; font-size: 1.3rem; }
+.ex-loader-logo span { color: var(--gold); margin-inline-start: 0.4em; animation: ex-pulse 1.6s ease-in-out infinite; display: inline-block; }
+.ex-loader p { margin: 0; color: var(--muted); }
+.ex-loader-bar { width: min(260px, 60vw); height: 2px; background: rgba(255, 255, 255, 0.14); border-radius: 2px; overflow: hidden; }
+.ex-loader-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), #ff9bb5); transform-origin: right; }
+.ex-loader span { font-size: 0.85rem; color: rgba(234, 240, 255, 0.5); }
+
+@keyframes ex-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ex-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.12); opacity: 0.7; } }
+
+/* ===== موبایل ===== */
+@media (max-width: 820px) {
+  .ex-top { flex-wrap: wrap; row-gap: 0.5rem; }
+  .ex-tabs { order: 3; width: 100%; overflow-x: auto; }
+  .ex-search { display: none; }
+  .ex-intro { top: auto; bottom: 2rem; transform: none; }
+  .ex-intro::before { content: ""; position: absolute; inset: -6rem -2rem -2rem; background: linear-gradient(to top, rgba(4, 6, 12, 0.92), transparent); z-index: -1; }
+  .ex-panel { top: auto; bottom: 4.8rem; inset-inline: 0.75rem; width: auto; max-width: none; }
+  .ex-note, .ex-hint { display: none; }
+  .ex-time { width: calc(100vw - 1.5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-panel, .ex-reticle, .ex-loader-logo span { animation: none; }
+  .ex-warp { transition: none; }
+}

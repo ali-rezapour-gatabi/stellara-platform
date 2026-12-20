@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# STELLARA — کاوشگر کهکشان
 
-## Getting Started
+یک وب‌سایت تعاملی و تمام‌صفحه با الهام از کاوشگرهای فضایی مدرن: کهکشان سه‌بعدی، جست‌وجو و پرواز دوربین به ستاره‌ها، پنل اطلاعات، کنترل زمان، ریل فاصله، برچسب ستاره‌ها و گواهی یادبود ستاره.
 
-First, run the development server:
+## اجرا
+
+پیش‌نیاز: Node.js نسخه ۲۰٫۹ یا جدیدتر و npm.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+سپس در مرورگر باز کنید: [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+برای اجرای نسخه‌ی نهایی:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## کنترل‌ها
 
-To learn more about Next.js, take a look at the following resources:
+- **درگ با ماوس / لمس:** چرخش دوربین دور کهکشان
+- **اسکرول:** نزدیک و دور شدن
+- **کلیک روی ستاره یا نام آن:** انتخاب ستاره، پرواز دوربین و نمایش پنل اطلاعات
+- **جست‌وجو (کلید `/`):** پیدا کردن سریع ستاره‌ها
+- **داک پایین:** سفر بین خانه، کهکشان، ستاره‌ها و گواهی + کنترل سرعت زمان (توقف، ۰٫۵×، ۱×، ۲×، ۴×) و حالت زنده
+- **ریل سمت راست:** تنظیم فاصله/مقیاس
+- **دکمه‌های بالا:** نمایش/مخفی کردن نام ستاره‌ها، تجربه استلارا، درباره ما و تمام‌صفحه
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## ساختار اصلی
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `app/page.tsx` — صفحه‌ی اصلی کاوشگر
+- `app/galaxy/page.tsx` — صفحه‌ی نمایش ستاره‌ی انتخاب‌شده (`/galaxy?star=sirius`)
+- `components/landing/LandingExperience.tsx` — رابط کاربری و HUD
+- `components/landing/GalaxyCanvas.tsx` — صحنه‌ی سه‌بعدی، دوربین و کنترل‌ها
+- `components/landing/Galaxy.tsx` — کهکشان PROCEDURAL با شیدر
+- `components/landing/SpaceBackdrop.tsx` — سحابی پس‌زمینه
+- `components/landing/FeaturedStars.tsx` — ستاره‌های منتخب و برچسب‌ها
+- `components/landing/CertificateCard.tsx` — کارت گواهی سه‌بعدی
+- `components/landing/stars.ts` — داده‌ی ستاره‌ها
+- `components/landing/landing.css` — استایل رابط کاربری
+- `public/dana/` — فونت فارسی دانا
 
-## Deploy on Vercel
+## نکته
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+نام‌گذاری ستاره‌ها در استلارا جنبه‌ی نمادین و یادبود دارد.
