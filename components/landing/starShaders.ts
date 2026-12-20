@@ -1427,15 +1427,15 @@ export function makeInstancedFlareMaterial() {
 
         float farFade = smoothstep(aFlareSize * 1.35, aFlareSize * 3.4, camDist);
 
-        // Tighter angular scale gives realistic jewel-like pinpoints instead of chunky blobs
-        float angScale = camDist * 0.036 * (0.52 + 0.56 * aFlareBoost);
-        float quadSize = max(aFlareSize * 2.0, min(angScale, aFlareSize * 38.0));
+        // Crisp jewel-like angular scale so distant stars shine clearly behind the focused star
+        float angScale = camDist * 0.056 * (0.58 + 0.56 * aFlareBoost);
+        float quadSize = max(aFlareSize * 2.4, min(angScale, aFlareSize * 54.0));
 
         vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
         vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
         vec3 wp = aWorldPos + (right * position.x + up * position.y) * quadSize;
 
-        vAlpha = farFade * (0.76 + 0.24 * aFlareBoost);
+        vAlpha = farFade * (0.86 + 0.24 * aFlareBoost);
         gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
       }
     `,
@@ -1453,24 +1453,24 @@ export function makeInstancedFlareMaterial() {
         float r = length(c);
         if (r > 1.0) discard;
 
-        // Sharp Airy-disk core + delicate optical bloom + razor-thin 4-point diffraction spikes
-        float core = exp(-r * r * 115.0);
-        float mid = exp(-r * r * 18.0) * 0.42;
-        float outer = pow(max(0.0, 1.0 - r), 4.0) * 0.14;
+        // Sharp Airy-disk core + delicate optical halo + crisp 4-point star diffraction spikes
+        float core = exp(-r * r * 110.0);
+        float mid = exp(-r * r * 16.0) * 0.52;
+        float outer = pow(max(0.0, 1.0 - r), 3.6) * 0.20;
 
-        float sx = exp(-abs(c.y) * 95.0) * pow(max(0.0, 1.0 - abs(c.x)), 2.5);
-        float sy = exp(-abs(c.x) * 95.0) * pow(max(0.0, 1.0 - abs(c.y)), 2.5);
-        float spikes = (sx + sy) * 0.34;
+        float sx = exp(-abs(c.y) * 84.0) * pow(max(0.0, 1.0 - abs(c.x)), 2.2);
+        float sy = exp(-abs(c.x) * 84.0) * pow(max(0.0, 1.0 - abs(c.y)), 2.2);
+        float spikes = (sx + sy) * 0.62;
 
         // Subtle radial chromatic dispersion along diffraction spikes
         float fringe = smoothstep(0.08, 0.72, r);
         vec3 dispTint = mix(vColor, vColor * vec3(1.12, 0.96, 1.18), fringe * 0.35);
 
-        float twinkle = 0.95 + 0.05 * sin(uTime * 1.4 + vSeed * 19.0);
-        float lum = (core * 1.75 + mid + outer + spikes) * twinkle * vAlpha;
+        float twinkle = 0.91 + 0.09 * sin(uTime * 1.9 + vSeed * 19.0);
+        float lum = (core * 2.0 + mid + outer + spikes) * twinkle * vAlpha;
 
-        vec3 col = mix(dispTint, vec3(1.0, 0.985, 0.97), clamp(core * 0.82, 0.0, 1.0));
-        gl_FragColor = vec4(col * lum, clamp(lum, 0.0, 0.96));
+        vec3 col = mix(dispTint, vec3(1.0, 0.985, 0.97), clamp(core * 0.85, 0.0, 1.0));
+        gl_FragColor = vec4(col * lum, clamp(lum, 0.0, 0.98));
       }
     `,
     transparent: true,

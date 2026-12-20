@@ -13,7 +13,7 @@ import {
    (https://nssdc.gsfc.nasa.gov/planetary/factsheet/)
    تفکیک صریح بین داده‌های علمی واقعی و فشرده‌سازی/جلوه‌های بصری
 ============================================================ */
-export type ModeId = "earth" | "stars" | "galaxy";
+export type ModeId = "earth" | "solar" | "stars" | "galaxy";
 
 export type ModeCfg = {
   id: ModeId;
@@ -38,16 +38,27 @@ export const MODES: Record<ModeId, ModeCfg> = {
     az: 0,
     el: 0.22,
   },
+  solar: {
+    id: "solar",
+    label: "منظومه شمسی",
+    dist: 215,
+    min: 3.5,
+    max: 720,
+    target: [0, 0, 0],
+    az: 0.48,
+    el: 0.46,
+    note: "موقعیت سیارات بر اساس مدار کپلری واقعی NASA NSSDCA محاسبه می‌شود (فاصله‌ها فشرده‌اند).",
+  },
   stars: {
     id: "stars",
-    label: "کاوش ستاره‌ها ",
+    label: "کاوش ستاره‌ها",
     dist: 17.5,
     min: 7.2,
     max: 54,
     target: [0, 0, 0],
     az: 0.55,
     el: 0.14,
-    note: "تمرکز سه‌بعدی روی یک ستاره؛ با چرخش ۳۶۰ درجه، ۹۹ ستاره‌ی دیگر را در فاصله واقعی ببینید و روی هرکدام کلیک کنید.",
+    note: "تمرکز سه‌بعدی روی یک ستاره؛ با چرخش ۳۶۰ درجه، نور سایر ستاره‌ها را ببینید و با کلیک روی آن‌ها سفر کنید.",
   },
   galaxy: {
     id: "galaxy",
@@ -61,9 +72,10 @@ export const MODES: Record<ModeId, ModeCfg> = {
     note: "نمای مصور از شکل کهکشان",
   },
 };
-export const MODE_ORDER: ModeId[] = ["earth", "stars", "galaxy"];
+export const MODE_ORDER: ModeId[] = ["earth", "solar", "stars", "galaxy"];
 export const NEXT_MODE: Partial<Record<ModeId, ModeId>> = {
-  earth: "stars",
+  earth: "solar",
+  solar: "stars",
   stars: "galaxy",
 };
 
@@ -887,6 +899,47 @@ export const OBJECTS: SpaceObject[] = [
     ],
     pos: (out, ms) => moonDirection(ms, out).multiplyScalar(14),
   },
+  {
+    id: "sun",
+    layer: "solar",
+    name: "خورشید",
+    latin: "Sun · Sol",
+    kind: "ستاره‌ی مرکزی منظومه",
+    color: "#ffcf7c",
+    close: 38,
+    missionCredit: "NASA SDO (Solar Dynamics Observatory) — AIA / HMI",
+    dataNote:
+      "بافت سطح بر پایه مشاهدات واقعی NASA SDO به همراه تاج حجمی و زبانه‌های مغناطیسی رویه‌ای.",
+    rows: [
+      ["رده‌ی طیفی", "G2V"],
+      ["قطر", "۱٬۳۹۲٬۷۰۰ کیلومتر"],
+      ["دمای فتوسفر", "۵٬۷۷۸ کلوین"],
+      ["فاصله از زمین", "۱ AU (۸ دقیقه و ۲۰ ثانیه نوری)"],
+    ],
+    pos: ORIGIN,
+  },
+  ...PLANETS.map<SpaceObject>((p) => ({
+    id: p.id,
+    layer: "solar",
+    name: p.name,
+    latin: p.latin,
+    kind: "سیاره‌ی منظومه شمسی",
+    color: p.color,
+    close: p.size * (p.ring ? 5.6 : 4.2) + 4,
+    catalogPlanetId: p.id,
+    missionCredit: p.missionCredit,
+    dataNote: p.dataNote,
+    searchTokens: `${p.name} ${p.latin} planet سیاره منظومه`.toLowerCase(),
+    rows: [
+      ["فاصله از خورشید", `${p.aFa} AU`],
+      ["قطر استوایی", p.diameterFa],
+      ["دوره‌ی مداری", p.yearFa],
+      ["طول روز", p.dayFa],
+      ["انحراف محور", p.tiltFa],
+      ["خروج از مرکز", p.eccFa],
+    ],
+    pos: (out, ms) => planetPos(p, out, ms),
+  })),
   ...CATALOG_STARS.map<SpaceObject>((s) => {
     const objId = s.id === "sun" ? "sol" : s.id;
     return {

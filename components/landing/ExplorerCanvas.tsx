@@ -9,6 +9,7 @@ import * as THREE from "three";
 import Rig from "./Rig";
 import DeepSpaceEnv from "./DeepSpaceEnv";
 import EarthLayer from "./EarthLayer";
+import SolarLayer from "./SolarLayer";
 import StarsLayer from "./StarsLayer";
 import GalaxyLayer from "./GalaxyLayer";
 import { OBJECT_MAP } from "./data";
@@ -75,6 +76,7 @@ export default function ExplorerCanvas({ onReady }: { onReady: () => void }) {
       <Rig />
       <DeepSpaceEnv />
       <EarthLayer />
+      <SolarLayer />
       <StarsLayer />
       <GalaxyLayer count={mobile ? 55000 : 150000} dustCount={mobile ? 2200 : 4400} />
       <Reticle />

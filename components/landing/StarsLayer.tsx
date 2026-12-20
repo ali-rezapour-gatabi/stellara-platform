@@ -530,18 +530,18 @@ export default function StarsLayer() {
       starScenePosition(star, nav.simMs, displayStarRadius, _vec);
 
       flarePosAttr.setXYZ(i, _vec.x, _vec.y, _vec.z);
-      const magBoost = THREE.MathUtils.clamp(1.22 - star.apparent_magnitude * 0.12, 0.45, 1.35);
-      const bVal = isPromoted ? 0 : matched ? 1.0 : 0.22;
-      boostAttr.setX(i, bVal);
-      coronaBoostAttr.setX(i, isPromoted ? 0 : matched ? 0.92 : 0.16);
-      flareBoostAttr.setX(i, isPromoted ? 0 : matched ? magBoost : 0.18);
+      const magBoost = THREE.MathUtils.clamp(1.36 - star.apparent_magnitude * 0.11, 0.62, 1.55);
+      // In focus mode, render non-focused distant stars purely as crisp optical starlight glints
+      boostAttr.setX(i, 0);
+      coronaBoostAttr.setX(i, 0);
+      flareBoostAttr.setX(i, isPromoted ? 0 : matched ? magBoost : 0.24);
 
       _dummy.position.copy(_vec);
-      _dummy.scale.setScalar(isPromoted ? 0.0001 : baseSize * 0.92);
+      _dummy.scale.setScalar(0.0001);
       _dummy.updateMatrix();
       body.setMatrixAt(i, _dummy.matrix);
 
-      _dummy.scale.setScalar(isPromoted ? 0.0001 : baseSize * 2.1);
+      _dummy.scale.setScalar(0.0001);
       _dummy.updateMatrix();
       corona.setMatrixAt(i, _dummy.matrix);
 
@@ -621,18 +621,16 @@ export default function StarsLayer() {
           if (refreshPositions && body && corona) {
             flarePosAttr.setXYZ(i, _vec.x, _vec.y, _vec.z);
             _dummy.position.copy(_vec);
-            _dummy.scale.setScalar(isPromoted ? 0.0001 : baseSize * 0.92);
+            _dummy.scale.setScalar(0.0001);
             _dummy.updateMatrix();
             body.setMatrixAt(i, _dummy.matrix);
-            _dummy.scale.setScalar(isPromoted ? 0.0001 : baseSize * 2.1);
-            _dummy.updateMatrix();
             corona.setMatrixAt(i, _dummy.matrix);
           }
 
-          // Scale click target proportionally with distance so every distant star is effortless to focus
+          // Scale click target proportionally with distance so every distant starlight glint is effortless to hover & click
           _dummy.position.copy(_vec);
           const hitScale =
-            matched && !isPromoted ? Math.max(baseSize * 2.4, Math.min(camDist * 0.036, 175)) : 0.0001;
+            matched && !isPromoted ? Math.max(baseSize * 2.8, Math.min(camDist * 0.044, 210)) : 0.0001;
           _dummy.scale.setScalar(hitScale);
           _dummy.updateMatrix();
           hit.setMatrixAt(i, _dummy.matrix);
@@ -674,29 +672,14 @@ export default function StarsLayer() {
     nav.flyToStar(star.id);
   };
 
-  // Show labels cleanly only for the hovered star (plus a few nearby landmark stars) so the deep vault stays cinematic
+  // Show floating 3D label cleanly only on hover so distant stars remain pure sparkling starlight behind the focused star
   const labeledStars = useMemo(() => {
-    const focusStar = focusStarId ? CATALOG_STAR_BY_ID[focusStarId] : null;
-    const focusPos = focusStar
-      ? starScenePosition(focusStar, Date.UTC(2026, 11, 20), displayStarRadius, new THREE.Vector3())
-      : null;
-
-    const picks = new Map<string, CatalogStar>();
+    const picks: CatalogStar[] = [];
     if (hoverStarId && hoverStarId !== focusStarId && CATALOG_STAR_BY_ID[hoverStarId]) {
-      picks.set(hoverStarId, CATALOG_STAR_BY_ID[hoverStarId]);
+      picks.push(CATALOG_STAR_BY_ID[hoverStarId]);
     }
-    if (focusPos) {
-      const nearest = CATALOG_STARS.filter((s, i) => matchFlags[i] && s.id !== focusStarId)
-        .map((s) => ({
-          s,
-          d: starScenePosition(s, Date.UTC(2026, 11, 20), displayStarRadius, new THREE.Vector3()).distanceTo(focusPos),
-        }))
-        .sort((a, b) => a.d - b.d)
-        .slice(0, 6);
-      nearest.forEach(({ s }) => picks.set(s.id, s));
-    }
-    return Array.from(picks.values());
-  }, [matchFlags, focusStarId, hoverStarId]);
+    return picks;
+  }, [focusStarId, hoverStarId]);
 
   return (
     <group ref={root}>
