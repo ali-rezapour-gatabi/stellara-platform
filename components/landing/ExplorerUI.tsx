@@ -23,7 +23,6 @@ import {
 import {
   MODES,
   MODE_ORDER,
-  OBJECTS,
   OBJECT_MAP,
   SCIENTIFIC_VS_ARTISTIC,
   TEXTURE_CREDITS,
@@ -75,24 +74,6 @@ const DISTANCE_OPTIONS: Array<{ id: StarDistanceBucket; label: string }> = [
 ];
 
 function TopBar() {
-  useSyncExternalStore(
-    giftStore.subscribe,
-    giftStore.getVersion,
-    giftStore.getVersion,
-  );
-  const [q, setQ] = useState("");
-
-  const results = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    if (!s) return [];
-    return OBJECTS.filter(
-      (o) =>
-        o.name.toLowerCase().includes(s) ||
-        o.latin.toLowerCase().includes(s) ||
-        (o.searchTokens ? o.searchTokens.includes(s) : false),
-    ).slice(0, 10);
-  }, [q]);
-
   return (
     <header className="ex-top">
       <Link href="/" className="ex-logo" dir="ltr">
@@ -123,82 +104,6 @@ function TopBar() {
             {nav.trueScale ? "مقیاس نمایشی" : "نسبت واقعی شعاع"}
           </button>
         )}
-        <button
-          type="button"
-          className="ex-cta"
-          onClick={() => nav.toggleFilters()}
-        >
-          ۱۰۰ ستاره
-        </button>
-        <button
-          type="button"
-          className="ex-cta"
-          onClick={() => nav.toggleTourMenu()}
-        >
-          تورها
-        </button>
-        <div className="ex-search">
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="جست‌وجوی ستاره یا سیاره…"
-            aria-label="جست‌وجوی ستاره یا سیاره"
-          />
-          {results.length > 0 && (
-            <ul>
-              {results.map((o) => {
-                const st = o.catalogStarId
-                  ? CATALOG_STAR_BY_ID[o.catalogStarId]
-                  : null;
-                const pl = o.catalogPlanetId
-                  ? CATALOG_PLANET_BY_ID[o.catalogPlanetId]
-                  : null;
-                const badge = st?.catalog_ids.hip
-                  ? `HIP ${st.catalog_ids.hip}`
-                  : pl
-                    ? `JPL ${pl.jpl_command_id}`
-                    : o.id === "sol" || o.id === "sun"
-                      ? "Sol"
-                      : null;
-                const gStatus = st ? giftStore.getStatus(st.id) : null;
-                return (
-                  <li key={o.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setQ("");
-                        if (st && o.layer === "stars") {
-                          nav.flyToStar(st.id);
-                        } else {
-                          nav.goTo(o.id);
-                        }
-                      }}
-                    >
-                      <span className="ex-search-name">
-                        {st && (
-                          <i
-                            className="ex-color-dot"
-                            style={{ background: st.color_hex }}
-                            aria-hidden="true"
-                          />
-                        )}
-                        {o.name}
-                      </span>
-                      <small dir="ltr">
-                        {badge ? `${badge} · ` : ""}
-                        {gStatus ? GIFT_STATUS_LABEL[gStatus] : o.latin}
-                      </small>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-        <Link href="/galaxy" className="ex-cta">
-          هدیه دادن ستاره
-        </Link>
       </div>
     </header>
   );
@@ -570,20 +475,9 @@ function Intro() {
         ستاره‌ای که می‌بینی می‌تواند هدیه‌ی کسی باشد که دوستش داری.
       </p>
       <div className="ex-intro-actions">
-        <button
-          type="button"
-          className="ex-btn ex-btn-primary"
-          onClick={() => nav.begin()}
-        >
-          شروع سفر
-        </button>
-        <button
-          type="button"
-          className="ex-btn ex-btn-ghost"
-          onClick={() => nav.flyToMode("stars", "sirius")}
-        >
-          کاوش ستاره‌ها
-        </button>
+        <Link href="/galaxy" className="ex-btn ex-btn-primary">
+          هدیه دادن ستاره
+        </Link>
       </div>
       <small>نام‌گذاری ستاره‌ها جنبه‌ی نمادین و یادبود دارد.</small>
     </section>
@@ -955,13 +849,6 @@ function StarProximityHUD() {
         >
           <ChevronRight size={14} />
           <span>قبلی</span>
-        </button>
-        <button
-          type="button"
-          className="ex-prox-exit"
-          onClick={() => nav.exitStarFocus()}
-        >
-          نمای راه شیری
         </button>
         <button
           type="button"

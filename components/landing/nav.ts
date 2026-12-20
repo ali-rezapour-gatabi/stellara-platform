@@ -513,6 +513,7 @@ class Nav {
   }
 
   select(id: string | null) {
+    if (id && this.intro) this.begin();
     if (id) {
       const obj = OBJECT_MAP[id];
       if (obj?.catalogStarId && obj.layer === "stars") {

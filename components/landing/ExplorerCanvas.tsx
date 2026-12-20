@@ -2,8 +2,8 @@
 
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Bloom, EffectComposer, Noise, ToneMapping, Vignette } from "@react-three/postprocessing";
-import { BlendFunction, ToneMappingMode } from "postprocessing";
+import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import Rig from "./Rig";
@@ -11,7 +11,6 @@ import DeepSpaceEnv from "./DeepSpaceEnv";
 import EarthLayer from "./EarthLayer";
 import SolarLayer from "./SolarLayer";
 import StarsLayer from "./StarsLayer";
-import GalaxyLayer from "./GalaxyLayer";
 import { OBJECT_MAP } from "./data";
 import { nav } from "./nav";
 import { useNavSelector } from "./useNav";
@@ -61,7 +60,7 @@ export default function ExplorerCanvas({ onReady }: { onReady: () => void }) {
   const mobile = useMemo(() => window.matchMedia("(max-width: 768px)").matches, []);
   return (
     <Canvas
-      dpr={mobile ? [1, 1.5] : [1, 2]}
+      dpr={mobile ? [1, 1.35] : [1, 1.75]}
       gl={{
         antialias: true,
         powerPreference: "high-performance",
@@ -78,19 +77,17 @@ export default function ExplorerCanvas({ onReady }: { onReady: () => void }) {
       <EarthLayer />
       <SolarLayer />
       <StarsLayer />
-      <GalaxyLayer count={mobile ? 55000 : 150000} dustCount={mobile ? 2200 : 4400} />
       <Reticle />
       <ReadySignal onReady={onReady} />
       <EffectComposer multisampling={0}>
         <Bloom
-          intensity={0.34}
-          luminanceThreshold={1.04}
-          luminanceSmoothing={0.26}
+          intensity={0.38}
+          luminanceThreshold={1.02}
+          luminanceSmoothing={0.28}
           mipmapBlur
-          radius={0.52}
+          radius={0.56}
         />
-        <Noise opacity={0.018} blendFunction={BlendFunction.SOFT_LIGHT} />
-        <Vignette eskil={false} offset={0.36} darkness={0.46} />
+        <Vignette eskil={false} offset={0.36} darkness={0.44} />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       </EffectComposer>
     </Canvas>

@@ -38,6 +38,7 @@ import { Label, noRay } from "./ui3d";
 
 const _dummy = new THREE.Object3D();
 const _vec = new THREE.Vector3();
+const _lblVec = new THREE.Vector3();
 const _cTmp = new THREE.Color();
 
 function CompanionStar({
@@ -243,17 +244,17 @@ function HeroStar({
         <group ref={bodyWrap} scale={[1, profile.polarScale, 1]}>
           {/* Layer 0: NASA SDO + MHD granulated photosphere */}
           <mesh material={photoMat} raycast={noRay}>
-            <sphereGeometry args={[1, 80, 64]} />
+            <sphereGeometry args={[1, 96, 72]} />
           </mesh>
           {/* Layer 1: Boiling fiery chromosphere spicule rim */}
           <mesh material={chromoMat} scale={1.022} raycast={noRay}>
-            <sphereGeometry args={[1, 64, 48]} />
+            <sphereGeometry args={[1, 72, 54]} />
           </mesh>
           {/* Tapered wispy magnetic prominence loop bundles */}
           {promMat && promGeos.map((g, idx) => <mesh key={idx} geometry={g} material={promMat} raycast={noRay} />)}
           {/* Layer 2: True 10-step volumetric raymarched corona */}
           <mesh material={coronaMat} scale={1.62} raycast={noRay}>
-            <sphereGeometry args={[1, 48, 36]} />
+            <sphereGeometry args={[1, 56, 40]} />
           </mesh>
         </group>
 
@@ -492,15 +493,14 @@ export default function StarsLayer() {
     [],
   );
 
-  // Promote active focused star (+ hovered/detail) to ultra-high-detail HeroStar with prominences/disks/binaries
+  // Promote only the single active focused/detail star to ultra-high-detail HeroStar for maximum FPS and smooth hovering
   const promotedIds = useMemo(() => {
-    const set = new Set<string>();
-    if (focusStarId && CATALOG_STAR_BY_ID[focusStarId]) set.add(focusStarId);
-    if (detailStarId && CATALOG_STAR_BY_ID[detailStarId]) set.add(detailStarId);
-    if (hoverStarId && CATALOG_STAR_BY_ID[hoverStarId]) set.add(hoverStarId);
-    if (set.size === 0 && nearestId && CATALOG_STAR_BY_ID[nearestId]) set.add(nearestId);
-    return Array.from(set).slice(0, 3);
-  }, [focusStarId, detailStarId, hoverStarId, nearestId]);
+    const activeId =
+      (focusStarId && CATALOG_STAR_BY_ID[focusStarId] ? focusStarId : null) ??
+      (detailStarId && CATALOG_STAR_BY_ID[detailStarId] ? detailStarId : null) ??
+      (nearestId && CATALOG_STAR_BY_ID[nearestId] ? nearestId : null);
+    return activeId ? [activeId] : [];
+  }, [focusStarId, detailStarId, nearestId]);
 
   const promotedSet = useMemo(() => new Set(promotedIds), [promotedIds]);
 
@@ -688,12 +688,14 @@ export default function StarsLayer() {
       <instancedMesh
         ref={bodyInstRef}
         args={[bodyGeo, bodyMat, CATALOG_STARS.length]}
+        visible={false}
         frustumCulled={false}
         raycast={noRay}
       />
       <instancedMesh
         ref={coronaInstRef}
         args={[coronaGeo, coronaMat, CATALOG_STARS.length]}
+        visible={false}
         frustumCulled={false}
         raycast={noRay}
       />
@@ -721,7 +723,7 @@ export default function StarsLayer() {
       {active &&
         !detailStarId &&
         labeledStars.map((star) => {
-          const p = starScenePosition(star, Date.UTC(2026, 11, 20), displayStarRadius, new THREE.Vector3());
+          starScenePosition(star, Date.UTC(2026, 11, 20), displayStarRadius, _lblVec);
           const size = displayStarSize(star);
           const sub =
             star.id === "sun"
@@ -730,7 +732,7 @@ export default function StarsLayer() {
                 ? `${fa(star.distance_ly, 1)} س.ن`
                 : undefined;
           return (
-            <group key={`lbl-${star.id}`} position={p}>
+            <group key={`lbl-${star.id}`} position={[_lblVec.x, _lblVec.y, _lblVec.z]}>
               <Label text={star.name_fa} sub={sub} tone={star.color_hex} dy={size * 1.9 + 2.4} />
             </group>
           );
