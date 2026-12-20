@@ -448,7 +448,18 @@ export default function StarDetailView() {
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    const scrollTarget = nav.detailScrollTo;
+    nav.detailScrollTo = null;
+    if (scrollRef.current) {
+      if (scrollTarget === "gift") {
+        window.setTimeout(() => {
+          const el = rootRef.current?.querySelector("#ex-star-gift");
+          if (el) el.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
+        }, 120);
+      } else {
+        scrollRef.current.scrollTop = 0;
+      }
+    }
 
     if (prefersReduced) {
       gsap.set(rootRef.current, { opacity: 1, y: 0 });

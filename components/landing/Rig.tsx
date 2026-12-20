@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Stars } from "@react-three/drei";
 import * as THREE from "three";
 import { nav } from "./nav";
+import { useNavSelector } from "./useNav";
 
 export default function Rig() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
@@ -12,8 +13,9 @@ export default function Rig() {
   const size = useThree((s) => s.size);
   const bg = useRef<THREE.Group>(null);
   const center = useRef(new THREE.Vector3());
+  const mode = useNavSelector((n) => n.mode);
 
-  // ورودی کاربر: چرخش با کشیدن، زوم با اسکرول/پینچ
+  // ورودی کاربر: چرخش آزاد ۳۶۰ درجه با کشیدن، زوم نرم با اسکرول/پینچ
   useEffect(() => {
     const el = gl.domElement;
     const pts = new Map<number, { x: number; y: number }>();
@@ -36,8 +38,8 @@ export default function Rig() {
       p.y = e.clientY;
       if (nav.flying || nav.detailStarId) return;
       if (pts.size === 1) {
-        nav.goal.az -= dx * 0.0055;
-        nav.goal.el = THREE.MathUtils.clamp(nav.goal.el + dy * 0.0055, -1.5, 1.5);
+        nav.goal.az -= dx * 0.0052;
+        nav.goal.el = THREE.MathUtils.clamp(nav.goal.el + dy * 0.0052, -1.52, 1.52);
       } else if (pts.size === 2) {
         const [a, b] = [...pts.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
@@ -54,7 +56,7 @@ export default function Rig() {
       e.preventDefault();
       nav.markInteracted();
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-      nav.zoomBy(THREE.MathUtils.clamp(dy, -80, 80) * 0.0014);
+      nav.zoomBy(THREE.MathUtils.clamp(dy, -90, 90) * 0.00145);
     };
 
     el.addEventListener("pointerdown", down);
@@ -79,12 +81,14 @@ export default function Rig() {
     if (nav.intro && !nav.flying) goal.az += dt * 0.05;
     if (nav.follow) nav.follow(goal.target, nav.simMs);
 
-    const k = 1 - Math.exp(-dt * 5.5);
+    const k = 1 - Math.exp(-dt * 5.2);
     cur.az += (goal.az - cur.az) * k;
     cur.el += (goal.el - cur.el) * k;
     cur.logd += (goal.logd - cur.logd) * k;
-    cur.target.lerp(goal.target, 1 - Math.exp(-dt * 4.5));
-    cur.fov += ((nav.flying ? 66 : 50) - cur.fov) * (1 - Math.exp(-dt * 4));
+    cur.target.lerp(goal.target, 1 - Math.exp(-dt * 4.4));
+
+    const targetFov = nav.flying ? 64 : nav.mode === "stars" && nav.followId ? 44 : 48;
+    cur.fov += (targetFov - cur.fov) * (1 - Math.exp(-dt * 3.8));
 
     // در دسکتاپ، زمین هنگام معرفی به چپ می‌رود تا متن جا داشته باشد
     const aspect = size.width / size.height;
@@ -104,8 +108,10 @@ export default function Rig() {
     );
     camera.lookAt(c);
     camera.fov = cur.fov;
-    camera.near = Math.max(0.01, dist * 0.01);
-    camera.far = dist * 3000 + 1000;
+
+    // Near/far planes tuned for deep-space precision and zero clipping into star surfaces
+    camera.near = Math.max(0.12, Math.min(dist * 0.025, 2.0));
+    camera.far = Math.max(dist * 10 + 12000, 22000);
     camera.updateProjectionMatrix();
 
     bg.current?.position.copy(camera.position);
@@ -113,7 +119,9 @@ export default function Rig() {
 
   return (
     <group ref={bg}>
-      <Stars radius={300} depth={80} count={5000} factor={6} saturation={0} fade speed={0.3} />
+      {mode !== "stars" && (
+        <Stars radius={300} depth={80} count={4200} factor={5.5} saturation={0.18} fade speed={0.25} />
+      )}
     </group>
   );
 }

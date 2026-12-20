@@ -70,100 +70,91 @@ function rgbFromTemp(tempK: number): {
   coronaOuter: THREE.Color;
   prom: THREE.Color;
 } {
-  const base = new THREE.Color();
-  if (tempK < 3600) {
-    base.set("#ff5e28");
+  if (tempK < 3650) {
     return {
-      cool: new THREE.Color("#2a0500"),
-      base,
-      hot: new THREE.Color("#ffd07b"),
-      limb: new THREE.Color("#8a1404"),
-      corona: new THREE.Color("#ff521c"),
-      coronaOuter: new THREE.Color("#731608"),
-      prom: new THREE.Color("#ff6a26"),
+      cool: new THREE.Color("#290701"),
+      base: new THREE.Color("#b83e16"),
+      hot: new THREE.Color("#f09b4a"),
+      limb: new THREE.Color("#6e1404"),
+      corona: new THREE.Color("#d94c1a"),
+      coronaOuter: new THREE.Color("#5c1406"),
+      prom: new THREE.Color("#e85c22"),
     };
   }
-  if (tempK < 4000) {
-    base.set("#ff7434");
+  if (tempK < 4050) {
     return {
-      cool: new THREE.Color("#330800"),
-      base,
-      hot: new THREE.Color("#ffdf94"),
-      limb: new THREE.Color("#a62008"),
-      corona: new THREE.Color("#ff6b2a"),
-      coronaOuter: new THREE.Color("#8c1e0b"),
-      prom: new THREE.Color("#ff7b2d"),
+      cool: new THREE.Color("#360b02"),
+      base: new THREE.Color("#c94e1c"),
+      hot: new THREE.Color("#f5ae5b"),
+      limb: new THREE.Color("#851d07"),
+      corona: new THREE.Color("#e66224"),
+      coronaOuter: new THREE.Color("#6e1a09"),
+      prom: new THREE.Color("#f06e28"),
     };
   }
-  if (tempK < 4900) {
-    base.set("#ff9d4a");
+  if (tempK < 4950) {
     return {
-      cool: new THREE.Color("#3d1204"),
-      base,
-      hot: new THREE.Color("#fff0bf"),
-      limb: new THREE.Color("#bd3b0e"),
-      corona: new THREE.Color("#ff9042"),
-      coronaOuter: new THREE.Color("#9e3112"),
-      prom: new THREE.Color("#ff8e3a"),
+      cool: new THREE.Color("#3d1606"),
+      base: new THREE.Color("#d9782e"),
+      hot: new THREE.Color("#f7c878"),
+      limb: new THREE.Color("#8f330c"),
+      corona: new THREE.Color("#e88435"),
+      coronaOuter: new THREE.Color("#7a2a0e"),
+      prom: new THREE.Color("#f28634"),
     };
   }
   if (tempK < 6100) {
-    base.set("#ffd98a");
     return {
-      cool: new THREE.Color("#3b1404"),
-      base,
-      hot: new THREE.Color("#fffdf2"),
-      limb: new THREE.Color("#cc5b16"),
-      corona: new THREE.Color("#ffae4a"),
-      coronaOuter: new THREE.Color("#a83e12"),
-      prom: new THREE.Color("#ff7e29"),
+      cool: new THREE.Color("#3b1a06"),
+      base: new THREE.Color("#e0a143"),
+      hot: new THREE.Color("#fae6ae"),
+      limb: new THREE.Color("#9e4a12"),
+      corona: new THREE.Color("#e89a38"),
+      coronaOuter: new THREE.Color("#7d330e"),
+      prom: new THREE.Color("#f07c28"),
     };
   }
   if (tempK < 7400) {
-    base.set("#fff0cf");
     return {
-      cool: new THREE.Color("#4a2d14"),
-      base,
-      hot: new THREE.Color("#ffffff"),
-      limb: new THREE.Color("#d99a52"),
-      corona: new THREE.Color("#ffe0a3"),
-      coronaOuter: new THREE.Color("#b87c42"),
-      prom: new THREE.Color("#ffb870"),
+      cool: new THREE.Color("#4f341c"),
+      base: new THREE.Color("#d8c29e"),
+      hot: new THREE.Color("#f7f0df"),
+      limb: new THREE.Color("#9c703c"),
+      corona: new THREE.Color("#d9be8e"),
+      coronaOuter: new THREE.Color("#785630"),
+      prom: new THREE.Color("#e0a462"),
     };
   }
   if (tempK < 9400) {
-    base.set("#e2ecff");
     return {
-      cool: new THREE.Color("#4a669c"),
-      base,
-      hot: new THREE.Color("#ffffff"),
-      limb: new THREE.Color("#7da4e8"),
-      corona: new THREE.Color("#b6d2ff"),
-      coronaOuter: new THREE.Color("#4e78cc"),
-      prom: new THREE.Color("#9ec4ff"),
+      cool: new THREE.Color("#38568f"),
+      base: new THREE.Color("#9ec0f5"),
+      hot: new THREE.Color("#e6f0ff"),
+      limb: new THREE.Color("#4b78c7"),
+      corona: new THREE.Color("#7caeff"),
+      coronaOuter: new THREE.Color("#294d94"),
+      prom: new THREE.Color("#72a6ff"),
     };
   }
   if (tempK < 12000) {
-    base.set("#b9d4ff");
     return {
-      cool: new THREE.Color("#294a8f"),
-      base,
-      hot: new THREE.Color("#f5faff"),
-      limb: new THREE.Color("#4d82e6"),
-      corona: new THREE.Color("#88b9ff"),
-      coronaOuter: new THREE.Color("#2e5ec4"),
-      prom: new THREE.Color("#74b0ff"),
+      cool: new THREE.Color("#224285"),
+      base: new THREE.Color("#82b0f7"),
+      hot: new THREE.Color("#dfeeff"),
+      limb: new THREE.Color("#3667cc"),
+      corona: new THREE.Color("#639cff"),
+      coronaOuter: new THREE.Color("#1f4294"),
+      prom: new THREE.Color("#5b96ff"),
     };
   }
-  base.set("#8bbaff");
   return {
-    cool: new THREE.Color("#142f7a"),
-    base,
-    hot: new THREE.Color("#edf5ff"),
-    limb: new THREE.Color("#2f64e0"),
-    corona: new THREE.Color("#639eff"),
-    coronaOuter: new THREE.Color("#1b46b5"),
-    prom: new THREE.Color("#5ea0ff"),
+    cool: new THREE.Color("#143075"),
+    base: new THREE.Color("#669af2"),
+    hot: new THREE.Color("#d4e6ff"),
+    limb: new THREE.Color("#2452bd"),
+    corona: new THREE.Color("#4c88f5"),
+    coronaOuter: new THREE.Color("#17378a"),
+    prom: new THREE.Color("#4f8fff"),
   };
 }
 
@@ -658,23 +649,27 @@ export function makeStellarPhotosphereMaterial(profile: StarProfile) {
 
         float faculae = smoothstep(0.56, 0.78, fineTurb) * smoothstep(0.32, 0.54, spotNoise) * (1.0 - mu * 0.35) * uFaculaeAmount;
 
-        vec3 col = mix(uCoolColor, uBaseColor, smoothstep(0.18, 0.58, plasma));
-        col = mix(col, uHotColor, smoothstep(0.56, 0.92, plasma) * 0.85 + faculae * 0.55);
+        vec3 col = mix(uCoolColor, uBaseColor, smoothstep(0.16, 0.56, plasma));
+        col = mix(col, uHotColor, smoothstep(0.58, 0.94, plasma) * 0.72 + faculae * 0.32);
 
-        vec3 penumbraCol = mix(uCoolColor, uBaseColor, 0.35);
-        col = mix(col, penumbraCol, clamp(spotMask * 0.82, 0.0, 0.82));
-        col = mix(col, uCoolColor * 0.65, clamp(umbra * 0.9, 0.0, 0.85));
+        vec3 penumbraCol = mix(uCoolColor, uBaseColor, 0.32);
+        col = mix(col, penumbraCol, clamp(spotMask * 0.85, 0.0, 0.85));
+        col = mix(col, uCoolColor * 0.58, clamp(umbra * 0.92, 0.0, 0.88));
 
-        float grav = 1.0 - uGravDark * (1.0 - lat * lat) * 0.72;
-        float polarBoost = mix(1.0, 1.24, uGravDark * lat * lat);
+        float grav = 1.0 - uGravDark * (1.0 - lat * lat) * 0.65;
+        float polarBoost = mix(1.0, 1.18, uGravDark * lat * lat);
         col *= grav * polarBoost;
 
-        float limbDark = mix(0.36, 1.0, pow(mu, uLimbPower));
-        vec3 chromoRim = mix(uLimbColor, uHotColor, 0.25) * pow(1.0 - mu, 3.2) * (0.45 + fineTurb * 0.45);
-        col = mix(uLimbColor * col * 1.1, col, smoothstep(0.0, 0.52, mu)) * limbDark;
-        col += chromoRim * 0.65;
+        float limbDark = mix(0.28, 1.0, pow(mu, uLimbPower + 0.12));
+        vec3 chromoRim = mix(uLimbColor, uHotColor, 0.22) * pow(1.0 - mu, 3.0) * (0.42 + fineTurb * 0.4);
+        col = mix(uLimbColor * (0.45 + 0.55 * col), col, smoothstep(0.0, 0.55, mu)) * limbDark;
+        col += chromoRim * 0.58;
 
-        col *= 1.18;
+        // Calibrated luminance so detail stays crisp under ACES Filmic tone mapping
+        col *= 0.94;
+        // Subtle hot granulation peaks gently exceed 1.0 for controlled selective bloom
+        float hotPeak = smoothstep(0.84, 0.99, plasma) * mu;
+        col += uHotColor * (hotPeak * 0.24);
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
@@ -725,15 +720,15 @@ export function makeStellarCoronaMaterial(profile: StarProfile) {
         float streamB = fbm(dir * 7.2 - vec3(t * 0.62, uSeed * 0.5, t * 0.35));
         float flare = smoothstep(0.32, 0.85, streamA * 0.6 + streamB * 0.4);
 
-        vec3 col = mix(uOuterColor, uInnerColor, smoothstep(0.1, 0.72, ndv + flare * 0.25));
-        float alpha = edge * (0.55 + flare * 0.9) * uIntensity;
-        gl_FragColor = vec4(col * (1.1 + flare * 0.55), clamp(alpha, 0.0, 0.95));
+        vec3 col = mix(uOuterColor, uInnerColor, smoothstep(0.12, 0.76, ndv + flare * 0.2));
+        float alpha = edge * (0.36 + flare * 0.62) * uIntensity;
+        gl_FragColor = vec4(col * (0.85 + flare * 0.35), clamp(alpha, 0.0, 0.62));
       }`,
     transparent: true,
     depthWrite: false,
     side: THREE.BackSide,
     blending: THREE.AdditiveBlending,
-    toneMapped: false,
+    toneMapped: true,
   });
 }
 
@@ -804,14 +799,14 @@ export function makeProminenceMaterial(colorHex: string, seed: number) {
         float pulse = 0.72 + 0.28 * sin(uTime * 1.4 + uSeed * 11.0);
         vec3 V = normalize(cameraPosition - vWP);
         float soft = pow(max(abs(dot(normalize(vN), V)), 0.0), 0.75);
-        vec3 col = mix(uColor, vec3(1.0, 0.96, 0.88), flow * arch * 0.45);
-        float alpha = arch * soft * (0.28 + flow * 0.42) * pulse;
-        gl_FragColor = vec4(col * 1.5, clamp(alpha, 0.0, 0.85));
+        vec3 col = mix(uColor, vec3(1.0, 0.9, 0.76), flow * arch * 0.32);
+        float alpha = arch * soft * (0.22 + flow * 0.36) * pulse;
+        gl_FragColor = vec4(col * 1.08, clamp(alpha, 0.0, 0.68));
       }`,
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    toneMapped: false,
+    toneMapped: true,
   });
 }
 

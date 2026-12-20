@@ -3,9 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
+import { Bloom, EffectComposer, ToneMapping } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import type { CatalogStar } from "./catalog";
-import { seededRandom } from "./materials";
+import { GLSL_NOISE, seededRandom } from "./materials";
 import {
   createProminenceGeometry,
   getStarProfile,
@@ -18,14 +20,54 @@ import {
   type StarProfile,
 } from "./starShaders";
 
+function MiniSpaceDome({ accentHex }: { accentHex: string }) {
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uAccent: { value: new THREE.Color(accentHex) },
+        },
+        vertexShader: /* glsl */ `
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }`,
+        fragmentShader: /* glsl */ `
+          uniform vec3 uAccent;
+          varying vec3 vDir;
+          ${GLSL_NOISE}
+          void main() {
+            vec3 d = normalize(vDir);
+            vec3 base = mix(vec3(0.009, 0.014, 0.032), vec3(0.004, 0.007, 0.018), abs(d.y));
+            float band = exp(-abs(d.y * 0.85 + d.x * 0.45) * 4.2);
+            float n = fbm(d * 3.6 + vec3(1.8, -0.7, 3.2));
+            vec3 neb = mix(vec3(0.025, 0.048, 0.11), uAccent * 0.09, 0.35) * band * smoothstep(0.3, 0.85, n);
+            gl_FragColor = vec4(base + neb, 1.0);
+          }`,
+        side: THREE.BackSide,
+        depthWrite: false,
+      }),
+    [accentHex],
+  );
+
+  useEffect(() => () => mat.dispose(), [mat]);
+
+  return (
+    <mesh material={mat} scale={42}>
+      <sphereGeometry args={[1, 32, 24]} />
+    </mesh>
+  );
+}
+
 function CompanionOrb({ comp, radius }: { comp: StarCompanion; radius: number }) {
   const groupRef = useRef<THREE.Group>(null);
   const shaderRef = useRef<THREE.ShaderMaterial | null>(null);
 
   const compMat = useMemo(() => {
     const base = new THREE.Color(comp.colorHex);
-    const hot = base.clone().lerp(new THREE.Color("#ffffff"), 0.55);
-    const limb = base.clone().multiplyScalar(0.55);
+    const hot = base.clone().lerp(new THREE.Color("#e8f2ff"), 0.45);
+    const limb = base.clone().multiplyScalar(0.45);
     return new THREE.ShaderMaterial({
       uniforms: {
         uTime: { value: 0 },
@@ -56,9 +98,9 @@ function CompanionOrb({ comp, radius }: { comp: StarCompanion; radius: number })
           vec3 N = normalize(vN);
           vec3 V = normalize(cameraPosition - vWP);
           float mu = clamp(dot(N, V), 0.0, 1.0);
-          float pulse = 0.85 + 0.15 * sin(uTime * 1.4 + vObj.y * 8.0);
+          float pulse = 0.88 + 0.12 * sin(uTime * 1.4 + vObj.y * 8.0);
           vec3 col = mix(uLimb, uBase, smoothstep(0.0, 0.55, mu));
-          col = mix(col, uHot, pow(mu, 2.2) * 0.65) * pulse * 1.25;
+          col = mix(col, uHot, pow(mu, 2.2) * 0.55) * pulse * 0.98;
           gl_FragColor = vec4(col, 1.0);
         }`,
     });
@@ -95,11 +137,11 @@ function CompanionOrb({ comp, radius }: { comp: StarCompanion; radius: number })
         <sphereGeometry args={[cRad, 32, 32]} />
       </mesh>
       <mesh>
-        <sphereGeometry args={[cRad * (comp.isWhiteDwarf ? 2.1 : 1.55), 24, 24]} />
+        <sphereGeometry args={[cRad * (comp.isWhiteDwarf ? 1.95 : 1.48), 24, 24]} />
         <meshBasicMaterial
           color={comp.colorHex}
           transparent
-          opacity={comp.isWhiteDwarf ? 0.28 : 0.16}
+          opacity={comp.isWhiteDwarf ? 0.22 : 0.13}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
           side={THREE.BackSide}
@@ -112,7 +154,7 @@ function CompanionOrb({ comp, radius }: { comp: StarCompanion; radius: number })
 function BackdropField({ seed }: { seed: number }) {
   const geo = useMemo(() => {
     const rand = seededRandom(seed ^ 0x9e3779b9);
-    const count = 260;
+    const count = 420;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const c = new THREE.Color();
@@ -121,15 +163,16 @@ function BackdropField({ seed }: { seed: number }) {
       const v = rand();
       const theta = 2 * Math.PI * u;
       const phi = Math.acos(2 * v - 1);
-      const r = 16 + rand() * 14;
+      const r = 12 + rand() * 22;
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = r * Math.cos(phi);
       positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
       const tint = rand();
       if (tint < 0.22) c.set("#9ec5ff");
-      else if (tint < 0.36) c.set("#ffd8a8");
+      else if (tint < 0.42) c.set("#ffe2b6");
       else c.set("#dbe6ff");
-      c.multiplyScalar(0.35 + rand() * 0.55);
+      const lum = 0.28 + Math.pow(rand(), 1.9) * 0.62;
+      c.multiplyScalar(lum);
       colors[i * 3] = c.r;
       colors[i * 3 + 1] = c.g;
       colors[i * 3 + 2] = c.b;
@@ -144,12 +187,12 @@ function BackdropField({ seed }: { seed: number }) {
 
   return (
     <points geometry={geo}>
-      <pointsMaterial size={0.12} vertexColors transparent opacity={0.78} sizeAttenuation depthWrite={false} />
+      <pointsMaterial size={0.11} vertexColors transparent opacity={0.82} sizeAttenuation depthWrite={false} />
     </points>
   );
 }
 
-function StarModel({ profile }: { profile: StarProfile }) {
+function StarModel({ profile, accentHex }: { profile: StarProfile; accentHex: string }) {
   const bodyRef = useRef<THREE.Mesh>(null);
   const diskRef = useRef<THREE.Mesh>(null);
   const matsRef = useRef<{
@@ -204,6 +247,7 @@ function StarModel({ profile }: { profile: StarProfile }) {
 
   return (
     <group>
+      <MiniSpaceDome accentHex={accentHex} />
       <BackdropField seed={profile.seed} />
       <group scale={[1, profile.polarScale, 1]}>
         <mesh ref={bodyRef} material={assets.photoMat}>
@@ -237,7 +281,7 @@ export default function StarMiniViewport({ star }: { star: CatalogStar }) {
   const [lost, setLost] = useState(false);
   const profile = useMemo(() => getStarProfile(star), [star]);
 
-  const initialDist = profile.disk ? 5.1 : profile.companions.length > 0 ? 4.4 : 3.35;
+  const initialDist = profile.disk ? 5.2 : profile.companions.length > 0 ? 4.5 : 3.5;
 
   return (
     <div className="ex-mini-vp">
@@ -257,8 +301,15 @@ export default function StarMiniViewport({ star }: { star: CatalogStar }) {
         ) : (
           <Canvas
             dpr={[1, 1.75]}
-            camera={{ position: [0, 0.75, initialDist], fov: 42, near: 0.1, far: 80 }}
-            gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+            camera={{ position: [0, 0.72, initialDist], fov: 42, near: 0.1, far: 100 }}
+            gl={{
+              antialias: true,
+              alpha: false,
+              powerPreference: "high-performance",
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: 0.96,
+              outputColorSpace: THREE.SRGBColorSpace,
+            }}
             onCreated={({ gl }) => {
               const canvas = gl.domElement;
               const onLost = (e: Event) => {
@@ -269,16 +320,20 @@ export default function StarMiniViewport({ star }: { star: CatalogStar }) {
             }}
           >
             <color attach="background" args={["#040711"]} />
-            <StarModel key={star.id} profile={profile} />
+            <StarModel key={star.id} profile={profile} accentHex={star.color_hex} />
             <OrbitControls
               enablePan={false}
               enableDamping
               dampingFactor={0.07}
               autoRotate
-              autoRotateSpeed={0.35}
-              minDistance={2.1}
-              maxDistance={7.5}
+              autoRotateSpeed={0.32}
+              minDistance={2.25}
+              maxDistance={8.0}
             />
+            <EffectComposer multisampling={0}>
+              <Bloom intensity={0.26} luminanceThreshold={1.06} luminanceSmoothing={0.28} mipmapBlur radius={0.45} />
+              <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+            </EffectComposer>
           </Canvas>
         )}
       </div>

@@ -3,6 +3,8 @@ import * as THREE from "three";
 import {
   DEFAULT_STAR_FILTERS,
   GUIDED_TOUR_BY_ID,
+  CATALOG_STAR_BY_ID,
+  displayStarSize,
   type StarFilterState,
 } from "./catalog";
 import { MODES, NEXT_MODE, OBJECT_MAP, sunDirection, type ModeId } from "./data";
@@ -57,7 +59,9 @@ class Nav {
   simMs = Date.now();
   introShift = 0;
 
+  focusStarId: string | null = null;
   detailStarId: string | null = null;
+  detailScrollTo: "gift" | null = null;
   hoverStar: HoverStarState = null;
   starFilters: StarFilterState = { ...DEFAULT_STAR_FILTERS };
   private cameraSnapshot: CameraSnapshot | null = null;
@@ -205,7 +209,163 @@ class Nav {
     }
   }
 
-  openStarDetail(starId: string, opts?: { skipFly?: boolean }) {
+  private saveCameraSnapshotIfNeeded() {
+    if (!this.focusStarId && !this.detailStarId && this.mode === "stars") {
+      this.cameraSnapshot = {
+        mode: this.mode,
+        az: this.goal.az,
+        el: this.goal.el,
+        logd: this.goal.logd,
+        target: [this.goal.target.x, this.goal.target.y, this.goal.target.z],
+        followId: this.followId,
+      };
+    }
+  }
+
+  private getPreferredStarAngles(objId: string): { az: number; el: number } {
+    const obj = OBJECT_MAP[objId];
+    if (!obj) return { az: this.goal.az, el: 0.14 };
+    const pos = obj.pos(new THREE.Vector3(), this.simMs);
+    const radialAz = pos.lengthSq() > 0.01 ? Math.atan2(pos.x, pos.z) : 0.65;
+    // Slight oblique offset so the star frames with rich depth against distant field
+    return { az: radialAz + 0.55, el: 0.14 };
+  }
+
+  flyToStar(starId: string) {
+    const objId = starId === "sun" ? "sol" : starId;
+    const obj = OBJECT_MAP[objId];
+    if (!obj) return;
+
+    this.cancelTransitions();
+    this.hoverStar = null;
+    this.filtersOpen = false;
+    this.tourOpen = false;
+    this.detailStarId = null;
+    this.detailScrollTo = null;
+    if (this.intro) this.intro = false;
+
+    this.saveCameraSnapshotIfNeeded();
+
+    if (obj.layer !== this.mode) {
+      this.flyToMode(obj.layer, objId, () => {
+        this.focusStarId = starId;
+        this.selected = objId;
+        this.emit();
+      });
+      return;
+    }
+
+    this.focusStarId = starId;
+    this.selected = objId;
+    this.followId = objId;
+    this.follow = (out, ms) => {
+      obj.pos(out, ms);
+    };
+
+    const star = CATALOG_STAR_BY_ID[starId];
+    const safeClose = star ? Math.max(obj.close, displayStarSize(star) * 3.85, 6.8) : obj.close;
+    const targetLogd = Math.log(safeClose);
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      this.goal.logd = targetLogd;
+      this.goal.el = 0.14;
+      this.emit();
+      return;
+    }
+
+    const { az: targetAz, el: targetEl } = this.getPreferredStarAngles(objId);
+    // Keep shortest angular wrap around 2π
+    let deltaAz = targetAz - this.goal.az;
+    while (deltaAz > Math.PI) deltaAz -= Math.PI * 2;
+    while (deltaAz < -Math.PI) deltaAz += Math.PI * 2;
+
+    this.emit();
+    const proxy = { az: this.goal.az, el: this.goal.el, logd: this.goal.logd };
+    this.flyTween = gsap.to(proxy, {
+      az: this.goal.az + deltaAz,
+      el: targetEl,
+      logd: targetLogd,
+      duration: 1.05,
+      ease: "power3.inOut",
+      onUpdate: () => {
+        this.goal.az = proxy.az;
+        this.goal.el = proxy.el;
+        this.goal.logd = proxy.logd;
+      },
+      onComplete: () => {
+        this.flyTween = null;
+      },
+    });
+  }
+
+  exitStarFocus() {
+    this.cancelTransitions();
+    this.focusStarId = null;
+    this.detailStarId = null;
+    this.detailScrollTo = null;
+    this.selected = null;
+
+    if (this.cameraSnapshot && this.cameraSnapshot.mode === this.mode) {
+      const snap = this.cameraSnapshot;
+      this.cameraSnapshot = null;
+      this.follow =
+        snap.followId && OBJECT_MAP[snap.followId]
+          ? (out, ms) => {
+              OBJECT_MAP[snap.followId!].pos(out, ms);
+            }
+          : null;
+      this.followId = snap.followId;
+
+      const prefersReduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (prefersReduced) {
+        this.goal.az = snap.az;
+        this.goal.el = snap.el;
+        this.goal.logd = snap.logd;
+        this.goal.target.set(...snap.target);
+        this.emit();
+        return;
+      }
+
+      const proxy = {
+        az: this.goal.az,
+        el: this.goal.el,
+        logd: this.goal.logd,
+        tx: this.goal.target.x,
+        ty: this.goal.target.y,
+        tz: this.goal.target.z,
+      };
+      this.flyTween = gsap.to(proxy, {
+        az: snap.az,
+        el: snap.el,
+        logd: snap.logd,
+        tx: snap.target[0],
+        ty: snap.target[1],
+        tz: snap.target[2],
+        duration: 0.95,
+        ease: "power3.out",
+        onUpdate: () => {
+          this.goal.az = proxy.az;
+          this.goal.el = proxy.el;
+          this.goal.logd = proxy.logd;
+          this.goal.target.set(proxy.tx, proxy.ty, proxy.tz);
+        },
+        onComplete: () => {
+          this.flyTween = null;
+        },
+      });
+      this.emit();
+      return;
+    }
+
+    this.home();
+  }
+
+  openStarDetail(starId: string, opts?: { skipFly?: boolean; scrollTo?: "gift" | null }) {
     const objId = starId === "sun" ? "sol" : starId;
     const obj = OBJECT_MAP[objId];
     if (!obj) return;
@@ -216,33 +376,27 @@ class Nav {
     this.tourOpen = false;
     if (this.intro) this.intro = false;
 
-    if (!this.detailStarId && this.mode === "stars") {
-      this.cameraSnapshot = {
-        mode: this.mode,
-        az: this.goal.az,
-        el: this.goal.el,
-        logd: this.goal.logd,
-        target: [this.goal.target.x, this.goal.target.y, this.goal.target.z],
-        followId: this.followId,
-      };
-    }
+    this.saveCameraSnapshotIfNeeded();
 
     if (obj.layer !== this.mode) {
       this.flyToMode(obj.layer, objId, () => {
+        this.focusStarId = starId;
         this.detailStarId = starId;
+        this.detailScrollTo = opts?.scrollTo ?? null;
         this.emit();
       });
       return;
     }
 
+    this.focusStarId = starId;
     this.selected = objId;
     this.followId = objId;
     this.follow = (out, ms) => {
       obj.pos(out, ms);
     };
+    this.detailScrollTo = opts?.scrollTo ?? null;
 
     if (opts?.skipFly) {
-      this.goal.logd = Math.log(obj.close);
       this.detailStarId = starId;
       this.emit();
       return;
@@ -284,14 +438,21 @@ class Nav {
   closeStarDetail(restoreCamera = true) {
     this.cancelTransitions();
     this.detailStarId = null;
+    this.detailScrollTo = null;
+    // If user is currently orbiting a focused star in 3D, return straight to the live orbit
+    if (this.focusStarId && this.mode === "stars") {
+      this.emit();
+      return;
+    }
     if (restoreCamera && this.cameraSnapshot && this.cameraSnapshot.mode === this.mode) {
       const snap = this.cameraSnapshot;
       this.cameraSnapshot = null;
-      this.follow = snap.followId && OBJECT_MAP[snap.followId]
-        ? (out, ms) => {
-            OBJECT_MAP[snap.followId!].pos(out, ms);
-          }
-        : null;
+      this.follow =
+        snap.followId && OBJECT_MAP[snap.followId]
+          ? (out, ms) => {
+              OBJECT_MAP[snap.followId!].pos(out, ms);
+            }
+          : null;
       this.followId = snap.followId;
       const proxy = {
         az: this.goal.az,
@@ -327,16 +488,20 @@ class Nav {
   }
 
   focusStarOnMap(starId: string) {
-    const objId = starId === "sun" ? "sol" : starId;
     this.cancelTransitions();
     this.detailStarId = null;
-    this.cameraSnapshot = null;
-    this.goTo(objId);
+    this.detailScrollTo = null;
+    this.flyToStar(starId);
   }
 
   limits() {
     const cfg = MODES[this.mode];
     const obj = this.followId ? OBJECT_MAP[this.followId] : null;
+    if (obj?.catalogStarId && this.mode === "stars") {
+      const star = CATALOG_STAR_BY_ID[obj.catalogStarId];
+      const safeMin = star ? Math.max(displayStarSize(star) * 2.35, 4.2) : Math.max(cfg.min, 4.2);
+      return { min: Math.log(safeMin), max: Math.log(cfg.max) };
+    }
     const min = obj ? Math.min(cfg.min, obj.close * 0.4) : cfg.min;
     return { min: Math.log(Math.max(min, 0.9)), max: Math.log(cfg.max) };
   }
@@ -376,7 +541,11 @@ class Nav {
   home() {
     const cfg = MODES[this.mode];
     this.cancelTransitions();
+    this.focusStarId = null;
     this.detailStarId = null;
+    this.detailScrollTo = null;
+    this.cameraSnapshot = null;
+    this.selected = null;
     this.follow = null;
     this.followId = null;
     this.goal.target.set(...cfg.target);
@@ -388,7 +557,7 @@ class Nav {
     if (id) {
       const obj = OBJECT_MAP[id];
       if (obj?.catalogStarId && obj.layer === "stars") {
-        this.openStarDetail(obj.catalogStarId);
+        this.flyToStar(obj.catalogStarId);
         return;
       }
     }
@@ -400,6 +569,10 @@ class Nav {
     const obj = OBJECT_MAP[id];
     if (!obj) return;
     if (this.intro) this.begin();
+    if (obj.layer === "stars" && obj.catalogStarId) {
+      this.flyToStar(obj.catalogStarId);
+      return;
+    }
     if (obj.layer !== this.mode) {
       this.flyToMode(obj.layer, id);
       return;
@@ -416,7 +589,10 @@ class Nav {
   flyToMode(m: ModeId, goId?: string, afterArrive?: () => void) {
     if (this.flying) return;
     this.cancelTransitions();
+    this.focusStarId = null;
     this.detailStarId = null;
+    this.detailScrollTo = null;
+    this.cameraSnapshot = null;
     this.hoverStar = null;
     if (this.intro) this.intro = false;
     if (m === this.mode && !goId) {

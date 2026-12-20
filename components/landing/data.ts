@@ -36,13 +36,13 @@ export const MODES: Record<ModeId, ModeCfg> = {
     note: "فاصله‌های مداری فشرده شده‌اند؛ مشخصات فیزیکی از NASA NSSDCA و بردارهای مرجع از NASA/JPL Horizons است.",
   },
   stars: {
-    id: "stars", label: "نقشه‌ی ستاره‌ها (۱۰۰ ستاره)", dist: 280, min: 14, max: 620,
-    target: [0, 0, 0], az: 0.4, el: 0.45,
-    note: "۱۰۰ ستاره‌ی واقعی از Hipparcos-1/2 و Gaia DR3؛ جهت و حرکت خاص واقعی، فاصله‌ها فشرده‌شده.",
+    id: "stars", label: "نقشه‌ی ستاره‌ها (۱۰۰ ستاره)", dist: 165, min: 4.5, max: 3600,
+    target: [0, 0, 0], az: 0.68, el: 0.16,
+    note: "۱۰۰ ستاره‌ی واقعی از Hipparcos-1/2 و Gaia DR3؛ جهت و مختصات Cartesian سه‌بعدی واقعی با مقیاس عمق غیرخطی.",
   },
   galaxy: {
     id: "galaxy", label: "راه شیری", dist: 14000, min: 1500, max: 32000,
-    target: [0, 0, 0], az: 0.3, el: 0.95,
+    target: [0, 0, 0], az: 0.3, el: 0.58,
     note: "نمای مصور از شکل کهکشان",
   },
 };
@@ -882,7 +882,7 @@ export const OBJECTS: SpaceObject[] = [
       latin: s.name_en,
       kind: s.id === "sun" ? "ستاره‌ی مبدأ (خورشید)" : "ستاره‌ی کاتالوگ",
       color: s.color_hex,
-      close: Math.max(displayStarSize(s) * 4.2, 10),
+      close: Math.max(displayStarSize(s) * 3.85, 6.8),
       gift: s.id !== "sun",
       catalogStarId: s.id,
       missionCredit: s.image_source,

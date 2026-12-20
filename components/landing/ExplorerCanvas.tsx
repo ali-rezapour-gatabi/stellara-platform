@@ -2,10 +2,12 @@
 
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
+import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import Rig from "./Rig";
+import DeepSpaceEnv from "./DeepSpaceEnv";
 import EarthLayer from "./EarthLayer";
 import SolarLayer from "./SolarLayer";
 import StarsLayer from "./StarsLayer";
@@ -38,7 +40,7 @@ function Reticle() {
   const ref = useRef<THREE.Group>(null);
   const show = useNavSelector((n) => {
     const o = n.selected ? OBJECT_MAP[n.selected] : null;
-    return !!o && o.layer === n.mode;
+    return !!o && o.layer === n.mode && !o.catalogStarId;
   });
   useFrame(() => {
     const o = nav.selected ? OBJECT_MAP[nav.selected] : null;
@@ -64,13 +66,15 @@ export default function ExplorerCanvas({ onReady }: { onReady: () => void }) {
         antialias: true,
         powerPreference: "high-performance",
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.02,
+        toneMappingExposure: 0.96,
+        outputColorSpace: THREE.SRGBColorSpace,
       }}
-      camera={{ fov: 50, near: 0.05, far: 10000, position: [0, 2, 8] }}
+      camera={{ fov: 48, near: 0.15, far: 18000, position: [0, 2, 8] }}
       style={{ touchAction: "none" }}
     >
-      <color attach="background" args={["#03050a"]} />
+      <color attach="background" args={["#040711"]} />
       <Rig />
+      <DeepSpaceEnv />
       <EarthLayer />
       <SolarLayer />
       <StarsLayer />
@@ -78,8 +82,15 @@ export default function ExplorerCanvas({ onReady }: { onReady: () => void }) {
       <Reticle />
       <ReadySignal onReady={onReady} />
       <EffectComposer multisampling={0}>
-        <Bloom intensity={0.34} luminanceThreshold={0.92} luminanceSmoothing={0.35} mipmapBlur radius={0.55} />
-        <Vignette eskil={false} offset={0.32} darkness={0.48} />
+        <Bloom
+          intensity={0.28}
+          luminanceThreshold={1.06}
+          luminanceSmoothing={0.28}
+          mipmapBlur
+          radius={0.48}
+        />
+        <Vignette eskil={false} offset={0.34} darkness={0.42} />
+        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       </EffectComposer>
     </Canvas>
   );

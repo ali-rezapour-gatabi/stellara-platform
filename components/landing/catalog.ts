@@ -322,15 +322,19 @@ export function starScenePosition(
   );
 }
 
-export const displayStarRadius = (ly: number) => (ly <= 0 ? 0 : 14 + 10.5 * Math.pow(ly, 0.43));
+export const displayStarRadius = (ly: number) => (ly <= 0 ? 0 : Math.pow(ly, 0.72) * 8.2);
 
 export function displayStarSize(star: CatalogStar): number {
-  if (star.id === "sun") return 5.2;
+  if (star.id === "sun") return 3.2;
   const sp = star.spectral_type || "";
   const isSupergiant = /Ia|Ib/.test(sp);
   const isGiant = /III|II/.test(sp);
-  const base = Math.max(1.35, 3.35 - star.apparent_magnitude * 0.36);
-  return Math.min(5.0, isSupergiant ? base * 1.42 : isGiant ? base * 1.18 : base);
+  const isDwarf = /V/.test(sp) && (star.temperature ?? 5800) < 5200;
+  const base = Math.max(1.7, Math.min(3.5, 2.75 - star.apparent_magnitude * 0.16));
+  if (isSupergiant) return Math.min(5.2, base * 1.55);
+  if (isGiant) return Math.min(4.2, base * 1.24);
+  if (isDwarf) return Math.max(1.55, base * 0.9);
+  return Math.min(3.8, base);
 }
 
 export function formatRA(deg: number | null): string {
