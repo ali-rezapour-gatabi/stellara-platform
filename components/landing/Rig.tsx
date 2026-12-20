@@ -34,7 +34,7 @@ export default function Rig() {
       const dy = e.clientY - p.y;
       p.x = e.clientX;
       p.y = e.clientY;
-      if (nav.flying) return;
+      if (nav.flying || nav.detailStarId) return;
       if (pts.size === 1) {
         nav.goal.az -= dx * 0.0055;
         nav.goal.el = THREE.MathUtils.clamp(nav.goal.el + dy * 0.0055, -1.5, 1.5);
@@ -50,6 +50,7 @@ export default function Rig() {
       lastPinch = 0;
     };
     const wheel = (e: WheelEvent) => {
+      if (nav.detailStarId) return;
       e.preventDefault();
       nav.markInteracted();
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;

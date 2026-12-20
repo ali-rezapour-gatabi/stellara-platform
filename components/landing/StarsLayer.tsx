@@ -1,18 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import {
   CATALOG_STARS,
+  CATALOG_STAR_BY_ID,
   GUIDED_TOUR_BY_ID,
   displayStarRadius,
   displayStarSize,
+  matchesStarFilters,
   starScenePosition,
   type CatalogStar,
 } from "./catalog";
 import { OBJECT_MAP, fa } from "./data";
-import { hover, nav, pick } from "./nav";
+import { nav } from "./nav";
 import { useNavSelector } from "./useNav";
 import { glowTexture, seededRandom, spikeTexture } from "./materials";
 import {
@@ -27,6 +29,10 @@ import {
   type StarProfile,
 } from "./starShaders";
 import { Label, noRay } from "./ui3d";
+
+const _dummy = new THREE.Object3D();
+const _color = new THREE.Color();
+const _vec = new THREE.Vector3();
 
 function CompanionStar({
   comp,
@@ -100,17 +106,17 @@ function CompanionStar({
   return (
     <group ref={grp}>
       <mesh ref={body} material={photoMat} scale={comp.sizeRatio} raycast={noRay}>
-        <sphereGeometry args={[1, 32, 24]} />
+        <sphereGeometry args={[1, 28, 22]} />
       </mesh>
       <mesh material={coronaMat} scale={comp.sizeRatio * cProfile.coronaScale} raycast={noRay}>
-        <sphereGeometry args={[1, 24, 18]} />
+        <sphereGeometry args={[1, 22, 16]} />
       </mesh>
-      <sprite scale={[comp.sizeRatio * 4.4, comp.sizeRatio * 4.4, 1]} raycast={noRay}>
+      <sprite scale={[comp.sizeRatio * 4.2, comp.sizeRatio * 4.2, 1]} raycast={noRay}>
         <spriteMaterial
           map={glow}
           color={comp.colorHex}
           transparent
-          opacity={comp.isWhiteDwarf ? 0.6 : 0.35}
+          opacity={comp.isWhiteDwarf ? 0.58 : 0.34}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           toneMapped={false}
@@ -120,14 +126,12 @@ function CompanionStar({
   );
 }
 
-function StarNode({
+function HeroStar({
   star,
-  active,
   glow,
   spikes,
 }: {
   star: CatalogStar;
-  active: boolean;
   glow: THREE.Texture;
   spikes: THREE.Texture;
 }) {
@@ -136,9 +140,8 @@ function StarNode({
   const glowMatRef = useRef<THREE.SpriteMaterial>(null);
   const spikeMatRef = useRef<THREE.SpriteMaterial>(null);
 
-  const objId = star.id === "sun" ? "sol" : star.id;
   const size = useMemo(() => displayStarSize(star), [star]);
-  const r = size * 0.9;
+  const r = size * 0.92;
   const profile = useMemo(() => getStarProfile(star), [star]);
   const photoMat = useMemo(() => makeStellarPhotosphereMaterial(profile), [profile]);
   const coronaMat = useMemo(() => makeStellarCoronaMaterial(profile), [profile]);
@@ -161,8 +164,6 @@ function StarNode({
     () => (profile.disk ? makeDebrisDiskMaterial(profile.disk, profile.seed) : null),
     [profile.disk, profile.seed],
   );
-
-  const isBright = star.magnitude < 1.2 || star.id === "sun";
   const initialPos = useMemo(
     () => starScenePosition(star, Date.UTC(2026, 11, 20), displayStarRadius, new THREE.Vector3()),
     [star],
@@ -183,7 +184,6 @@ function StarNode({
   useFrame((state) => {
     if (nav.mode !== "stars" || !grp.current) return;
     starScenePosition(star, nav.simMs, displayStarRadius, grp.current.position);
-
     const t = state.clock.elapsedTime;
     photoMat.uniforms.uTime.value = t;
     coronaMat.uniforms.uTime.value = t;
@@ -193,31 +193,18 @@ function StarNode({
 
     const camDist = state.camera.position.distanceTo(grp.current.position);
     const farFade = THREE.MathUtils.smoothstep(camDist / Math.max(r, 0.5), 2.8, 11.0);
-    if (glowMatRef.current) {
-      const baseOp = star.id === "sun" ? 0.85 : 0.72;
-      glowMatRef.current.opacity = baseOp * (0.14 + 0.86 * farFade);
-    }
-    if (spikeMatRef.current) {
-      spikeMatRef.current.opacity = 0.28 * farFade;
-    }
+    if (glowMatRef.current) glowMatRef.current.opacity = 0.78 * (0.12 + 0.88 * farFade);
+    if (spikeMatRef.current) spikeMatRef.current.opacity = 0.28 * farFade;
   });
-
-  const sub =
-    star.id === "sun"
-      ? "مبدأ مختصات (۱ AU)"
-      : `${star.catalog_ids.hip ? `HIP ${star.catalog_ids.hip} · ` : ""}${fa(star.distance_ly, 1)} س.ن`;
 
   return (
     <group ref={grp} position={initialPos}>
       <group scale={r}>
         <group ref={bodyWrap} scale={[1, profile.polarScale, 1]}>
-          <mesh material={photoMat} onClick={pick(objId)} {...hover}>
+          <mesh material={photoMat} raycast={noRay}>
             <sphereGeometry args={[1, 64, 48]} />
           </mesh>
-          {promMat &&
-            promGeos.map((g, idx) => (
-              <mesh key={idx} geometry={g} material={promMat} raycast={noRay} />
-            ))}
+          {promMat && promGeos.map((g, idx) => <mesh key={idx} geometry={g} material={promMat} raycast={noRay} />)}
           <mesh material={coronaMat} scale={profile.coronaScale} raycast={noRay}>
             <sphereGeometry args={[1, 40, 28]} />
           </mesh>
@@ -237,37 +224,30 @@ function StarNode({
         ))}
       </group>
 
-      <sprite scale={[size * 5.0, size * 5.0, 1]} raycast={noRay}>
+      <sprite scale={[size * 4.8, size * 4.8, 1]} raycast={noRay}>
         <spriteMaterial
           ref={glowMatRef}
           map={glow}
           color={star.color_hex}
           transparent
-          opacity={star.id === "sun" ? 0.85 : 0.72}
+          opacity={0.78}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           toneMapped={false}
         />
       </sprite>
-      {isBright && (
-        <sprite scale={[size * 9.0, size * 9.0, 1]} raycast={noRay}>
-          <spriteMaterial
-            ref={spikeMatRef}
-            map={spikes}
-            color={star.color_hex}
-            transparent
-            opacity={0.28}
-            depthWrite={false}
-            blending={THREE.AdditiveBlending}
-            toneMapped={false}
-          />
-        </sprite>
-      )}
-      <mesh scale={Math.max(size * 2.1, 6)} onClick={pick(objId)} {...hover}>
-        <sphereGeometry args={[1, 10, 10]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
-      {active && <Label text={star.name_fa} sub={sub} tone={star.color_hex} dy={size * 1.9 + 2.4} />}
+      <sprite scale={[size * 8.4, size * 8.4, 1]} raycast={noRay}>
+        <spriteMaterial
+          ref={spikeMatRef}
+          map={spikes}
+          color={star.color_hex}
+          transparent
+          opacity={0.28}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          toneMapped={false}
+        />
+      </sprite>
     </group>
   );
 }
@@ -310,7 +290,7 @@ function TourPathStars() {
     lastKeyRef.current = key;
     const pts: THREE.Vector3[] = [];
     for (const stopId of tour.stops) {
-      const s = CATALOG_STARS.find((st) => st.id === stopId);
+      const s = CATALOG_STAR_BY_ID[stopId];
       if (s) pts.push(starScenePosition(s, nav.simMs, displayStarRadius, new THREE.Vector3()));
     }
     if (pts.length < 2) {
@@ -328,9 +308,52 @@ function TourPathStars() {
 
 export default function StarsLayer() {
   const root = useRef<THREE.Group>(null);
+  const bodyInstRef = useRef<THREE.InstancedMesh>(null);
+  const hitInstRef = useRef<THREE.InstancedMesh>(null);
+  const haloInstRef = useRef<THREE.InstancedMesh>(null);
   const active = useNavSelector((n) => n.mode === "stars");
+  const selectedId = useNavSelector((n) => n.selected);
+  const detailStarId = useNavSelector((n) => n.detailStarId);
+  const hoverStarId = useNavSelector((n) => n.hoverStar?.starId ?? null);
+  const filters = useNavSelector((n) => n.starFilters);
+
+  const [nearestId, setNearestId] = useState<string>("sun");
+  const lastYearRef = useRef<number>(-99999);
+  const nearestCheckRef = useRef<number>(0);
+
   const glow = useMemo(() => glowTexture(), []);
   const spikes = useMemo(() => spikeTexture(), []);
+
+  const bodyGeo = useMemo(() => new THREE.SphereGeometry(1, 18, 14), []);
+  const bodyMat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        toneMapped: false,
+      }),
+    [],
+  );
+  const haloGeo = useMemo(() => new THREE.SphereGeometry(1, 14, 10), []);
+  const haloMat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        transparent: true,
+        opacity: 0.14,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false,
+      }),
+    [],
+  );
+  const hitGeo = useMemo(() => new THREE.SphereGeometry(1, 8, 8), []);
+  const hitMat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      }),
+    [],
+  );
 
   const field = useMemo(() => {
     const rand = seededRandom(91262);
@@ -339,7 +362,7 @@ export default function StarsLayer() {
     const col = new Float32Array(n * 3);
     const c = new THREE.Color();
     for (let i = 0; i < n; i++) {
-      const r = 24 + Math.sqrt(rand()) * 290;
+      const r = 30 + Math.sqrt(rand()) * 360;
       const u = rand() * 2 - 1;
       const a = rand() * Math.PI * 2;
       const s = Math.sqrt(1 - u * u);
@@ -350,7 +373,7 @@ export default function StarsLayer() {
       if (temp < 0.25) c.set("#cbdcff");
       else if (temp < 0.72) c.set("#eef2ff");
       else c.set("#ffe8c8");
-      const lum = 0.45 + rand() * 0.5;
+      const lum = 0.42 + rand() * 0.48;
       col.set([c.r * lum, c.g * lum, c.b * lum], i * 3);
     }
     const g = new THREE.BufferGeometry();
@@ -362,45 +385,237 @@ export default function StarsLayer() {
   const distLine = useMemo(() => {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3));
-    const mat = new THREE.LineBasicMaterial({ color: "#8bb4ff", transparent: true, opacity: 0.48 });
+    const mat = new THREE.LineBasicMaterial({ color: "#8bb4ff", transparent: true, opacity: 0.46 });
     return new THREE.Line(geo, mat);
   }, []);
+
+  const promotedIds = useMemo(() => {
+    const set = new Set<string>();
+    const selStar = selectedId === "sol" ? "sun" : selectedId;
+    if (detailStarId && CATALOG_STAR_BY_ID[detailStarId]) set.add(detailStarId);
+    if (selStar && CATALOG_STAR_BY_ID[selStar]) set.add(selStar);
+    if (hoverStarId && CATALOG_STAR_BY_ID[hoverStarId]) set.add(hoverStarId);
+    if (nearestId && CATALOG_STAR_BY_ID[nearestId]) set.add(nearestId);
+    set.add("sun");
+    return Array.from(set).slice(0, 4);
+  }, [detailStarId, selectedId, hoverStarId, nearestId]);
+
+  const promotedSet = useMemo(() => new Set(promotedIds), [promotedIds]);
+
+  const matchFlags = useMemo(
+    () => CATALOG_STARS.map((s) => matchesStarFilters(s, filters)),
+    [filters],
+  );
+
+  // Sync instance colors & scales immediately whenever filter or promoted list changes
+  useEffect(() => {
+    const body = bodyInstRef.current;
+    const halo = haloInstRef.current;
+    const hit = hitInstRef.current;
+    if (!body || !halo || !hit) return;
+
+    CATALOG_STARS.forEach((star, i) => {
+      const isPromoted = promotedSet.has(star.id);
+      const matched = matchFlags[i];
+      const baseSize = displayStarSize(star);
+
+      starScenePosition(star, nav.simMs, displayStarRadius, _vec);
+
+      _dummy.position.copy(_vec);
+      _dummy.scale.setScalar(isPromoted ? 0.0001 : matched ? baseSize * 0.72 : baseSize * 0.34);
+      _dummy.updateMatrix();
+      body.setMatrixAt(i, _dummy.matrix);
+
+      _dummy.scale.setScalar(isPromoted ? 0.0001 : matched ? baseSize * 2.15 : baseSize * 0.65);
+      _dummy.updateMatrix();
+      halo.setMatrixAt(i, _dummy.matrix);
+
+      _dummy.scale.setScalar(matched ? Math.max(baseSize * 2.0, 5.2) : 0.0001);
+      _dummy.updateMatrix();
+      hit.setMatrixAt(i, _dummy.matrix);
+
+      _color.set(star.color_hex);
+      if (!matched) _color.multiplyScalar(0.18);
+      else _color.multiplyScalar(star.apparent_magnitude < 1.2 ? 1.45 : 1.18);
+      body.setColorAt(i, _color);
+
+      _color.set(star.color_hex).multiplyScalar(matched ? 0.95 : 0.12);
+      halo.setColorAt(i, _color);
+    });
+
+    body.instanceMatrix.needsUpdate = true;
+    halo.instanceMatrix.needsUpdate = true;
+    hit.instanceMatrix.needsUpdate = true;
+    if (body.instanceColor) body.instanceColor.needsUpdate = true;
+    if (halo.instanceColor) halo.instanceColor.needsUpdate = true;
+    body.computeBoundingSphere();
+    halo.computeBoundingSphere();
+    hit.computeBoundingSphere();
+  }, [matchFlags, promotedSet]);
 
   useEffect(
     () => () => {
       field.dispose();
+      bodyGeo.dispose();
+      bodyMat.dispose();
+      haloGeo.dispose();
+      haloMat.dispose();
+      hitGeo.dispose();
+      hitMat.dispose();
       distLine.geometry.dispose();
       (distLine.material as THREE.Material).dispose();
     },
-    [field, distLine],
+    [field, bodyGeo, bodyMat, haloGeo, haloMat, hitGeo, hitMat, distLine],
   );
 
-  const scratchVec = useMemo(() => new THREE.Vector3(), []);
-
-  useFrame(() => {
+  useFrame((state) => {
     if (root.current) root.current.visible = nav.mode === "stars";
+    if (nav.mode !== "stars") return;
+
+    // Update instance positions only when simulated year changes (proper motion)
+    const yearBucket = Math.floor(nav.simMs / (86400 * 1000 * 365.25));
+    if (yearBucket !== lastYearRef.current) {
+      lastYearRef.current = yearBucket;
+      const body = bodyInstRef.current;
+      const halo = haloInstRef.current;
+      const hit = hitInstRef.current;
+      if (body && halo && hit) {
+        CATALOG_STARS.forEach((star, i) => {
+          const isPromoted = promotedSet.has(star.id);
+          const matched = matchFlags[i];
+          const baseSize = displayStarSize(star);
+          starScenePosition(star, nav.simMs, displayStarRadius, _vec);
+          _dummy.position.copy(_vec);
+          _dummy.scale.setScalar(isPromoted ? 0.0001 : matched ? baseSize * 0.72 : baseSize * 0.34);
+          _dummy.updateMatrix();
+          body.setMatrixAt(i, _dummy.matrix);
+          _dummy.scale.setScalar(isPromoted ? 0.0001 : matched ? baseSize * 2.15 : baseSize * 0.65);
+          _dummy.updateMatrix();
+          halo.setMatrixAt(i, _dummy.matrix);
+          _dummy.scale.setScalar(matched ? Math.max(baseSize * 2.0, 5.2) : 0.0001);
+          _dummy.updateMatrix();
+          hit.setMatrixAt(i, _dummy.matrix);
+        });
+        body.instanceMatrix.needsUpdate = true;
+        halo.instanceMatrix.needsUpdate = true;
+        hit.instanceMatrix.needsUpdate = true;
+      }
+    }
+
+    // Periodically promote the closest star to the camera to full procedural shader detail
+    const now = state.clock.elapsedTime;
+    if (now - nearestCheckRef.current > 0.35) {
+      nearestCheckRef.current = now;
+      let bestId = "sun";
+      let bestD2 = Infinity;
+      for (let i = 0; i < CATALOG_STARS.length; i++) {
+        if (!matchFlags[i]) continue;
+        const s = CATALOG_STARS[i];
+        starScenePosition(s, nav.simMs, displayStarRadius, _vec);
+        const d2 = _vec.distanceToSquared(state.camera.position);
+        if (d2 < bestD2) {
+          bestD2 = d2;
+          bestId = s.id;
+        }
+      }
+      if (bestId !== nearestId && bestD2 < 260 * 260) {
+        setNearestId(bestId);
+      }
+    }
+
     const o = nav.selected ? OBJECT_MAP[nav.selected] : null;
     const show = !!o && o.layer === "stars" && o.id !== "sol" && nav.mode === "stars";
     distLine.visible = show;
     if (show && o) {
       const a = distLine.geometry.attributes.position as THREE.BufferAttribute;
-      const v = o.pos(scratchVec, nav.simMs);
+      const v = o.pos(_vec, nav.simMs);
       a.setXYZ(0, 0, 0, 0);
       a.setXYZ(1, v.x, v.y, v.z);
       a.needsUpdate = true;
     }
   });
 
+  const handlePointerMove = (e: ThreeEvent<PointerEvent>) => {
+    if (nav.detailStarId || e.instanceId == null) return;
+    const star = CATALOG_STARS[e.instanceId];
+    if (!star || !matchFlags[e.instanceId]) return;
+    e.stopPropagation();
+    document.body.style.cursor = "pointer";
+    nav.setHoverStar({ starId: star.id, x: e.nativeEvent.clientX, y: e.nativeEvent.clientY });
+  };
+
+  const handlePointerOut = () => {
+    document.body.style.cursor = "";
+    nav.setHoverStar(null);
+  };
+
+  const handleClick = (e: ThreeEvent<MouseEvent>) => {
+    if (e.delta > 4 || e.instanceId == null) return;
+    const star = CATALOG_STARS[e.instanceId];
+    if (!star || !matchFlags[e.instanceId]) return;
+    e.stopPropagation();
+    nav.openStarDetail(star.id);
+  };
+
+  const labeledStars = useMemo(() => {
+    return CATALOG_STARS.filter((s, i) => {
+      if (!matchFlags[i]) return false;
+      if (promotedSet.has(s.id)) return true;
+      return s.apparent_magnitude < 1.3 || (s.featured && s.apparent_magnitude < 3.0);
+    }).slice(0, 26);
+  }, [matchFlags, promotedSet]);
+
   return (
     <group ref={root}>
       <points geometry={field} raycast={noRay}>
-        <pointsMaterial size={1.15} vertexColors transparent opacity={0.62} sizeAttenuation depthWrite={false} />
+        <pointsMaterial size={1.1} vertexColors transparent opacity={0.58} sizeAttenuation depthWrite={false} />
       </points>
       <primitive object={distLine} />
       <TourPathStars />
-      {CATALOG_STARS.map((star) => (
-        <StarNode key={star.id} star={star} active={active} glow={glow} spikes={spikes} />
-      ))}
+
+      <instancedMesh
+        ref={bodyInstRef}
+        args={[bodyGeo, bodyMat, CATALOG_STARS.length]}
+        frustumCulled={false}
+        raycast={noRay}
+      />
+      <instancedMesh
+        ref={haloInstRef}
+        args={[haloGeo, haloMat, CATALOG_STARS.length]}
+        frustumCulled={false}
+        raycast={noRay}
+      />
+      <instancedMesh
+        ref={hitInstRef}
+        args={[hitGeo, hitMat, CATALOG_STARS.length]}
+        frustumCulled={false}
+        onPointerMove={handlePointerMove}
+        onPointerOut={handlePointerOut}
+        onClick={handleClick}
+      />
+
+      {promotedIds.map((id) => {
+        const star = CATALOG_STAR_BY_ID[id];
+        return star ? <HeroStar key={star.id} star={star} glow={glow} spikes={spikes} /> : null;
+      })}
+
+      {active &&
+        !detailStarId &&
+        labeledStars.map((star) => {
+          const p = starScenePosition(star, Date.UTC(2026, 11, 20), displayStarRadius, new THREE.Vector3());
+          const size = displayStarSize(star);
+          const sub =
+            star.id === "sun"
+              ? "مبدأ مختصات (۱ AU)"
+              : star.distance_ly != null
+                ? `${fa(star.distance_ly, 1)} س.ن`
+                : undefined;
+          return (
+            <group key={`lbl-${star.id}`} position={p}>
+              <Label text={star.name_fa} sub={sub} tone={star.color_hex} dy={size * 1.65 + 1.8} />
+            </group>
+          );
+        })}
     </group>
   );
 }

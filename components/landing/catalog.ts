@@ -1,20 +1,44 @@
 import * as THREE from "three";
 import starsRaw from "@/data/catalog/stars.json";
+import starImagesRaw from "@/data/catalog/starImages.json";
 import planetsRaw from "@/data/catalog/planets.json";
 import toursRaw from "@/data/catalog/tours.json";
 
-export type ImageType = "real_image" | "false_color" | "artist_impression" | "shader_procedural";
+export type StarImageType =
+  | "Direct Observation"
+  | "Telescope Observation"
+  | "Scientific Visualization"
+  | "Artist Impression";
+
+export type GiftStatus = "available" | "reserved" | "gifted" | "not_for_sale";
+
+export type StarImageRecord = {
+  id: string;
+  star_id: string;
+  url: string;
+  fallback_url: string;
+  title_fa: string;
+  title_en: string;
+  description_fa: string;
+  mission: string;
+  captured_at: string | null;
+  source_url: string;
+  credit: string;
+  image_type: StarImageType;
+  is_primary: boolean;
+};
 
 export type CatalogStar = {
   id: string;
+  slug: string;
   name_fa: string;
   name_en: string;
-  alt_names: string[];
-  constellation: string;
+  aliases: string[];
   catalog_ids: {
     hip: number | null;
     hd: number | null;
     hr: number | null;
+    gaia_dr3: string | null;
     common?: string;
   };
   ra: number | null;
@@ -28,24 +52,26 @@ export type CatalogStar = {
     hip1_err_mas: number;
     hip2_mas: number | null;
     hip2_err_mas: number | null;
+    gaia_dr3_mas?: number | null;
+    gaia_dr3_err_mas?: number | null;
   } | null;
-  distance_pc: number;
-  distance_pc_err?: number;
-  distance_ly: number;
-  distance_ly_err?: number;
-  proper_motion: {
-    ra_mas_yr: number;
-    dec_mas_yr: number;
-    ra_err_mas_yr: number;
-    dec_err_mas_yr: number;
-  } | null;
-  magnitude: number;
+  distance_pc: number | null;
+  distance_pc_err: number | null;
+  distance_ly: number | null;
+  distance_ly_err: number | null;
+  proper_motion_ra: number | null;
+  proper_motion_dec: number | null;
+  apparent_magnitude: number;
+  absolute_magnitude: number | null;
   spectral_type: string | null;
-  b_v: number | null;
+  color_index: number | null;
   temperature: number | null;
   temperature_source: string | null;
-  radius: { value: number; unit: string; relative_to_sun: number } | null;
-  mass: { value: number; unit: string; relative_to_sun: number } | null;
+  radius: { value: number; unit: string; relative_to_sun?: number; source?: string } | null;
+  mass: { value: number; unit: string; relative_to_sun?: number; source?: string } | null;
+  luminosity: { value: number; unit: string; watts?: number; source?: string } | null;
+  constellation: string;
+  scientific_description_fa: string;
   coordinates_3d: {
     x: number;
     y: number;
@@ -54,11 +80,11 @@ export type CatalogStar = {
     frame: string;
   };
   color_hex: string;
-  image_url: string | null;
+  main_image_url: string;
+  image_type: StarImageType;
   image_source: string;
-  image_type: ImageType;
-  image_note: string | null;
-  source_urls: string[];
+  image_credit: string;
+  data_sources: string[];
   data_quality: {
     status: "verified" | "high_uncertainty";
     fetched_at: string;
@@ -66,6 +92,10 @@ export type CatalogStar = {
     discrepancies: string[];
     notes: string;
   };
+  gift_status: GiftStatus;
+  featured: boolean;
+  created_at: string;
+  updated_at: string;
 };
 
 export type CatalogPlanet = {
@@ -127,11 +157,23 @@ export type GuidedTour = {
 };
 
 export const CATALOG_STARS: CatalogStar[] = starsRaw.stars as CatalogStar[];
+export const STAR_IMAGES: StarImageRecord[] = starImagesRaw.images as StarImageRecord[];
 export const CATALOG_PLANETS: CatalogPlanet[] = planetsRaw.planets as CatalogPlanet[];
 export const GUIDED_TOURS: GuidedTour[] = toursRaw.tours as GuidedTour[];
 
 export const CATALOG_STAR_BY_ID: Record<string, CatalogStar> = Object.fromEntries(
   CATALOG_STARS.map((s) => [s.id, s]),
+);
+export const CATALOG_STAR_INDEX: Record<string, number> = Object.fromEntries(
+  CATALOG_STARS.map((s, idx) => [s.id, idx]),
+);
+export const STAR_IMAGES_BY_STAR_ID: Record<string, StarImageRecord[]> = STAR_IMAGES.reduce(
+  (acc, im) => {
+    if (!acc[im.star_id]) acc[im.star_id] = [];
+    acc[im.star_id].push(im);
+    return acc;
+  },
+  {} as Record<string, StarImageRecord[]>,
 );
 export const CATALOG_PLANET_BY_ID: Record<string, CatalogPlanet> = Object.fromEntries(
   CATALOG_PLANETS.map((p) => [p.id, p]),
@@ -140,39 +182,139 @@ export const GUIDED_TOUR_BY_ID: Record<string, GuidedTour> = Object.fromEntries(
   GUIDED_TOURS.map((t) => [t.id, t]),
 );
 
+export const CONSTELLATIONS: string[] = Array.from(
+  new Set(CATALOG_STARS.filter((s) => s.id !== "sun").map((s) => s.constellation)),
+).sort((a, b) => a.localeCompare(b, "fa"));
+
+export const IMAGE_TYPE_LABEL: Record<StarImageType, string> = {
+  "Direct Observation": "تصویر مستقیم رصدی",
+  "Telescope Observation": "تصویر تلسکوپی مرتبط",
+  "Scientific Visualization": "بازسازی علمی",
+  "Artist Impression": "تصویر هنری",
+};
+
+export type StarColorBucket = "all" | "blue" | "white" | "yellow" | "orange" | "red";
+export type StarDistanceBucket = "all" | "near" | "mid" | "far" | "deep";
+
+export type StarFilterState = {
+  query: string;
+  color: StarColorBucket;
+  spectral: string;
+  distance: StarDistanceBucket;
+  constellation: string;
+  featuredOnly: boolean;
+};
+
+export const DEFAULT_STAR_FILTERS: StarFilterState = {
+  query: "",
+  color: "all",
+  spectral: "all",
+  distance: "all",
+  constellation: "all",
+  featuredOnly: false,
+};
+
+export function getStarColorBucket(star: CatalogStar): Exclude<StarColorBucket, "all"> {
+  const t = star.temperature ?? 5800;
+  if (t >= 11000) return "blue";
+  if (t >= 7400) return "white";
+  if (t >= 5200) return "yellow";
+  if (t >= 3900) return "orange";
+  return "red";
+}
+
+export function getSpectralLetter(star: CatalogStar): string {
+  const m = (star.spectral_type || "").trim().match(/^([OBAFGKM])/i);
+  return m ? m[1].toUpperCase() : "OTHER";
+}
+
+export function matchesStarFilters(star: CatalogStar, f: StarFilterState): boolean {
+  if (f.featuredOnly && !star.featured) return false;
+  if (f.color !== "all" && getStarColorBucket(star) !== f.color) return false;
+  if (f.spectral !== "all" && getSpectralLetter(star) !== f.spectral) return false;
+  if (f.constellation !== "all" && star.constellation !== f.constellation) return false;
+
+  const d = star.distance_ly ?? 0;
+  if (f.distance === "near" && d > 30) return false;
+  if (f.distance === "mid" && (d <= 30 || d > 150)) return false;
+  if (f.distance === "far" && (d <= 150 || d > 600)) return false;
+  if (f.distance === "deep" && d <= 600) return false;
+
+  const q = f.query.trim().toLowerCase();
+  if (q) {
+    const hay = [
+      star.name_fa,
+      star.name_en,
+      star.slug,
+      star.constellation,
+      ...star.aliases,
+      star.catalog_ids.hip ? `hip ${star.catalog_ids.hip}` : "",
+      star.catalog_ids.hd ? `hd ${star.catalog_ids.hd}` : "",
+      star.catalog_ids.hr ? `hr ${star.catalog_ids.hr}` : "",
+      star.catalog_ids.gaia_dr3 ? `gaia ${star.catalog_ids.gaia_dr3}` : "",
+      star.catalog_ids.common ?? "",
+    ]
+      .join(" ")
+      .toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+export function hasActiveFilters(f: StarFilterState): boolean {
+  return (
+    f.query.trim() !== "" ||
+    f.color !== "all" ||
+    f.spectral !== "all" ||
+    f.distance !== "all" ||
+    f.constellation !== "all" ||
+    f.featuredOnly
+  );
+}
+
+export function getSuggestedStars(star: CatalogStar, count = 4): CatalogStar[] {
+  const bucket = getStarColorBucket(star);
+  return CATALOG_STARS.filter((s) => s.id !== star.id && s.id !== "sun")
+    .map((s) => {
+      let score = 0;
+      if (s.constellation === star.constellation) score += 3;
+      if (getStarColorBucket(s) === bucket) score += 2;
+      if (s.featured) score += 1.5;
+      score -= Math.abs(s.apparent_magnitude - star.apparent_magnitude) * 0.2;
+      return { s, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, count)
+    .map((x) => x.s);
+}
+
 const DEG = Math.PI / 180;
 const MAS_TO_DEG = 1 / 3600000;
 const HIP_EPOCH_YEAR = 1991.25;
 
-/**
- * تبدیل مختصات علمی ICRS (بر حسب پارسک) به بردار سه‌بعدی نمایش Three.js (Y-up = قطب شمال سماوی)
- * همراه با لحاظ‌کردن حرکت خاص (Proper Motion) از اپوک Hipparcos (J1991.25) تا تاریخ دلخواه
- * نکته: مختصات علمی اصلی داخل stars.json دست‌نخورده باقی می‌مانند.
- */
 export function starScenePosition(
   star: CatalogStar,
   simMs: number,
   scaleDistance: (distanceLy: number) => number,
   out = new THREE.Vector3(),
 ): THREE.Vector3 {
-  if (star.ra == null || star.dec == null || star.distance_ly <= 0) {
+  const ly = star.distance_ly ?? 0;
+  if (star.ra == null || star.dec == null || ly <= 0) {
     return out.set(0, 0, 0);
   }
   const simYear = 1970 + simMs / (365.25 * 86400 * 1000);
   const dtYears = simYear - HIP_EPOCH_YEAR;
   const decRad0 = star.dec * DEG;
   const pmRaDeg =
-    star.proper_motion && Math.cos(decRad0) > 0.001
-      ? (star.proper_motion.ra_mas_yr * dtYears * MAS_TO_DEG) / Math.cos(decRad0)
+    star.proper_motion_ra != null && Math.cos(decRad0) > 0.001
+      ? (star.proper_motion_ra * dtYears * MAS_TO_DEG) / Math.cos(decRad0)
       : 0;
-  const pmDecDeg = star.proper_motion ? star.proper_motion.dec_mas_yr * dtYears * MAS_TO_DEG : 0;
+  const pmDecDeg = star.proper_motion_dec != null ? star.proper_motion_dec * dtYears * MAS_TO_DEG : 0;
 
   const raRad = (star.ra + pmRaDeg) * DEG;
   const decRad = (star.dec + pmDecDeg) * DEG;
 
-  // دستگاه علمی: x = d cos(Dec) cos(RA), y = d cos(Dec) sin(RA), z = d sin(Dec)
-  // تبدیل راست‌دست به Three.js (Y بالا = قطب شمال سماوی): (x, z, -y)
-  const r = scaleDistance(star.distance_ly);
+  const r = scaleDistance(ly);
   return out.set(
     Math.cos(decRad) * Math.cos(raRad) * r,
     Math.sin(decRad) * r,
@@ -180,29 +322,17 @@ export function starScenePosition(
   );
 }
 
-/** برچسب فارسی شفاف برای نوع تصویر */
-export const IMAGE_TYPE_LABEL: Record<ImageType, string> = {
-  real_image: "تصویر مستقیم علمی",
-  false_color: "تصویر علمی (رنگ کاذب)",
-  artist_impression: "تصویرسازی هنری (غیردیداری)",
-  shader_procedural: "مدل شیدر فیزیکی (بدون عکس مستقیم سطح)",
-};
+export const displayStarRadius = (ly: number) => (ly <= 0 ? 0 : 14 + 10.5 * Math.pow(ly, 0.43));
 
-/** فاصله‌ی نمایشی فشرده‌ی کنترل‌شده برای نمایش خوانای ستاره‌ها در مقیاس کهکشانی محلی */
-export const displayStarRadius = (ly: number) => (ly <= 0 ? 0 : 12 + 8.5 * Math.pow(ly, 0.44));
-
-/** محاسبه‌ی اندازه‌ی نمایشی کنترل‌شده از روی قدر ظاهری (تنها برای خوانایی بصری، نه مقیاس واقعی شعاع) */
 export function displayStarSize(star: CatalogStar): number {
-  if (star.id === "sun") return 5.0;
-  // ابرغول‌ها کمی بزرگ‌تر برای تمایز بصری
+  if (star.id === "sun") return 5.2;
   const sp = star.spectral_type || "";
   const isSupergiant = /Ia|Ib/.test(sp);
   const isGiant = /III|II/.test(sp);
-  const base = Math.max(1.8, 3.6 - star.magnitude * 0.45);
-  return isSupergiant ? base * 1.45 : isGiant ? base * 1.2 : base;
+  const base = Math.max(1.35, 3.35 - star.apparent_magnitude * 0.36);
+  return Math.min(5.0, isSupergiant ? base * 1.42 : isGiant ? base * 1.18 : base);
 }
 
-/** فرمت‌دهی RA به ساعت، دقیقه، ثانیه */
 export function formatRA(deg: number | null): string {
   if (deg == null) return "—";
   const hours = deg / 15;
@@ -213,7 +343,6 @@ export function formatRA(deg: number | null): string {
   return `${h.toString().padStart(2, "0")}h ${m.toString().padStart(2, "0")}m ${s.toFixed(2).padStart(5, "0")}s`;
 }
 
-/** فرمت‌دهی Dec به درجه، دقیقه، ثانیه */
 export function formatDec(deg: number | null): string {
   if (deg == null) return "—";
   const sign = deg < 0 ? "−" : "+";

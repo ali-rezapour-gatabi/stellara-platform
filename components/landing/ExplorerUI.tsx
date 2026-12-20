@@ -2,19 +2,24 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { SlidersHorizontal, X } from "lucide-react";
 import {
   CATALOG_PLANET_BY_ID,
+  CATALOG_STARS,
   CATALOG_STAR_BY_ID,
+  CONSTELLATIONS,
   GUIDED_TOURS,
   GUIDED_TOUR_BY_ID,
-  IMAGE_TYPE_LABEL,
-  formatDec,
-  formatRA,
+  hasActiveFilters,
+  matchesStarFilters,
   type CatalogPlanet,
-  type CatalogStar,
+  type StarColorBucket,
+  type StarDistanceBucket,
 } from "./catalog";
 import { MODES, MODE_ORDER, OBJECTS, OBJECT_MAP, SCIENTIFIC_VS_ARTISTIC, TEXTURE_CREDITS, fa } from "./data";
+import { GIFT_STATUS_LABEL, giftStore } from "./giftStore";
 import { SPEEDS, nav, type LiveHorizonsState } from "./nav";
+import StarDetailView from "./StarDetailView";
 
 function formatMass(kg: number): string {
   const exp = Math.floor(Math.log10(kg));
@@ -34,8 +39,30 @@ function safeHostname(url: string): string {
   }
 }
 
+const COLOR_OPTIONS: Array<{ id: StarColorBucket; label: string; hex?: string }> = [
+  { id: "all", label: "همه" },
+  { id: "blue", label: "آبی", hex: "#9bc4ff" },
+  { id: "white", label: "سفید", hex: "#edf3ff" },
+  { id: "yellow", label: "زرد", hex: "#ffe09c" },
+  { id: "orange", label: "نارنجی", hex: "#ffab62" },
+  { id: "red", label: "سرخ", hex: "#ff6b42" },
+];
+
+const SPECTRAL_OPTIONS = ["all", "O", "B", "A", "F", "G", "K", "M"];
+
+const DISTANCE_OPTIONS: Array<{ id: StarDistanceBucket; label: string }> = [
+  { id: "all", label: "همه" },
+  { id: "near", label: "تا ۳۰ س‌ن" },
+  { id: "mid", label: "۳۰ تا ۱۵۰" },
+  { id: "far", label: "۱۵۰ تا ۶۰۰" },
+  { id: "deep", label: "بالای ۶۰۰" },
+];
+
 function TopBar() {
+  useSyncExternalStore(giftStore.subscribe, giftStore.getVersion, giftStore.getVersion);
   const [q, setQ] = useState("");
+  const filtersActive = hasActiveFilters(nav.starFilters);
+
   const results = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (!s) return [];
@@ -44,7 +71,7 @@ function TopBar() {
         o.name.toLowerCase().includes(s) ||
         o.latin.toLowerCase().includes(s) ||
         (o.searchTokens ? o.searchTokens.includes(s) : false),
-    ).slice(0, 8);
+    ).slice(0, 10);
   }, [q]);
 
   return (
@@ -72,7 +99,7 @@ function TopBar() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="جست‌وجو: نام، HIP، HD، HR…"
+            placeholder="جست‌وجو: نام، HIP، HD، Gaia…"
             aria-label="جست‌وجوی ستاره یا سیاره"
           />
           {results.length > 0 && (
@@ -87,19 +114,33 @@ function TopBar() {
                     : o.id === "sol"
                       ? "Sol"
                       : null;
+                const gStatus = st ? giftStore.getStatus(st.id) : null;
                 return (
                   <li key={o.id}>
                     <button
                       type="button"
                       onClick={() => {
                         setQ("");
-                        nav.goTo(o.id);
+                        if (st && o.layer === "stars") {
+                          nav.openStarDetail(st.id);
+                        } else {
+                          nav.goTo(o.id);
+                        }
                       }}
                     >
-                      <span>{o.name}</span>
+                      <span className="ex-search-name">
+                        {st && (
+                          <i
+                            className="ex-color-dot"
+                            style={{ background: st.color_hex }}
+                            aria-hidden="true"
+                          />
+                        )}
+                        {o.name}
+                      </span>
                       <small dir="ltr">
                         {badge ? `${badge} · ` : ""}
-                        {o.latin}
+                        {gStatus ? GIFT_STATUS_LABEL[gStatus] : o.latin}
                       </small>
                     </button>
                   </li>
@@ -108,6 +149,16 @@ function TopBar() {
             </ul>
           )}
         </div>
+        <button
+          type="button"
+          className={`ex-credits-btn ex-filter-trigger${nav.filtersOpen || filtersActive ? " on" : ""}`}
+          onClick={() => nav.toggleFilters()}
+          aria-expanded={nav.filtersOpen}
+        >
+          <SlidersHorizontal size={14} />
+          <span>فیلتر ستاره‌ها</span>
+          {filtersActive && <i className="ex-active-dot" aria-hidden="true" />}
+        </button>
         <button
           type="button"
           className={`ex-credits-btn ex-tour-trigger${nav.tourOpen || nav.activeTourId ? " on" : ""}`}
@@ -124,11 +175,198 @@ function TopBar() {
         >
           منابع علمی
         </button>
-        <a href="/galaxy" className="ex-cta">
+        <Link href="/galaxy" className="ex-cta">
           هدیه دادن ستاره
-        </a>
+        </Link>
       </div>
     </header>
+  );
+}
+
+function StarHoverTooltip() {
+  useSyncExternalStore(giftStore.subscribe, giftStore.getVersion, giftStore.getVersion);
+  if (!nav.hoverStar || nav.detailStarId || nav.intro) return null;
+  const star = CATALOG_STAR_BY_ID[nav.hoverStar.starId];
+  if (!star) return null;
+
+  const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
+  const vh = typeof window !== "undefined" ? window.innerHeight : 720;
+  const left = Math.min(Math.max(nav.hoverStar.x + 16, 12), vw - 240);
+  const top = Math.min(Math.max(nav.hoverStar.y + 16, 68), vh - 120);
+  const status = giftStore.getStatus(star.id);
+
+  return (
+    <div className="ex-hover-tip" style={{ left, top }} role="tooltip">
+      <div className="ex-hover-top">
+        <span className="ex-color-dot" style={{ background: star.color_hex }} aria-hidden="true" />
+        <strong>{star.name_fa}</strong>
+        {star.catalog_ids.hip != null && <small dir="ltr">HIP {star.catalog_ids.hip}</small>}
+      </div>
+      <div className="ex-hover-en" dir="ltr">
+        {star.name_en}
+        {star.spectral_type ? ` · ${star.spectral_type}` : ""}
+      </div>
+      <div className="ex-hover-meta">
+        <span>
+          {star.id === "sun"
+            ? "۱ AU"
+            : star.distance_ly != null
+              ? `${fa(star.distance_ly, star.distance_ly < 10 ? 2 : 1)} س‌ن`
+              : "نامشخص"}
+        </span>
+        <span aria-hidden="true">·</span>
+        <span className={`ex-hover-status is-${status}`}>{GIFT_STATUS_LABEL[status]}</span>
+      </div>
+    </div>
+  );
+}
+
+function StarFilterDrawer() {
+  useSyncExternalStore(giftStore.subscribe, giftStore.getVersion, giftStore.getVersion);
+  if (!nav.filtersOpen) return null;
+  const f = nav.starFilters;
+  const filtered = CATALOG_STARS.filter((s) => matchesStarFilters(s, f));
+  const active = hasActiveFilters(f);
+
+  return (
+    <aside className="ex-filter-drawer" role="dialog" aria-label="جست‌وجو و فیلتر ۱۰۰ ستاره">
+      <div className="ex-tour-menu-head">
+        <div>
+          <strong>جست‌وجو و فیلتر ستاره‌ها</strong>
+          <small>
+            {fa(filtered.length, 0)} از {fa(CATALOG_STARS.length, 0)} ستاره‌ی واقعی
+          </small>
+        </div>
+        <button type="button" className="ex-panel-close" aria-label="بستن" onClick={() => nav.toggleFilters(false)}>
+          <X size={18} />
+        </button>
+      </div>
+
+      <div className="ex-filter-controls">
+        <input
+          type="search"
+          className="ex-filter-input"
+          value={f.query}
+          onChange={(e) => nav.setStarFilters({ query: e.target.value })}
+          placeholder="نام فارسی، انگلیسی، HIP، HD، HR یا Gaia…"
+        />
+
+        <div className="ex-filter-group">
+          <span className="ex-filter-label">رنگ (بر اساس دما)</span>
+          <div className="ex-filter-row">
+            {COLOR_OPTIONS.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={f.color === c.id ? "on" : ""}
+                onClick={() => nav.setStarFilters({ color: c.id })}
+              >
+                {c.hex && <i className="ex-color-dot" style={{ background: c.hex }} aria-hidden="true" />}
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="ex-filter-group">
+          <span className="ex-filter-label">رده‌ی طیفی</span>
+          <div className="ex-filter-row" dir="ltr">
+            {SPECTRAL_OPTIONS.map((sp) => (
+              <button
+                key={sp}
+                type="button"
+                className={f.spectral === sp ? "on" : ""}
+                onClick={() => nav.setStarFilters({ spectral: sp })}
+              >
+                {sp === "all" ? "همه" : sp}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="ex-filter-group">
+          <span className="ex-filter-label">فاصله از زمین</span>
+          <div className="ex-filter-row">
+            {DISTANCE_OPTIONS.map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                className={f.distance === d.id ? "on" : ""}
+                onClick={() => nav.setStarFilters({ distance: d.id })}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="ex-filter-split">
+          <select
+            className="ex-filter-select"
+            aria-label="صورت فلکی"
+            value={f.constellation}
+            onChange={(e) => nav.setStarFilters({ constellation: e.target.value })}
+          >
+            <option value="all">همه‌ی صورت‌های فلکی</option>
+            {CONSTELLATIONS.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+
+          <label className="ex-filter-check">
+            <input
+              type="checkbox"
+              checked={f.featuredOnly}
+              onChange={(e) => nav.setStarFilters({ featuredOnly: e.target.checked })}
+            />
+            <span>فقط شاخص‌ها</span>
+          </label>
+        </div>
+
+        {active && (
+          <button type="button" className="ex-filter-reset" onClick={() => nav.resetStarFilters()}>
+            پاک کردن همه فیلترها
+          </button>
+        )}
+      </div>
+
+      <div className="ex-filter-results">
+        {filtered.length === 0 ? (
+          <p className="ex-filter-empty">ستاره‌ای با این شرایط پیدا نشد.</p>
+        ) : (
+          filtered.map((s) => {
+            const status = giftStore.getStatus(s.id);
+            return (
+              <button
+                key={s.id}
+                type="button"
+                className="ex-filter-item"
+                onClick={() => {
+                  nav.openStarDetail(s.id);
+                }}
+              >
+                <div className="ex-filter-item-main">
+                  <span className="ex-color-dot" style={{ background: s.color_hex }} aria-hidden="true" />
+                  <div>
+                    <strong>{s.name_fa}</strong>
+                    <small dir="ltr">
+                      {s.name_en}
+                      {s.catalog_ids.hip != null ? ` · HIP ${s.catalog_ids.hip}` : ""}
+                    </small>
+                  </div>
+                </div>
+                <div className="ex-filter-item-end">
+                  <span>{s.id === "sun" ? "۱ AU" : s.distance_ly != null ? `${fa(s.distance_ly, 0)} س‌ن` : "—"}</span>
+                  <small className={`ex-hover-status is-${status}`}>{GIFT_STATUS_LABEL[status]}</small>
+                </div>
+              </button>
+            );
+          })
+        )}
+      </div>
+    </aside>
   );
 }
 
@@ -177,7 +415,7 @@ function TourDrawer() {
 }
 
 function ActiveTourBar() {
-  if (nav.intro || !nav.activeTourId) return null;
+  if (nav.intro || !nav.activeTourId || nav.detailStarId) return null;
   const tour = GUIDED_TOUR_BY_ID[nav.activeTourId];
   if (!tour) return null;
   const total = tour.stops.length;
@@ -243,118 +481,22 @@ function Intro() {
         برای همیشه.
       </h1>
       <p>
-        کیهان را زیر پایت ببین؛ از زمین تا راه شیری. هر ستاره‌ای که می‌بینی می‌تواند
-        هدیه‌ی کسی باشد که دوستش داری.
+        کیهان را زیر پایت ببین؛ از زمین تا نقشه‌ی ۱۰۰ ستاره‌ی واقعی و راه شیری. هر ستاره‌ای
+        که می‌بینی می‌تواند هدیه‌ی کسی باشد که دوستش داری.
       </p>
       <div className="ex-intro-actions">
         <button type="button" className="ex-btn ex-btn-primary" onClick={() => nav.begin()}>
           شروع سفر
         </button>
-        <button type="button" className="ex-btn ex-btn-ghost" onClick={() => nav.startTour("showcase")}>
-          تور ویژه (۳۰ جرم)
-        </button>
         <button type="button" className="ex-btn ex-btn-ghost" onClick={() => nav.flyToMode("stars")}>
-          ستاره‌ها را ببین
+          کاوش ۱۰۰ ستاره
+        </button>
+        <button type="button" className="ex-btn ex-btn-ghost" onClick={() => nav.startTour("showcase")}>
+          تور ویژه
         </button>
       </div>
       <small>نام‌گذاری ستاره‌ها جنبه‌ی نمادین و یادبود دارد.</small>
     </section>
-  );
-}
-
-function StarCatalogDetails({ star }: { star: CatalogStar }) {
-  const [imgFailed, setImgFailed] = useState(false);
-
-  return (
-    <div className="ex-cat-section">
-      <div className="ex-id-badges" dir="ltr">
-        {star.catalog_ids.hip != null && <span>HIP {star.catalog_ids.hip}</span>}
-        {star.catalog_ids.hd != null && <span>HD {star.catalog_ids.hd}</span>}
-        {star.catalog_ids.hr != null && <span>HR {star.catalog_ids.hr}</span>}
-        {star.catalog_ids.hip == null && <span>{star.catalog_ids.common ?? "Sol"}</span>}
-        <span className={`ex-qual is-${star.data_quality.status}`} dir="rtl">
-          {star.data_quality.status === "verified" ? "تأییدشده" : "عدم قطعیت بالا"}
-        </span>
-      </div>
-
-      {star.image_url && !imgFailed ? (
-        <figure className="ex-nasa-fig">
-          <img
-            src={star.image_url}
-            alt={`${star.name_en} — ${star.image_source}`}
-            loading="lazy"
-            onError={() => setImgFailed(true)}
-          />
-          <figcaption>
-            <span className={`ex-img-badge is-${star.image_type}`}>{IMAGE_TYPE_LABEL[star.image_type]}</span>
-            {star.image_note && <p>{star.image_note}</p>}
-          </figcaption>
-        </figure>
-      ) : (
-        <div className="ex-img-type-row">
-          <span className={`ex-img-badge is-${star.image_type}`}>{IMAGE_TYPE_LABEL[star.image_type]}</span>
-        </div>
-      )}
-
-      <div className="ex-cat-block">
-        <strong>مختصات و حرکت علمی ({star.epoch})</strong>
-        <dl className="ex-cat-dl">
-          <div>
-            <dt>بُعد / میل (ICRS)</dt>
-            <dd dir="ltr">
-              {star.ra != null ? `${formatRA(star.ra)} / ${formatDec(star.dec)}` : "مبدأ مختصات"}
-            </dd>
-          </div>
-          {star.parallax && (
-            <div>
-              <dt>پارالاکس</dt>
-              <dd dir="ltr">
-                {star.parallax.value_mas.toFixed(2)} ± {star.parallax.uncertainty_mas.toFixed(2)} mas
-                <small className="ex-sub-val">
-                  HIP-1: {star.parallax.hip1_mas.toFixed(2)} · HIP-2:{" "}
-                  {star.parallax.hip2_mas != null ? star.parallax.hip2_mas.toFixed(2) : "—"}
-                </small>
-              </dd>
-            </div>
-          )}
-          {star.proper_motion && (
-            <div>
-              <dt>حرکت خاص (mas/yr)</dt>
-              <dd dir="ltr">
-                μₐ: {star.proper_motion.ra_mas_yr.toFixed(2)} · μδ: {star.proper_motion.dec_mas_yr.toFixed(2)}
-              </dd>
-            </div>
-          )}
-          <div>
-            <dt>مختصات سه‌بعدی (pc)</dt>
-            <dd dir="ltr" className="ex-mono">
-              ({star.coordinates_3d.x.toFixed(2)}, {star.coordinates_3d.y.toFixed(2)}, {star.coordinates_3d.z.toFixed(2)})
-            </dd>
-          </div>
-        </dl>
-      </div>
-
-      {star.data_quality.discrepancies.length > 0 && (
-        <div className="ex-warn-box">
-          <strong>شفافیت و اختلاف کاتالوگی</strong>
-          <ul>
-            {star.data_quality.discrepancies.map((d) => (
-              <li key={d}>{d}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {star.source_urls.length > 0 && (
-        <div className="ex-src-links" dir="ltr">
-          {star.source_urls.map((url) => (
-            <a key={url} href={url} target="_blank" rel="noopener noreferrer">
-              {safeHostname(url)} ↗
-            </a>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -479,9 +621,9 @@ function PlanetCatalogDetails({ planet }: { planet: CatalogPlanet }) {
 
 function InfoPanel() {
   const obj = nav.selected ? OBJECT_MAP[nav.selected] : null;
-  if (!obj || nav.intro) return null;
+  if (!obj || nav.intro || nav.detailStarId) return null;
+  if (obj.catalogStarId && obj.layer === "stars") return null;
 
-  const star = obj.catalogStarId ? CATALOG_STAR_BY_ID[obj.catalogStarId] : null;
   const planet = obj.catalogPlanetId ? CATALOG_PLANET_BY_ID[obj.catalogPlanetId] : null;
 
   return (
@@ -501,7 +643,6 @@ function InfoPanel() {
         ))}
       </dl>
 
-      {star && <StarCatalogDetails key={star.id} star={star} />}
       {planet && <PlanetCatalogDetails key={planet.id} planet={planet} />}
 
       {obj.missionCredit && (
@@ -515,10 +656,14 @@ function InfoPanel() {
         <button type="button" className="ex-btn ex-btn-ghost" onClick={() => nav.goTo(obj.id)}>
           سفر به اینجا
         </button>
-        {obj.gift && (
-          <a className="ex-btn ex-btn-primary" href={`/galaxy?star=${obj.id}`}>
-            این ستاره را هدیه بده
-          </a>
+        {obj.catalogStarId && (
+          <button
+            type="button"
+            className="ex-btn ex-btn-primary"
+            onClick={() => nav.openStarDetail(obj.catalogStarId!)}
+          >
+            نمای تمام‌صفحه ستاره
+          </button>
         )}
       </div>
     </aside>
@@ -542,7 +687,7 @@ function Clock() {
 }
 
 function TimeBar() {
-  if (nav.intro) return null;
+  if (nav.intro || nav.detailStarId) return null;
   return (
     <div className="ex-time">
       <Clock />
@@ -648,8 +793,10 @@ function CreditsModal() {
         </div>
 
         <p className="ex-modal-foot">
-          داده‌های کاتالوگ ۲۲ ستاره از <span dir="ltr">ESA Gaia Archive (Hipparcos-1 &amp; Hipparcos-2)</span>، بردارهای مداری ۸ سیاره از{" "}
-          <span dir="ltr">NASA/JPL Horizons API</span> و مشخصات فیزیکی از <span dir="ltr">NASA NSSDCA Planetary Fact Sheet</span> استخراج شده‌اند.
+          داده‌های کاتالوگ ۱۰۰ ستاره از <span dir="ltr">ESA Gaia Archive (Hipparcos-1, Hipparcos-2 &amp; Gaia DR3)</span>،
+          تصاویر واقعی از <span dir="ltr">NASA/ESA/Hubble/Spitzer</span> و برش‌های رنگی{" "}
+          <span dir="ltr">CDS DSS2 (HiPS2FITS)</span>، بردارهای مداری ۸ سیاره از{" "}
+          <span dir="ltr">NASA/JPL Horizons API</span> و مشخصات فیزیکی از <span dir="ltr">NASA NSSDCA</span> استخراج شده‌اند.
         </p>
       </div>
     </div>
@@ -663,12 +810,14 @@ export default function ExplorerUI() {
   return (
     <>
       <TopBar />
+      <StarFilterDrawer />
       <TourDrawer />
       {nav.intro && <Intro />}
       <InfoPanel />
+      <StarHoverTooltip />
       <ActiveTourBar />
       <TimeBar />
-      {!nav.intro && !nav.activeTourId && note && (
+      {!nav.intro && !nav.activeTourId && !nav.detailStarId && note && (
         <div className="ex-note">
           {note}
           {(nav.mode === "solar" || nav.mode === "stars") && (
@@ -678,9 +827,10 @@ export default function ExplorerUI() {
           )}
         </div>
       )}
-      {!nav.intro && !nav.interacted && !nav.activeTourId && (
-        <div className="ex-hint">بکشید تا بچرخد · اسکرول برای زوم · روی اجرام کلیک کنید</div>
+      {!nav.intro && !nav.interacted && !nav.activeTourId && !nav.detailStarId && (
+        <div className="ex-hint">بکشید تا بچرخد · اسکرول برای زوم · روی هر ستاره کلیک کنید</div>
       )}
+      <StarDetailView />
       <CreditsModal />
       <div className={`ex-warp${nav.warp ? " on" : ""}`} aria-hidden="true" />
     </>

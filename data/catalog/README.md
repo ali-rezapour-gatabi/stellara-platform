@@ -1,8 +1,8 @@
-# STELLARA 30-Object Scientific Astronomical Catalog
+# STELLARA 100-Star Scientific Astronomical Catalog
 
-This directory holds the verified initial astronomical catalog for **STELLARA**: **22 real stars** (including the Sun as coordinate origin) and **8 Solar System planets**, plus **5 guided tours**.
+This directory holds the verified astronomical catalog for **STELLARA**: **100 real cataloged stars** (Sun + 99 Hipparcos/Gaia DR3 stars across 43 constellations), **107 documented image records**, **8 Solar System planets**, and **5 guided tours**.
 
-No coordinates, masses, radii, images, or orbital paths are fabricated. Unknown values are explicitly stored as `null`, catalog discrepancies are documented inline, and scientific data is separated from display compression and artistic effects.
+No coordinates, masses, radii, luminosities, images, or orbital paths are fabricated. Unknown values are explicitly stored as `null`, catalog discrepancies are documented inline, and scientific data is separated from display compression and artistic effects.
 
 ---
 
@@ -10,11 +10,13 @@ No coordinates, masses, radii, images, or orbital paths are fabricated. Unknown 
 
 | File | Description |
 | --- | --- |
-| `stars.json` | 22 stars with `HIP` / `HD` / `HR` IDs, ICRS `RA`/`Dec`, Hipparcos-1 & Hipparcos-2 parallax + uncertainties, proper motion (`mas/yr`), derived ICRS Cartesian `coordinates_3d` (parsecs), photometric B-V temperature estimates, NASA Image Library references (with `image_type` labels), source URLs, and `data_quality` notes/discrepancies. |
+| `stars.json` | 100 real stars (v2.0 schema) with `HIP` / `HD` / `HR` / `Gaia DR3` IDs, ICRS `RA`/`Dec`, Hipparcos-1, Hipparcos-2 & Gaia DR3 parallax + uncertainties, proper motion (`mas/yr`), derived ICRS Cartesian `coordinates_3d` (parsecs), Planckian `color_hex`, `apparent_magnitude` & `absolute_magnitude`, `temperature`, nullable `radius`/`mass`/`luminosity`, Persian scientific description, `image_type`, `data_sources`, `data_quality` notes/discrepancies, `gift_status`, and `featured` flag. |
+| `starImages.json` | 107 independent gallery image records (`StarImages`) pointing to verified local images in `/public/stars/` (NASA/ESA/Hubble/Spitzer + real color DSS2 sky-survey cutouts from CDS HiPS2FITS), with mission, credit, source URL, and honest `image_type` labels (`Direct Observation`, `Telescope Observation`, `Scientific Visualization`, `Artist Impression`). |
 | `planets.json` | 8 Solar System planets with NASA NSSDCA physical/orbital parameters and heliocentric ecliptic J2000 state vectors (`position_vector` in AU, `velocity_vector` in AU/day) fetched from NASA/JPL Horizons API v1.2 (reference epoch `2026-12-20T00:00:00Z`). |
 | `tours.json` | 5 guided tours (`showcase`, `brightest`, `giants`, `neighbors`, `solar-system`). All tour path lines are explicitly flagged as purely graphical UI guides, not physical travel routes. |
-| `/app/api/horizons/route.ts` | Next.js API route (`GET /api/horizons`) that fetches live heliocentric ecliptic J2000 state vectors for all 8 planets from NASA/JPL Horizons (30-minute in-memory cache), falling back transparently to `planets.json` if offline. |
-| `/components/landing/catalog.ts` | Typed loaders, proper-motion propagation, ICRS → Three.js coordinate transforms, display scaling helpers, and `RA`/`Dec` formatters. |
+| `/app/api/horizons/route.ts` | Next.js API route (`GET /api/horizons`) that fetches live heliocentric ecliptic J2000 state vectors for all 8 planets from NASA/JPL Horizons (30-minute in-memory cache, batched in pairs with retry), falling back transparently to `planets.json` if offline. |
+| `/components/landing/catalog.ts` | Typed v2.0 loaders, `STAR_IMAGES_BY_STAR_ID`, constellation index, color/spectral/distance filter helpers, suggested star scoring, proper-motion propagation, ICRS → Three.js coordinate transforms, display scaling helpers, and `RA`/`Dec` formatters. |
+| `/components/landing/giftStore.ts` | Local-storage persistence adapter (`stellara_star_gifts_v1`) for symbolic star reservation/gift status (`available` / `reserved` / `gifted` / `not_for_sale`), memorial codes, and locking once gifted. |
 
 ---
 

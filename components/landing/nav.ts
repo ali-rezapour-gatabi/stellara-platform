@@ -1,7 +1,11 @@
+import gsap from "gsap";
 import * as THREE from "three";
+import {
+  DEFAULT_STAR_FILTERS,
+  GUIDED_TOUR_BY_ID,
+  type StarFilterState,
+} from "./catalog";
 import { MODES, NEXT_MODE, OBJECT_MAP, sunDirection, type ModeId } from "./data";
-
-import { GUIDED_TOUR_BY_ID } from "./catalog";
 
 export const SPEEDS = [
   { id: "live", label: "زنده", v: 1 },
@@ -12,11 +16,26 @@ export const SPEEDS = [
 
 type FollowFn = (out: THREE.Vector3, ms: number) => void;
 
+type CameraSnapshot = {
+  mode: ModeId;
+  az: number;
+  el: number;
+  logd: number;
+  target: [number, number, number];
+  followId: string | null;
+};
+
 export type LiveHorizonsState = {
   epoch: string;
   source: string;
   vectors: Record<string, { pos: [number, number, number]; vel: [number, number, number] }>;
 };
+
+export type HoverStarState = {
+  starId: string;
+  x: number;
+  y: number;
+} | null;
 
 class Nav {
   mode: ModeId = "earth";
@@ -31,11 +50,19 @@ class Nav {
   trueScale = false;
   creditsOpen = false;
   tourOpen = false;
+  filtersOpen = false;
   activeTourId: string | null = null;
   tourStopIdx = 0;
   liveHorizons: LiveHorizonsState | null = null;
   simMs = Date.now();
   introShift = 0;
+
+  detailStarId: string | null = null;
+  hoverStar: HoverStarState = null;
+  starFilters: StarFilterState = { ...DEFAULT_STAR_FILTERS };
+  private cameraSnapshot: CameraSnapshot | null = null;
+  private flyTween: gsap.core.Tween | null = null;
+  private detailTimer: number | null = null;
 
   cur = { az: 0.5, el: 0.22, logd: Math.log(11), fov: 50, target: new THREE.Vector3() };
   goal = { az: 0.5, el: 0.22, logd: Math.log(11), target: new THREE.Vector3() };
@@ -64,7 +91,6 @@ class Nav {
     this.listeners.forEach((f) => f());
   }
 
-  /* ---- زمان ---- */
   tick(dt: number) {
     if (this.paused) return;
     if (this.speedIdx === 0 && !this.reverse) {
@@ -101,11 +127,36 @@ class Nav {
   }
   toggleTourMenu(open?: boolean) {
     this.tourOpen = open ?? !this.tourOpen;
+    if (this.tourOpen) this.filtersOpen = false;
     this.emit();
   }
+  toggleFilters(open?: boolean) {
+    this.filtersOpen = open ?? !this.filtersOpen;
+    if (this.filtersOpen) this.tourOpen = false;
+    this.emit();
+  }
+  setStarFilters(patch: Partial<StarFilterState>) {
+    this.starFilters = { ...this.starFilters, ...patch };
+    this.emit();
+  }
+  resetStarFilters() {
+    this.starFilters = { ...DEFAULT_STAR_FILTERS };
+    this.emit();
+  }
+  setHoverStar(state: HoverStarState) {
+    if (
+      this.hoverStar?.starId === state?.starId &&
+      this.hoverStar?.x === state?.x &&
+      this.hoverStar?.y === state?.y
+    ) {
+      return;
+    }
+    this.hoverStar = state;
+    this.emit();
+  }
+
   resolveTourStopObjectId(stopId: string, tourMode: "mixed" | "stars" | "solar"): string {
-    if (stopId === "sun" && tourMode === "stars") return "sol";
-    if (stopId === "sun" && tourMode === "mixed") return "sol";
+    if (stopId === "sun" && (tourMode === "stars" || tourMode === "mixed")) return "sol";
     return OBJECT_MAP[stopId] ? stopId : stopId === "sun" ? "sol" : stopId;
   }
   startTour(tourId: string) {
@@ -114,6 +165,7 @@ class Nav {
     this.activeTourId = tourId;
     this.tourStopIdx = 0;
     this.tourOpen = false;
+    this.detailStarId = null;
     const objId = this.resolveTourStopObjectId(tour.stops[0], tour.mode);
     this.goTo(objId);
   }
@@ -142,7 +194,146 @@ class Nav {
     this.emit();
   }
 
-  /* ---- دوربین ---- */
+  private cancelTransitions() {
+    if (this.flyTween) {
+      this.flyTween.kill();
+      this.flyTween = null;
+    }
+    if (this.detailTimer != null) {
+      window.clearTimeout(this.detailTimer);
+      this.detailTimer = null;
+    }
+  }
+
+  openStarDetail(starId: string, opts?: { skipFly?: boolean }) {
+    const objId = starId === "sun" ? "sol" : starId;
+    const obj = OBJECT_MAP[objId];
+    if (!obj) return;
+
+    this.cancelTransitions();
+    this.hoverStar = null;
+    this.filtersOpen = false;
+    this.tourOpen = false;
+    if (this.intro) this.intro = false;
+
+    if (!this.detailStarId && this.mode === "stars") {
+      this.cameraSnapshot = {
+        mode: this.mode,
+        az: this.goal.az,
+        el: this.goal.el,
+        logd: this.goal.logd,
+        target: [this.goal.target.x, this.goal.target.y, this.goal.target.z],
+        followId: this.followId,
+      };
+    }
+
+    if (obj.layer !== this.mode) {
+      this.flyToMode(obj.layer, objId, () => {
+        this.detailStarId = starId;
+        this.emit();
+      });
+      return;
+    }
+
+    this.selected = objId;
+    this.followId = objId;
+    this.follow = (out, ms) => {
+      obj.pos(out, ms);
+    };
+
+    if (opts?.skipFly) {
+      this.goal.logd = Math.log(obj.close);
+      this.detailStarId = starId;
+      this.emit();
+      return;
+    }
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      this.goal.logd = Math.log(obj.close);
+      this.detailStarId = starId;
+      this.emit();
+      return;
+    }
+
+    this.emit();
+    const proxy = { logd: this.goal.logd, el: this.goal.el };
+    const targetLogd = Math.log(obj.close);
+    this.flyTween = gsap.to(proxy, {
+      logd: targetLogd,
+      el: THREE.MathUtils.clamp(this.goal.el, -0.35, 0.55),
+      duration: 0.72,
+      ease: "power3.inOut",
+      onUpdate: () => {
+        this.goal.logd = proxy.logd;
+        this.goal.el = proxy.el;
+      },
+      onComplete: () => {
+        this.flyTween = null;
+      },
+    });
+    this.detailTimer = window.setTimeout(() => {
+      this.detailStarId = starId;
+      this.detailTimer = null;
+      this.emit();
+    }, 340);
+  }
+
+  closeStarDetail(restoreCamera = true) {
+    this.cancelTransitions();
+    this.detailStarId = null;
+    if (restoreCamera && this.cameraSnapshot && this.cameraSnapshot.mode === this.mode) {
+      const snap = this.cameraSnapshot;
+      this.cameraSnapshot = null;
+      this.follow = snap.followId && OBJECT_MAP[snap.followId]
+        ? (out, ms) => {
+            OBJECT_MAP[snap.followId!].pos(out, ms);
+          }
+        : null;
+      this.followId = snap.followId;
+      const proxy = {
+        az: this.goal.az,
+        el: this.goal.el,
+        logd: this.goal.logd,
+        tx: this.goal.target.x,
+        ty: this.goal.target.y,
+        tz: this.goal.target.z,
+      };
+      this.flyTween = gsap.to(proxy, {
+        az: snap.az,
+        el: snap.el,
+        logd: snap.logd,
+        tx: snap.target[0],
+        ty: snap.target[1],
+        tz: snap.target[2],
+        duration: 0.85,
+        ease: "power3.out",
+        onUpdate: () => {
+          this.goal.az = proxy.az;
+          this.goal.el = proxy.el;
+          this.goal.logd = proxy.logd;
+          this.goal.target.set(proxy.tx, proxy.ty, proxy.tz);
+        },
+        onComplete: () => {
+          this.flyTween = null;
+        },
+      });
+    } else if (restoreCamera) {
+      this.home();
+    }
+    this.emit();
+  }
+
+  focusStarOnMap(starId: string) {
+    const objId = starId === "sun" ? "sol" : starId;
+    this.cancelTransitions();
+    this.detailStarId = null;
+    this.cameraSnapshot = null;
+    this.goTo(objId);
+  }
+
   limits() {
     const cfg = MODES[this.mode];
     const obj = this.followId ? OBJECT_MAP[this.followId] : null;
@@ -151,7 +342,7 @@ class Nav {
   }
 
   zoomBy(d: number) {
-    if (this.flying || this.intro) return;
+    if (this.flying || this.intro || this.detailStarId) return;
     const { min, max } = this.limits();
     const next = this.goal.logd + d;
     if (d > 0 && next > max) {
@@ -184,6 +375,8 @@ class Nav {
 
   home() {
     const cfg = MODES[this.mode];
+    this.cancelTransitions();
+    this.detailStarId = null;
     this.follow = null;
     this.followId = null;
     this.goal.target.set(...cfg.target);
@@ -192,6 +385,13 @@ class Nav {
   }
 
   select(id: string | null) {
+    if (id) {
+      const obj = OBJECT_MAP[id];
+      if (obj?.catalogStarId && obj.layer === "stars") {
+        this.openStarDetail(obj.catalogStarId);
+        return;
+      }
+    }
     this.selected = id;
     this.emit();
   }
@@ -213,8 +413,11 @@ class Nav {
     this.emit();
   }
 
-  flyToMode(m: ModeId, goId?: string) {
+  flyToMode(m: ModeId, goId?: string, afterArrive?: () => void) {
     if (this.flying) return;
+    this.cancelTransitions();
+    this.detailStarId = null;
+    this.hoverStar = null;
     if (this.intro) this.intro = false;
     if (m === this.mode && !goId) {
       this.home();
@@ -246,19 +449,23 @@ class Nav {
       this.goal.logd = Math.log(cfg.dist);
       this.warp = false;
       this.emit();
-      if (goId) window.setTimeout(() => this.goTo(goId), 1000);
-    }, 650);
+      if (goId) {
+        window.setTimeout(() => {
+          this.goTo(goId);
+          if (afterArrive) window.setTimeout(afterArrive, 520);
+        }, 760);
+      }
+    }, 620);
 
     window.setTimeout(() => {
       this.flying = false;
       this.emit();
-    }, 1900);
+    }, 1700);
   }
 }
 
 export const nav = new Nav();
 
-/* ---- کمک‌هایی برای رویدادهای سه‌بعدی ---- */
 export const hover = {
   onPointerOver: () => {
     document.body.style.cursor = "pointer";
