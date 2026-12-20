@@ -7,6 +7,7 @@ import { GAL_R, GAL_SUN, GAL_UNIT } from "./data";
 import { hover, nav, pick } from "./nav";
 import { useNavSelector } from "./useNav";
 import { glowTexture } from "./materials";
+import { makeAccretionDiskMaterial } from "./starShaders";
 import { Label, noRay } from "./ui3d";
 
 const GALAXY = {
@@ -135,6 +136,7 @@ export default function GalaxyLayer({ count, dustCount }: { count: number; dustC
       dustGeo: build({ count: dustCount, bulge: 0.08, scatterK: 2.2, sizeMin: 3.5, sizeRange: 6, sizePow: 1.5, palette: GALAXY.dust }),
       starsMat: mat({ size: 26, alpha: 0.6, soft: 2.4, maxSize: 48 }),
       dustMat: mat({ size: 150, alpha: 0.045, soft: 1.0, maxSize: 300 }),
+      diskMat: makeAccretionDiskMaterial(),
     }),
     [count, dustCount],
   );
@@ -144,6 +146,7 @@ export default function GalaxyLayer({ count, dustCount }: { count: number; dustC
       L.dustGeo.dispose();
       L.starsMat.dispose();
       L.dustMat.dispose();
+      L.diskMat.dispose();
     },
     [L],
   );
@@ -156,6 +159,7 @@ export default function GalaxyLayer({ count, dustCount }: { count: number; dustC
       m.uniforms.uTime.value = t;
       m.uniforms.uPixelRatio.value = state.viewport.dpr;
     }
+    L.diskMat.uniforms.uTime.value = t;
   });
 
   return (
@@ -165,20 +169,38 @@ export default function GalaxyLayer({ count, dustCount }: { count: number; dustC
         <points geometry={L.starsGeo} material={L.starsMat} frustumCulled={false} raycast={noRay} />
       </group>
 
-      {/* مرکز کهکشان */}
-      <sprite scale={[GAL_R * 0.16, GAL_R * 0.16, 1]} raycast={noRay}>
-        <spriteMaterial map={glow} color="#ffcf8a" transparent opacity={0.8} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
-      </sprite>
-      <mesh scale={260} onClick={pick("sgr-a")} {...hover}>
-        <sphereGeometry args={[1, 10, 10]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
-      {active && <Label text="مرکز کهکشان" sub="Sagittarius A*" dy={-420} tone="#ffcf8a" />}
+      <group>
+        <mesh scale={140} raycast={noRay}>
+          <sphereGeometry args={[1, 48, 36]} />
+          <meshBasicMaterial color="#020205" />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2 + 0.28, 0, 0.18]} material={L.diskMat} raycast={noRay}>
+          <planeGeometry args={[1120, 1120]} />
+        </mesh>
+        <mesh rotation={[0.22, 0.18, 0]} material={L.diskMat} raycast={noRay}>
+          <planeGeometry args={[640, 640]} />
+        </mesh>
+        <sprite scale={[GAL_R * 0.14, GAL_R * 0.14, 1]} raycast={noRay}>
+          <spriteMaterial map={glow} color="#ffcf8a" transparent opacity={0.42} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+        </sprite>
+        <mesh scale={260} onClick={pick("sgr-a")} {...hover}>
+          <sphereGeometry args={[1, 10, 10]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+        {active && <Label text="مرکز کهکشان" sub="Sagittarius A*" dy={-420} tone="#ffcf8a" />}
+      </group>
 
-      {/* موقعیت ما */}
       <group position={GAL_SUN}>
-        <sprite scale={[480, 480, 1]} raycast={noRay}>
-          <spriteMaterial map={glow} color="#fff2d0" transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+        <mesh scale={58} raycast={noRay}>
+          <sphereGeometry args={[1, 24, 18]} />
+          <meshBasicMaterial color="#fff1cc" />
+        </mesh>
+        <mesh scale={110} rotation={[Math.PI / 2, 0, 0]} raycast={noRay}>
+          <ringGeometry args={[0.92, 1.0, 48]} />
+          <meshBasicMaterial color="#ffd99a" transparent opacity={0.45} side={THREE.DoubleSide} depthWrite={false} />
+        </mesh>
+        <sprite scale={[380, 380, 1]} raycast={noRay}>
+          <spriteMaterial map={glow} color="#fff2d0" transparent opacity={0.62} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
         </sprite>
         <mesh scale={170} onClick={pick("milkyway-sun")} {...hover}>
           <sphereGeometry args={[1, 10, 10]} />

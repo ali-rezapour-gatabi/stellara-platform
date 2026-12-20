@@ -563,16 +563,19 @@ export function makeSunMaterial() {
         float limbDark = mix(0.45, 1.0, pow(mu, 0.52));
         vec3 texCol;
         if (uHasMap > 0.5) {
-          vec2 uvA = vec2(fract(vUv.x + uTime * 0.004), vUv.y);
-          vec2 uvB = vec2(fract(vUv.x - uTime * 0.002 + 0.37), clamp(vUv.y + sin(uTime * 0.04 + vUv.x * 6.28) * 0.002, 0.0, 1.0));
-          texCol = mix(texture2D(uMap, uvA).rgb, texture2D(uMap, uvB).rgb, 0.3);
+          vec2 uvA = vec2(fract(vUv.x + uTime * 0.003), vUv.y);
+          vec2 uvB = vec2(fract(vUv.x - uTime * 0.0018 + 0.37), clamp(vUv.y + sin(uTime * 0.05 + vUv.x * 6.28) * 0.0025, 0.0, 1.0));
+          texCol = mix(texture2D(uMap, uvA).rgb, texture2D(uMap, uvB).rgb, 0.32);
+          float gran = fbm(normalize(vObj) * 14.0 + vec3(uTime * 0.08, -uTime * 0.05, uTime * 0.04));
+          texCol *= 0.86 + gran * 0.32;
         } else {
-          float g = fbm(vObj * 3.0 + vec3(0.0, uTime * 0.04, 0.0));
-          texCol = mix(vec3(1.0, 0.62, 0.25), vec3(1.0, 0.96, 0.85), g);
+          float g = fbm(normalize(vObj) * 6.0 + vec3(0.0, uTime * 0.06, 0.0));
+          float g2 = fbm(normalize(vObj) * 15.0 - vec3(uTime * 0.09, 0.0, uTime * 0.05));
+          texCol = mix(vec3(0.95, 0.42, 0.1), vec3(1.0, 0.94, 0.72), g * 0.65 + g2 * 0.35);
         }
-        // رنگ واقعی فتوسفر G2V (۵۷۷۸K — سفید گرم در مرکز، کهربایی ظریف در لبه)
-        vec3 edgeTint = mix(vec3(1.0, 0.64, 0.32), vec3(1.0, 0.98, 0.94), smoothstep(0.0, 0.72, mu));
-        vec3 col = texCol * edgeTint * limbDark * 1.45;
+        vec3 edgeTint = mix(vec3(1.0, 0.52, 0.18), vec3(1.0, 0.97, 0.92), smoothstep(0.0, 0.72, mu));
+        float chromo = pow(1.0 - mu, 3.2) * (0.55 + 0.45 * fbm(normalize(vObj) * 10.0 + vec3(uTime * 0.14)));
+        vec3 col = texCol * edgeTint * limbDark * 1.48 + vec3(1.0, 0.46, 0.14) * chromo * 0.75;
         gl_FragColor = vec4(col, 1.0);
       }`,
   });

@@ -19,6 +19,13 @@ import {
   uranusRingTexture,
 } from "./materials";
 import { useOptionalTexture } from "./useOptionalTexture";
+import {
+  createProminenceGeometry,
+  getStarProfile,
+  makeProminenceMaterial,
+  makeStellarCoronaMaterial,
+} from "./starShaders";
+import { CATALOG_STAR_BY_ID } from "./catalog";
 import { Label, noRay } from "./ui3d";
 
 const ZERO = new THREE.Vector3(0, 0, 0);
@@ -242,28 +249,79 @@ function Sun({ active }: { active: boolean }) {
   const sunTex = useOptionalTexture("/textures/sun.jpg", true);
   const mat = useMemo(() => makeSunMaterial(), []);
   const glow = useMemo(() => glowTexture(), []);
+  const glowMatRef = useRef<THREE.SpriteMaterial>(null);
+  const haloMatRef = useRef<THREE.SpriteMaterial>(null);
+  const promWrapRef = useRef<THREE.Group>(null);
+  const profile = useMemo(() => getStarProfile(CATALOG_STAR_BY_ID.sun), []);
+  const coronaMat = useMemo(() => makeStellarCoronaMaterial(profile), [profile]);
+  const promGeos = useMemo(() => createProminenceGeometry(8, 0.34, profile.seed), [profile.seed]);
+  const promMat = useMemo(() => makeProminenceMaterial(profile.prominenceColor, profile.seed), [profile]);
 
   useEffect(() => {
     mat.uniforms.uMap.value = sunTex;
     mat.uniforms.uHasMap.value = sunTex ? 1 : 0;
   }, [sunTex, mat]);
 
-  useEffect(() => () => mat.dispose(), [mat]);
+  useEffect(
+    () => () => {
+      mat.dispose();
+      coronaMat.dispose();
+      promGeos.forEach((g) => g.dispose());
+      promMat.dispose();
+    },
+    [mat, coronaMat, promGeos, promMat],
+  );
 
   useFrame((s) => {
-    mat.uniforms.uTime.value = s.clock.elapsedTime;
+    const t = s.clock.elapsedTime;
+    mat.uniforms.uTime.value = t;
+    coronaMat.uniforms.uTime.value = t;
+    promMat.uniforms.uTime.value = t;
+    if (promWrapRef.current) promWrapRef.current.rotation.y = t * 0.04;
+    const d = s.camera.position.length();
+    const farFade = THREE.MathUtils.smoothstep(d, 48, 220);
+    if (glowMatRef.current) glowMatRef.current.opacity = 0.22 + 0.54 * farFade;
+    if (haloMatRef.current) haloMatRef.current.opacity = 0.06 + 0.1 * farFade;
   });
 
   return (
     <group>
-      <mesh material={mat} scale={19} onClick={pick("sun")} {...hover}>
-        <sphereGeometry args={[1, 64, 64]} />
-      </mesh>
+      <group scale={19}>
+        <mesh material={mat} onClick={pick("sun")} {...hover}>
+          <sphereGeometry args={[1, 64, 64]} />
+        </mesh>
+        <group ref={promWrapRef}>
+          {promGeos.map((g, i) => (
+            <mesh key={i} geometry={g} material={promMat} raycast={noRay} />
+          ))}
+        </group>
+        <mesh material={coronaMat} scale={1.34} raycast={noRay}>
+          <sphereGeometry args={[1, 48, 36]} />
+        </mesh>
+      </group>
       <sprite scale={[92, 92, 1]} raycast={noRay}>
-        <spriteMaterial map={glow} color="#fff2d8" transparent opacity={0.72} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+        <spriteMaterial
+          ref={glowMatRef}
+          map={glow}
+          color="#fff2d8"
+          transparent
+          opacity={0.72}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          toneMapped={false}
+        />
       </sprite>
       <sprite scale={[240, 240, 1]} raycast={noRay}>
-        <spriteMaterial map={glow} color="#ffd09a" transparent opacity={0.14} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+        <spriteMaterial
+          ref={haloMatRef}
+          map={glow}
+          color="#ffd09a"
+          transparent
+          opacity={0.14}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          toneMapped={false}
+        />
       </sprite>
       {active && <Label text="خورشید" dy={30} />}
     </group>
