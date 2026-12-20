@@ -49,13 +49,17 @@ export default function ExplorerCanvas({ onReady }: { onReady: () => void }) {
   const mobile = useMemo(() => window.matchMedia("(max-width: 768px)").matches, []);
   return (
     <Canvas
-      flat
-      dpr={mobile ? [1, 1.5] : [1, 1.75]}
-      gl={{ antialias: false, powerPreference: "high-performance" }}
+      dpr={mobile ? [1, 1.5] : [1, 2]}
+      gl={{
+        antialias: true,
+        powerPreference: "high-performance",
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.02,
+      }}
       camera={{ fov: 50, near: 0.05, far: 10000, position: [0, 2, 8] }}
       style={{ touchAction: "none" }}
     >
-      <color attach="background" args={["#04060c"]} />
+      <color attach="background" args={["#03050a"]} />
       <Rig />
       <EarthLayer />
       <SolarLayer />
@@ -64,8 +68,8 @@ export default function ExplorerCanvas({ onReady }: { onReady: () => void }) {
       <Reticle />
       <ReadySignal onReady={onReady} />
       <EffectComposer multisampling={0}>
-        <Bloom intensity={0.8} luminanceThreshold={0.4} luminanceSmoothing={0.5} mipmapBlur radius={0.7} />
-        <Vignette eskil={false} offset={0.28} darkness={0.7} />
+        <Bloom intensity={0.34} luminanceThreshold={0.92} luminanceSmoothing={0.35} mipmapBlur radius={0.55} />
+        <Vignette eskil={false} offset={0.32} darkness={0.48} />
       </EffectComposer>
     </Canvas>
   );

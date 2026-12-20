@@ -20,6 +20,8 @@ class Nav {
   speedIdx = 0;
   paused = false;
   reverse = false;
+  trueScale = false;
+  creditsOpen = false;
   simMs = Date.now();
   introShift = 0;
 
@@ -75,6 +77,14 @@ class Nav {
   toggleReverse() {
     this.reverse = !this.reverse;
     if (this.speedIdx === 0 && this.reverse) this.speedIdx = 1;
+    this.emit();
+  }
+  toggleTrueScale() {
+    this.trueScale = !this.trueScale;
+    this.emit();
+  }
+  setCreditsOpen(open: boolean) {
+    this.creditsOpen = open;
     this.emit();
   }
 

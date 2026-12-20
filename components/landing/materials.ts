@@ -28,7 +28,18 @@ float fbm(vec3 p) {
 }
 `;
 
-/* ---------- تکسچرهای هاله ---------- */
+/** مولد عدد تصادفی قطعی (Mulberry32) برای پرهیز از Math.random در رندر */
+export function seededRandom(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s += 0x6d2b79f5;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- تکسچرهای هاله‌ی کنترل‌شده ---------- */
 let glow: THREE.CanvasTexture | null = null;
 let spikes: THREE.CanvasTexture | null = null;
 
@@ -38,10 +49,11 @@ export function glowTexture() {
   c.width = c.height = 256;
   const ctx = c.getContext("2d")!;
   const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.12, "rgba(255,255,255,0.6)");
-  g.addColorStop(0.35, "rgba(255,255,255,0.14)");
-  g.addColorStop(1, "rgba(255,255,255,0)");
+  g.addColorStop(0, "rgba(255,253,248,1)");
+  g.addColorStop(0.1, "rgba(255,244,224,0.62)");
+  g.addColorStop(0.28, "rgba(255,222,175,0.16)");
+  g.addColorStop(0.62, "rgba(255,205,150,0.03)");
+  g.addColorStop(1, "rgba(255,200,140,0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 256, 256);
   glow = new THREE.CanvasTexture(c);
@@ -60,43 +72,23 @@ export function spikeTexture() {
     ctx.translate(S / 2, S / 2);
     ctx.rotate(angle);
     const g = ctx.createLinearGradient(-S / 2, 0, S / 2, 0);
-    g.addColorStop(0, "rgba(255,255,255,0)");
-    g.addColorStop(0.5, `rgba(255,255,255,${alpha})`);
-    g.addColorStop(1, "rgba(255,255,255,0)");
+    g.addColorStop(0, "rgba(255,250,240,0)");
+    g.addColorStop(0.45, `rgba(255,246,232,${alpha * 0.45})`);
+    g.addColorStop(0.5, `rgba(255,252,245,${alpha})`);
+    g.addColorStop(0.55, `rgba(255,246,232,${alpha * 0.45})`);
+    g.addColorStop(1, "rgba(255,250,240,0)");
     ctx.fillStyle = g;
     ctx.fillRect(-S / 2, -thick / 2, S, thick);
     ctx.restore();
   };
-  beam(0, 5, 1);
-  beam(Math.PI / 2, 5, 1);
-  beam(Math.PI / 4, 3, 0.4);
-  beam(-Math.PI / 4, 3, 0.4);
+  beam(0, 2.5, 0.7);
+  beam(Math.PI / 2, 2.5, 0.7);
   spikes = new THREE.CanvasTexture(c);
   spikes.colorSpace = THREE.SRGBColorSpace;
   return spikes;
 }
 
-/* ---------- نوارهای رنگی برای غول‌های گازی ---------- */
-export function bandTexture(colors: string[]) {
-  const c = document.createElement("canvas");
-  c.width = 8;
-  c.height = 256;
-  const ctx = c.getContext("2d")!;
-  const pal = colors.map((s) => new THREE.Color(s));
-  const tmp = new THREE.Color();
-  for (let y = 0; y < 256; y++) {
-    const t = y / 255;
-    const v = 0.5 + 0.5 * Math.sin(t * 22 + Math.sin(t * 7) * 2);
-    const i = Math.floor(((Math.sin(t * 13) * 0.5 + 0.5) * 0.999) * pal.length);
-    tmp.copy(pal[i]).lerp(pal[(i + 1) % pal.length], v);
-    ctx.fillStyle = `#${tmp.getHexString()}`;
-    ctx.fillRect(0, y, 8, 1);
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
+/* ---------- حلقه‌ی زحل (پشتیبان) و حلقه‌های کم‌نور اورانوس ---------- */
 export function ringTexture() {
   const c = document.createElement("canvas");
   c.width = 512;
@@ -104,11 +96,17 @@ export function ringTexture() {
   const ctx = c.getContext("2d")!;
   for (let x = 0; x < 512; x++) {
     const t = x / 511;
-    let a = 0.15 + 0.85 * Math.abs(Math.sin(t * 40 + t * t * 30));
-    if (t < 0.1) a *= t * 10;
-    if (t > 0.6 && t < 0.66) a *= 0.08;
-    if (t > 0.92) a *= (1 - t) / 0.08;
-    ctx.fillStyle = `rgba(222,200,160,${a.toFixed(3)})`;
+    // تقریبی بر پایه‌ی C, B, Cassini Division, A, Encke Gap
+    let a = 0;
+    if (t < 0.04) a = (t / 0.04) * 0.14;
+    else if (t < 0.22) a = 0.12 + 0.18 * Math.sin(t * 95) ** 2;
+    else if (t < 0.56) a = 0.68 + 0.28 * Math.abs(Math.sin(t * 140));
+    else if (t < 0.625) a = 0.04;
+    else if (t < 0.87) a = 0.48 + 0.18 * Math.abs(Math.sin(t * 180));
+    else if (t < 0.885) a = 0.05;
+    else if (t < 0.94) a = 0.36;
+    else if (t > 0.985 && t < 0.995) a = 0.28;
+    ctx.fillStyle = `rgba(218,204,178,${a.toFixed(3)})`;
     ctx.fillRect(x, 0, 1, 4);
   }
   const t = new THREE.CanvasTexture(c);
@@ -116,9 +114,38 @@ export function ringTexture() {
   return t;
 }
 
-/** حلقه با UV شعاعی (inner → outer روی محور u) */
-export function radialRing(inner: number, outer: number) {
-  const g = new THREE.RingGeometry(inner, outer, 128, 1);
+/** حلقه‌های بسیار کم‌نور اورانوس — بازسازی رویه‌ای بر اساس شعاع‌های Voyager 2 */
+export function uranusRingTexture() {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 4;
+  const ctx = c.getContext("2d")!;
+  const bands = [
+    [0.08, 0.015, 0.08],
+    [0.24, 0.01, 0.12],
+    [0.36, 0.012, 0.14],
+    [0.49, 0.01, 0.1],
+    [0.64, 0.018, 0.15],
+    [0.86, 0.032, 0.34], // حلقه‌ی Epsilon
+  ];
+  for (let x = 0; x < 512; x++) {
+    const t = x / 511;
+    let a = 0;
+    for (const [pos, width, strength] of bands) {
+      const d = Math.abs(t - pos) / width;
+      if (d < 1.5) a = Math.max(a, Math.exp(-d * d * 2.2) * strength);
+    }
+    ctx.fillStyle = `rgba(176,204,218,${a.toFixed(3)})`;
+    ctx.fillRect(x, 0, 1, 4);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** هندسه حلقه با UV شعاعی (inner → outer روی محور u) */
+export function radialRing(inner: number, outer: number, segments = 192) {
+  const g = new THREE.RingGeometry(inner, outer, segments, 1);
   const pos = g.attributes.position;
   const uv = g.attributes.uv;
   for (let i = 0; i < pos.count; i++) {
@@ -129,7 +156,338 @@ export function radialRing(inner: number, outer: number) {
   return g;
 }
 
-/* ---------- متریال نورپردازی‌شده (بدون نور صحنه، تا شیدر دوباره کامپایل نشود) ---------- */
+/* ---------- متریال جو حجمی (Rayleigh + Mie Single Scattering Approximation) ---------- */
+export function makeAtmosphereMaterial(opts: {
+  sunPos: THREE.Vector3;
+  isDir?: boolean;
+  color: string;
+  sunsetColor?: string;
+  intensity?: number;
+  mie?: number;
+}) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uSun: { value: opts.sunPos },
+      uIsDir: { value: opts.isDir ? 1 : 0 },
+      uColor: { value: new THREE.Color(opts.color) },
+      uSunset: { value: new THREE.Color(opts.sunsetColor ?? opts.color) },
+      uIntensity: { value: opts.intensity ?? 0.7 },
+      uMie: { value: opts.mie ?? 0.3 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vWN;
+      varying vec3 vWP;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWP = wp.xyz;
+        vWN = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uSun;
+      uniform float uIsDir;
+      uniform vec3 uColor;
+      uniform vec3 uSunset;
+      uniform float uIntensity;
+      uniform float uMie;
+      varying vec3 vWN;
+      varying vec3 vWP;
+      void main() {
+        vec3 N = normalize(vWN);
+        vec3 V = normalize(cameraPosition - vWP);
+        vec3 L = uIsDir > 0.5 ? normalize(uSun) : normalize(uSun - vWP);
+        // BackSide: dot(N, V) منفی است در مرکز و نزدیک ۰ در لبه‌ی خارجی جو
+        float rim = clamp(1.0 - max(-dot(N, V), 0.0), 0.0, 1.0);
+        float limb = pow(rim, 3.6);
+        float ndl = dot(N, L);
+        // نور خورشید + خط غروب گرم (Terminator scattering)
+        float dayLit = smoothstep(-0.32, 0.42, ndl);
+        float twilight = exp(-pow((ndl + 0.04) * 5.2, 2.0));
+        // پراکندگی Mie به جلو هنگام نگاه به سمت خورشید از پشت سیاره
+        float forwardScatter = pow(max(dot(-V, L), 0.0), 6.0) * uMie * rim;
+        vec3 col = mix(uColor, uSunset, clamp(twilight * 0.65 + forwardScatter * 0.35, 0.0, 0.85));
+        float alpha = limb * (dayLit * 0.92 + twilight * 0.45 + forwardScatter * 0.65) * uIntensity;
+        // نرم‌کردن لبه‌ی بسیار بیرونی پوسته‌ی جو
+        float outerFade = smoothstep(0.0, 0.24, max(-dot(N, V), 0.0));
+        alpha *= outerFade;
+        gl_FragColor = vec4(col * (1.1 + dayLit * 0.35), clamp(alpha, 0.0, 0.92));
+      }`,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.BackSide,
+    blending: THREE.AdditiveBlending,
+  });
+}
+
+/* ---------- متریال PBR علمی برای سیارات ---------- */
+export function makePlanetPBRMaterial(o: {
+  lightPos: THREE.Vector3;
+  isDir?: boolean;
+  roughness?: number;
+  ambient?: number;
+  airless?: boolean;
+  bumpStrength?: number;
+  ringShadow?: boolean;
+  ringInner?: number;
+  ringOuter?: number;
+}) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uMap: { value: null as THREE.Texture | null },
+      uHasMap: { value: 0 },
+      uNormalMap: { value: null as THREE.Texture | null },
+      uHasNormal: { value: 0 },
+      uSpecMap: { value: null as THREE.Texture | null },
+      uHasSpec: { value: 0 },
+      uCloudMap: { value: null as THREE.Texture | null },
+      uHasClouds: { value: 0 },
+      uCloudRotOffset: { value: 0 },
+      uRingMap: { value: null as THREE.Texture | null },
+      uHasRingShadow: { value: o.ringShadow ? 1 : 0 },
+      uRingInner: { value: o.ringInner ?? 1.24 },
+      uRingOuter: { value: o.ringOuter ?? 2.33 },
+      uRingAxis: { value: new THREE.Vector3(0, 1, 0) },
+      uPlanetCenter: { value: new THREE.Vector3() },
+      uPlanetRadius: { value: 1.0 },
+      uColor: { value: new THREE.Color("#ffffff") },
+      uLight: { value: o.lightPos },
+      uIsDir: { value: o.isDir ? 1 : 0 },
+      uRoughness: { value: o.roughness ?? 0.88 },
+      uAmbient: { value: o.ambient ?? 0.025 },
+      uAirless: { value: o.airless ? 1 : 0 },
+      uBump: { value: o.bumpStrength ?? 0 },
+      uAtmoTint: { value: new THREE.Color("#5298ff") },
+      uAtmoAmt: { value: 0 },
+      uSunColor: { value: new THREE.Color("#fff9ee") },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vWN;
+      varying vec3 vWP;
+      varying vec3 vObj;
+      void main() {
+        vUv = uv;
+        vObj = position;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWP = wp.xyz;
+        vWN = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uMap; uniform float uHasMap;
+      uniform sampler2D uNormalMap; uniform float uHasNormal;
+      uniform sampler2D uSpecMap; uniform float uHasSpec;
+      uniform sampler2D uCloudMap; uniform float uHasClouds; uniform float uCloudRotOffset;
+      uniform sampler2D uRingMap; uniform float uHasRingShadow;
+      uniform float uRingInner; uniform float uRingOuter;
+      uniform vec3 uRingAxis; uniform vec3 uPlanetCenter; uniform float uPlanetRadius;
+      uniform vec3 uColor; uniform vec3 uLight; uniform float uIsDir;
+      uniform float uRoughness; uniform float uAmbient; uniform float uAirless; uniform float uBump;
+      uniform vec3 uAtmoTint; uniform float uAtmoAmt; uniform vec3 uSunColor;
+      varying vec2 vUv; varying vec3 vWN; varying vec3 vWP; varying vec3 vObj;
+
+      const float PI = 3.14159265;
+
+      // GGX / Trowbridge-Reitz specular BRDF
+      float distributionGGX(float NdotH, float r) {
+        float a = r * r;
+        float a2 = a * a;
+        float d = NdotH * NdotH * (a2 - 1.0) + 1.0;
+        return a2 / max(PI * d * d, 0.0001);
+      }
+
+      // Fresnel Schlick
+      float fresnelSchlick(float cosT, float F0) {
+        return F0 + (1.0 - F0) * pow(clamp(1.0 - cosT, 0.0, 1.0), 5.0);
+      }
+
+      // Tangent frame via derivatives for normal & bump mapping
+      vec3 perturbNormal(vec3 N, vec3 pos, vec2 uv, vec3 mapN, float scale) {
+        vec3 q0 = dFdx(pos);
+        vec3 q1 = dFdy(pos);
+        vec2 st0 = dFdx(uv);
+        vec2 st1 = dFdy(uv);
+        vec3 S = normalize(q0 * st1.t - q1 * st0.t + 1e-6);
+        vec3 T = normalize(-q0 * st1.s + q1 * st0.s + 1e-6);
+        mat3 tbn = mat3(S, T, N);
+        vec3 n = mapN * 2.0 - 1.0;
+        n.xy *= scale;
+        return normalize(tbn * n);
+      }
+
+      void main() {
+        vec3 base = uHasMap > 0.5 ? texture2D(uMap, vUv).rgb : uColor;
+        // تبدیل sRGB→Linear تقریبی برای محاسبه‌ی PBR دقیق‌تر
+        vec3 albedo = pow(max(base, 0.0001), vec3(2.2));
+        vec3 N = normalize(vWN);
+        vec3 geomN = N;
+        vec3 V = normalize(cameraPosition - vWP);
+        vec3 L = uIsDir > 0.5 ? normalize(uLight) : normalize(uLight - vWP);
+
+        // نقشه‌ی نرمال واقعی یا برجستگی مشتق روشنایی دهانه‌ها
+        if (uHasNormal > 0.5) {
+          vec3 mapN = texture2D(uNormalMap, vUv).xyz;
+          N = perturbNormal(N, vWP, vUv, mapN, 1.15);
+        } else if (uBump > 0.01 && uHasMap > 0.5) {
+          float lum = dot(base, vec3(0.299, 0.587, 0.114));
+          vec3 dpdx = dFdx(vWP);
+          vec3 dpdy = dFdy(vWP);
+          float dldx = dFdx(lum);
+          float dldy = dFdy(lum);
+          vec3 r1 = cross(dpdy, N);
+          vec3 r2 = cross(N, dpdx);
+          float det = dot(dpdx, r1);
+          if (abs(det) > 1e-6) {
+            vec3 surfGrad = sign(det) * (dldx * r1 + dldy * r2);
+            N = normalize(abs(det) * N - surfGrad * uBump * 0.45);
+          }
+        }
+
+        // بازتاب اقیانوس‌ها با specularMap واقعی زمین
+        float waterMask = uHasSpec > 0.5 ? texture2D(uSpecMap, vUv).r : 0.0;
+        float rough = mix(uRoughness, 0.19, waterMask);
+
+        float ndl = dot(N, L);
+        float geomNdl = dot(geomN, L);
+        float ndv = max(dot(N, V), 0.001);
+
+        // ترمینیتور نرم برای اجرام دارای جو، تیز برای اجرام بی‌هوا
+        float wrap = uAirless > 0.5 ? 0.0 : 0.04;
+        float diff = clamp((ndl + wrap) / (1.0 + wrap), 0.0, 1.0);
+        // جلوگیری از نشت نور از پشت خط ترمینیتور روی بخش‌های دارای برجستگی
+        float terminatorGate = smoothstep(-0.08, 0.08, geomNdl);
+        diff *= terminatorGate;
+
+        // مدل Lommel-Seeliger برای سنگ‌پوش بی‌هوا (ماه و عطارد) — توزیع واقعی‌تر نور در لبه‌ها
+        if (uAirless > 0.5) {
+          float mu0 = max(ndl, 0.0);
+          float ls = mu0 / max(mu0 + ndv * 0.65, 0.08);
+          diff = mix(mu0, ls * 1.15, 0.62) * terminatorGate;
+        }
+
+        // سایه‌ی حلقه‌ها روی سطح زحل (analytic ray-plane intersection)
+        float ringShadow = 1.0;
+        if (uHasRingShadow > 0.5 && geomNdl > -0.15) {
+          float denom = dot(L, uRingAxis);
+          if (abs(denom) > 0.001) {
+            float t = dot(uPlanetCenter - vWP, uRingAxis) / denom;
+            if (t > 0.0) {
+              vec3 hit = vWP + L * t;
+              float dist = length(hit - uPlanetCenter) / uPlanetRadius;
+              if (dist >= uRingInner && dist <= uRingOuter) {
+                float u = (dist - uRingInner) / (uRingOuter - uRingInner);
+                float a = texture2D(uRingMap, vec2(u, 0.5)).a;
+                ringShadow = 1.0 - a * 0.88;
+              }
+            }
+          }
+        }
+
+        // سایه‌ی ابرها روی سطح (Earth / Venus)
+        float cloudShadow = 1.0;
+        if (uHasClouds > 0.5 && geomNdl > -0.1) {
+          vec2 cuv = vec2(fract(vUv.x + uCloudRotOffset), vUv.y);
+          float ca = texture2D(uCloudMap, cuv).r;
+          cloudShadow = 1.0 - smoothstep(0.2, 0.85, ca) * 0.42;
+        }
+
+        // مؤلفه‌ی آینه‌ای Cook-Torrance GGX (برای اقیانوس‌ها بسیار مشخص و برای خشکی بسیار محو)
+        vec3 H = normalize(L + V);
+        float ndh = max(dot(N, H), 0.0);
+        float vdh = max(dot(V, H), 0.0);
+        float D = distributionGGX(ndh, rough);
+        float F = fresnelSchlick(vdh, mix(0.02, 0.04, waterMask));
+        float spec = D * F * max(ndl, 0.0) * terminatorGate * mix(0.18, 2.2, waterMask);
+
+        vec3 sun = uSunColor * 1.48 * ringShadow * cloudShadow;
+        vec3 colLin = albedo * (uAmbient + diff * sun) + sun * spec * 0.42;
+
+        // بازتاب ظریف فرنل جو روی لبه
+        if (uAtmoAmt > 0.001) {
+          float rim = pow(1.0 - max(dot(geomN, V), 0.0), 3.4);
+          colLin += uAtmoTint * rim * uAtmoAmt * smoothstep(-0.22, 0.48, geomNdl);
+        }
+
+        // بازگشت به sRGB (با tone mapping در سطح Canvas یا کنترل‌شده)
+        vec3 col = pow(max(colLin, 0.0), vec3(1.0 / 2.2));
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  });
+}
+
+/* ---------- متریال حلقه‌ی زحل با سایه‌ی سیاره روی حلقه ---------- */
+export function makeRingMaterial(o: {
+  lightPos: THREE.Vector3;
+  ambient?: number;
+}) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uMap: { value: null as THREE.Texture | null },
+      uHasMap: { value: 0 },
+      uLightPos: { value: o.lightPos },
+      uPlanetCenter: { value: new THREE.Vector3() },
+      uPlanetRadius: { value: 1.0 },
+      uAmbient: { value: o.ambient ?? 0.04 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vWP;
+      varying vec3 vWN;
+      void main() {
+        vUv = uv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWP = wp.xyz;
+        vWN = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uMap;
+      uniform float uHasMap;
+      uniform vec3 uLightPos;
+      uniform vec3 uPlanetCenter;
+      uniform float uPlanetRadius;
+      uniform float uAmbient;
+      varying vec2 vUv;
+      varying vec3 vWP;
+      varying vec3 vWN;
+
+      void main() {
+        vec4 t = uHasMap > 0.5 ? texture2D(uMap, vUv) : vec4(0.84, 0.78, 0.68, 0.5);
+        if (t.a < 0.008) discard;
+
+        vec3 L = normalize(uLightPos - vWP);
+        vec3 V = normalize(cameraPosition - vWP);
+        vec3 N = normalize(vWN);
+
+        // سایه‌ی کروی سیاره روی حلقه (analytic ray-sphere intersection)
+        vec3 oc = vWP - uPlanetCenter;
+        float b = dot(oc, L);
+        float c = dot(oc, oc) - (uPlanetRadius * uPlanetRadius);
+        float h = b * b - c;
+        float shadow = 1.0;
+        if (b < 0.0 && h > 0.0) {
+          // نیم‌سایه‌ی نرم واقعی در مرز سایه‌ی سیاره روی حلقه
+          shadow = 1.0 - smoothstep(0.0, uPlanetRadius * 0.14, sqrt(h));
+        }
+
+        // پراکندگی به جلو/عقب ذرات یخی حلقه (مطابق تصاویر Cassini)
+        float phase = dot(L, V);
+        float backScatter = 1.0 + 0.22 * pow(max(phase, 0.0), 2.0);
+        // نیم‌رخ روشنایی عبور نور از سمت پشت حلقه
+        float sameSide = sign(dot(N, L)) * sign(dot(N, V));
+        float trans = sameSide > 0.0 ? 1.0 : mix(0.45, 0.85, 1.0 - t.a);
+
+        float lit = uAmbient + shadow * trans * backScatter * 1.12;
+        vec3 col = t.rgb * vec3(1.0, 0.97, 0.92) * lit;
+        gl_FragColor = vec4(col, t.a * 0.94);
+      }`,
+    transparent: true,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+}
+
+/* ---------- متریال نورپردازی‌شده ساده (پشتیبان) ---------- */
 export function makeLitMaterial(o: {
   lightPos: THREE.Vector3;
   ambient?: number;
@@ -142,7 +500,7 @@ export function makeLitMaterial(o: {
       uHasMap: { value: 0 },
       uColor: { value: new THREE.Color("#ffffff") },
       uLightPos: { value: o.lightPos },
-      uAmbient: { value: o.ambient ?? 0.08 },
+      uAmbient: { value: o.ambient ?? 0.04 },
       uTwoSided: { value: o.twoSided ? 1 : 0 },
     },
     vertexShader: /* glsl */ `
@@ -164,7 +522,7 @@ export function makeLitMaterial(o: {
         if (uTwoSided > 0.5 && !gl_FrontFacing) N = -N;
         vec3 L = normalize(uLightPos - vWP);
         float d = uTwoSided > 0.5 ? abs(dot(N, L)) : max(dot(N, L), 0.0);
-        vec3 col = uColor * t.rgb * (uAmbient + d * 1.25);
+        vec3 col = uColor * t.rgb * (uAmbient + d * 1.2);
         gl_FragColor = vec4(col, t.a);
       }`,
     transparent: o.transparent ?? false,
@@ -173,27 +531,49 @@ export function makeLitMaterial(o: {
   });
 }
 
+/* ---------- متریال فتوسفر خورشید (تکسچر SDO + قانون تیرگی لبه Eddington) ---------- */
 export function makeSunMaterial() {
   return new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 } },
+    uniforms: {
+      uTime: { value: 0 },
+      uMap: { value: null as THREE.Texture | null },
+      uHasMap: { value: 0 },
+    },
     vertexShader: /* glsl */ `
-      varying vec3 vN; varying vec3 vV; varying vec3 vObj;
+      varying vec2 vUv; varying vec3 vWN; varying vec3 vWP; varying vec3 vObj;
       void main() {
+        vUv = uv;
         vObj = position;
-        vN = normalize(normalMatrix * normal);
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vV = -mv.xyz;
-        gl_Position = projectionMatrix * mv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWP = wp.xyz;
+        vWN = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp;
       }`,
     fragmentShader: /* glsl */ `
-      uniform float uTime; varying vec3 vN; varying vec3 vV; varying vec3 vObj;
+      uniform float uTime;
+      uniform sampler2D uMap;
+      uniform float uHasMap;
+      varying vec2 vUv; varying vec3 vWN; varying vec3 vWP; varying vec3 vObj;
       ${GLSL_NOISE}
       void main() {
-        float g = fbm(vObj * 3.0 + vec3(0.0, uTime * 0.05, 0.0));
-        float g2 = fbm(vObj * 8.0 - vec3(uTime * 0.08));
-        float rim = pow(1.0 - clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0), 2.0);
-        vec3 c = mix(vec3(1.0, 0.45, 0.08), vec3(1.0, 0.85, 0.45), g * 0.8 + g2 * 0.4);
-        gl_FragColor = vec4(c * (1.6 + rim * 0.8), 1.0);
+        vec3 N = normalize(vWN);
+        vec3 V = normalize(cameraPosition - vWP);
+        float mu = clamp(dot(N, V), 0.0, 1.0);
+        // قانون تیرگی لبه واقعی خورشید (Solar Limb Darkening: u = 0.6)
+        float limbDark = mix(0.45, 1.0, pow(mu, 0.52));
+        vec3 texCol;
+        if (uHasMap > 0.5) {
+          vec2 uvA = vec2(fract(vUv.x + uTime * 0.004), vUv.y);
+          vec2 uvB = vec2(fract(vUv.x - uTime * 0.002 + 0.37), clamp(vUv.y + sin(uTime * 0.04 + vUv.x * 6.28) * 0.002, 0.0, 1.0));
+          texCol = mix(texture2D(uMap, uvA).rgb, texture2D(uMap, uvB).rgb, 0.3);
+        } else {
+          float g = fbm(vObj * 3.0 + vec3(0.0, uTime * 0.04, 0.0));
+          texCol = mix(vec3(1.0, 0.62, 0.25), vec3(1.0, 0.96, 0.85), g);
+        }
+        // رنگ واقعی فتوسفر G2V (۵۷۷۸K — سفید گرم در مرکز، کهربایی ظریف در لبه)
+        vec3 edgeTint = mix(vec3(1.0, 0.64, 0.32), vec3(1.0, 0.98, 0.94), smoothstep(0.0, 0.72, mu));
+        vec3 col = texCol * edgeTint * limbDark * 1.45;
+        gl_FragColor = vec4(col, 1.0);
       }`,
   });
 }

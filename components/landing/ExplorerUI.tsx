@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { MODES, MODE_ORDER, OBJECTS, OBJECT_MAP } from "./data";
+import { MODES, MODE_ORDER, OBJECTS, OBJECT_MAP, SCIENTIFIC_VS_ARTISTIC, TEXTURE_CREDITS } from "./data";
 import { SPEEDS, nav } from "./nav";
 
 function TopBar() {
@@ -59,6 +59,14 @@ function TopBar() {
             </ul>
           )}
         </div>
+        <button
+          type="button"
+          className="ex-credits-btn"
+          onClick={() => nav.setCreditsOpen(true)}
+          aria-label="منابع علمی و اعتبار تصاویر"
+        >
+          منابع علمی
+        </button>
         <a href="/galaxy" className="ex-cta">
           هدیه دادن ستاره
         </a>
@@ -114,6 +122,13 @@ function InfoPanel() {
           </div>
         ))}
       </dl>
+      {obj.missionCredit && (
+        <div className="ex-panel-credit">
+          <strong>منبع تصویر و داده</strong>
+          <p dir="ltr">{obj.missionCredit}</p>
+          {obj.dataNote && <span className="ex-panel-note">{obj.dataNote}</span>}
+        </div>
+      )}
       <div className="ex-panel-actions">
         <button type="button" className="ex-btn ex-btn-ghost" onClick={() => nav.goTo(obj.id)}>
           سفر به اینجا
@@ -166,9 +181,94 @@ function TimeBar() {
             {s.label}
           </button>
         ))}
+        {nav.mode === "solar" && (
+          <button
+            type="button"
+            className={nav.trueScale ? "on" : ""}
+            onClick={() => nav.toggleTrueScale()}
+            title="تغییر بین اندازه‌ی خوانا و نسبت واقعی شعاع سیارات"
+          >
+            {nav.trueScale ? "نسبت واقعی شعاع" : "اندازه فشرده"}
+          </button>
+        )}
         <button type="button" onClick={() => nav.home()} aria-label="بازگشت به نمای اصلی">
           ⌖
         </button>
+      </div>
+    </div>
+  );
+}
+
+function CreditsModal() {
+  if (!nav.creditsOpen) return null;
+  return (
+    <div className="ex-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ex-credits-title">
+      <div className="ex-modal">
+        <div className="ex-modal-head">
+          <div>
+            <span className="ex-chip" style={{ "--c": "#ffcf8a" } as React.CSSProperties}>شفافیت علمی و اعتبار منابع</span>
+            <h2 id="ex-credits-title">منابع NASA / JPL / ESA و تفکیک داده از جلوه‌ی بصری</h2>
+          </div>
+          <button
+            type="button"
+            className="ex-panel-close"
+            aria-label="بستن"
+            onClick={() => nav.setCreditsOpen(false)}
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="ex-modal-grid">
+          <section className="ex-modal-col is-sci">
+            <h3>داده‌های علمی معتبر</h3>
+            <ul>
+              {SCIENTIFIC_VS_ARTISTIC.scientific.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+          <section className="ex-modal-col is-art">
+            <h3>ساده‌سازی‌ها و جلوه‌های بصری</h3>
+            <ul>
+              {SCIENTIFIC_VS_ARTISTIC.artistic.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <h3 className="ex-modal-sub">منبع و مجوز تکسچرها و شیدرها</h3>
+        <div className="ex-credits-table-wrap">
+          <table className="ex-credits-table">
+            <thead>
+              <tr>
+                <th>جرم / لایه</th>
+                <th>فایل / ابزار</th>
+                <th>منبع مأموریت و اعتبار</th>
+                <th>مجوز</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TEXTURE_CREDITS.map((c) => (
+                <tr key={c.body}>
+                  <td>
+                    <span className={`ex-kind-dot is-${c.kind}`} aria-hidden="true" />
+                    {c.body}
+                  </td>
+                  <td dir="ltr" className="ex-mono">{c.asset}</td>
+                  <td>{c.source}</td>
+                  <td dir="ltr">{c.license}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p className="ex-modal-foot">
+          پارامترهای مداری و فیزیکی (انحراف محور، خروج از مرکز، شیب مداری، دوره‌ی چرخش، پخ‌شدگی قطبی و آلبدوی باند) مستقیماً از{" "}
+          <span dir="ltr">NASA NSSDCA Planetary Fact Sheet</span> استخراج شده‌اند.
+        </p>
       </div>
     </div>
   );
@@ -184,10 +284,20 @@ export default function ExplorerUI() {
       {nav.intro && <Intro />}
       <InfoPanel />
       <TimeBar />
-      {!nav.intro && note && <div className="ex-note">{note}</div>}
+      {!nav.intro && note && (
+        <div className="ex-note">
+          {note}
+          {nav.mode === "solar" && (
+            <button type="button" className="ex-note-link" onClick={() => nav.setCreditsOpen(true)}>
+              جزئیات منابع
+            </button>
+          )}
+        </div>
+      )}
       {!nav.intro && !nav.interacted && (
         <div className="ex-hint">بکشید تا بچرخد · اسکرول برای زوم · روی اجرام کلیک کنید</div>
       )}
+      <CreditsModal />
       <div className={`ex-warp${nav.warp ? " on" : ""}`} aria-hidden="true" />
     </>
   );
