@@ -12,18 +12,17 @@ import {
 import { hover, nav, pick } from "./nav";
 import { useNavSelector } from "./useNav";
 import {
-  glowTexture,
   makeAtmosphereMaterial,
   makePlanetPBRMaterial,
   makeRingMaterial,
   radialRing,
   ringTexture,
-  spikeTexture,
   uranusRingTexture,
 } from "./materials";
 import {
   createProminenceGeometry,
   makeChromosphereRimMaterial,
+  makeHeroStarburstMaterial,
   makeOuterCoronaVeilMaterial,
   makeProminenceMaterial,
   makeStellarCoronaMaterial,
@@ -37,27 +36,27 @@ const SUN_ORIGIN = new THREE.Vector3(0, 0, 0);
 const SUN_RADIUS = 12;
 
 const SUN_PROFILE: StarProfile = {
-  coolColor: "#421804",
-  baseColor: "#e69c35",
-  hotColor: "#fff3c7",
-  limbColor: "#a8440c",
-  coronaColor: "#ffaa44",
-  coronaOuterColor: "#7d2f0a",
+  coolColor: "#2b0d00",
+  baseColor: "#f2b01d",
+  hotColor: "#fff8d6",
+  limbColor: "#c25e04",
+  coronaColor: "#ffbe36",
+  coronaOuterColor: "#753802",
   cellScale: 7.4,
-  granuleContrast: 0.78,
-  spotAmount: 0.36,
+  granuleContrast: 0.96,
+  spotAmount: 0.42,
   spotScale: 3.2,
-  faculaeAmount: 0.58,
+  faculaeAmount: 0.72,
   flowSpeed: 0.24,
   displaceAmp: 0.012,
-  limbPower: 0.56,
+  limbPower: 0.36,
   polarScale: 0.99,
   gravityDarkening: 0,
-  coronaScale: 1.48,
-  coronaIntensity: 0.85,
+  coronaScale: 1.56,
+  coronaIntensity: 0.96,
   prominenceCount: 7,
-  prominenceColor: "#ff7c29",
-  prominenceHeight: 0.32,
+  prominenceColor: "#ff8c24",
+  prominenceHeight: 0.34,
   rotationSpeed: 0.075,
   companions: [],
   seed: 77,
@@ -65,14 +64,17 @@ const SUN_PROFILE: StarProfile = {
 
 function SolarSun() {
   const bodyRef = useRef<THREE.Mesh>(null);
+  const burstRef = useRef<THREE.Mesh>(null);
   const sdoTex = useOptionalTexture("/textures/sun.jpg", true);
-  const glow = useMemo(() => glowTexture(), []);
-  const spikes = useMemo(() => spikeTexture(), []);
 
   const photoMat = useMemo(() => makeStellarPhotosphereMaterial(SUN_PROFILE), []);
   const chromoMat = useMemo(() => makeChromosphereRimMaterial(SUN_PROFILE), []);
   const coronaMat = useMemo(() => makeStellarCoronaMaterial(SUN_PROFILE), []);
   const veilMat = useMemo(() => makeOuterCoronaVeilMaterial(SUN_PROFILE), []);
+  const burstMat = useMemo(
+    () => makeHeroStarburstMaterial(SUN_PROFILE.coronaColor, SUN_PROFILE.hotColor, SUN_PROFILE.seed),
+    [],
+  );
   const promGeos = useMemo(
     () =>
       createProminenceGeometry(
@@ -98,10 +100,11 @@ function SolarSun() {
       chromoMat.dispose();
       coronaMat.dispose();
       veilMat.dispose();
+      burstMat.dispose();
       promGeos.forEach((g) => g.dispose());
       promMat.dispose();
     },
-    [photoMat, chromoMat, coronaMat, veilMat, promGeos, promMat],
+    [photoMat, chromoMat, coronaMat, veilMat, burstMat, promGeos, promMat],
   );
 
   useFrame((state, delta) => {
@@ -112,6 +115,10 @@ function SolarSun() {
     coronaMat.uniforms.uTime.value = t;
     veilMat.uniforms.uTime.value = t;
     promMat.uniforms.uTime.value = t;
+    burstMat.uniforms.uTime.value = t;
+    burstMat.uniforms.uSpikeStrength.value = 0.28;
+    burstMat.uniforms.uIntensity.value = 0.92;
+    if (burstRef.current) burstRef.current.quaternion.copy(state.camera.quaternion);
     if (bodyRef.current) bodyRef.current.rotation.y += Math.min(delta, 0.05) * SUN_PROFILE.rotationSpeed;
   });
 
@@ -119,44 +126,25 @@ function SolarSun() {
     <group>
       <group scale={SUN_RADIUS}>
         <mesh ref={bodyRef} material={photoMat} onClick={pick("sun")} {...hover}>
-          <sphereGeometry args={[1, 80, 64]} />
+          <sphereGeometry args={[1, 96, 72]} />
         </mesh>
         <mesh material={chromoMat} scale={1.024} raycast={noRay}>
-          <sphereGeometry args={[1, 56, 42]} />
+          <sphereGeometry args={[1, 64, 48]} />
         </mesh>
         {promGeos.map((g, idx) => (
           <mesh key={idx} geometry={g} material={promMat} raycast={noRay} />
         ))}
         <mesh material={coronaMat} scale={SUN_PROFILE.coronaScale} raycast={noRay}>
-          <sphereGeometry args={[1, 40, 32]} />
+          <sphereGeometry args={[1, 48, 36]} />
         </mesh>
-        <mesh material={veilMat} scale={2.5} raycast={noRay}>
-          <sphereGeometry args={[1, 32, 24]} />
+        <mesh material={veilMat} scale={2.6} raycast={noRay}>
+          <sphereGeometry args={[1, 36, 28]} />
         </mesh>
       </group>
 
-      <sprite scale={[SUN_RADIUS * 3.8, SUN_RADIUS * 3.8, 1]} raycast={noRay}>
-        <spriteMaterial
-          map={glow}
-          color="#ffdca0"
-          transparent
-          opacity={0.3}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          toneMapped={true}
-        />
-      </sprite>
-      <sprite scale={[SUN_RADIUS * 6.2, SUN_RADIUS * 6.2, 1]} raycast={noRay}>
-        <spriteMaterial
-          map={spikes}
-          color="#ffe3b5"
-          transparent
-          opacity={0.07}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          toneMapped={true}
-        />
-      </sprite>
+      <mesh ref={burstRef} material={burstMat} scale={[SUN_RADIUS * 6.8, SUN_RADIUS * 6.8, 1]} renderOrder={1} raycast={noRay}>
+        <planeGeometry args={[1, 1]} />
+      </mesh>
     </group>
   );
 }
@@ -200,7 +188,7 @@ function SolarPlanet({ planet }: { planet: PlanetData }) {
         lightPos: SUN_ORIGIN,
         isDir: false,
         roughness: planet.roughness,
-        ambient: 0.022,
+        ambient: 0.004,
         airless: planet.airless,
         bumpStrength: planet.bumpStrength ?? 0,
         ringShadow: !!planet.ring,
@@ -249,7 +237,7 @@ function SolarPlanet({ planet }: { planet: PlanetData }) {
       planet.ring
         ? makeRingMaterial({
             lightPos: SUN_ORIGIN,
-            ambient: 0.055,
+            ambient: 0.012,
           })
         : null,
     [planet.ring],
@@ -368,7 +356,7 @@ function SolarPlanet({ planet }: { planet: PlanetData }) {
             onClick={pick(planet.id)}
             {...hover}
           >
-            <sphereGeometry args={[1, 72, 56]} />
+            <sphereGeometry args={[1, 96, 72]} />
           </mesh>
 
           {cloudMat && (

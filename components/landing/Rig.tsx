@@ -2,10 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Stars } from "@react-three/drei";
 import * as THREE from "three";
 import { nav } from "./nav";
-import { useNavSelector } from "./useNav";
 
 export default function Rig() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
@@ -14,7 +12,6 @@ export default function Rig() {
   const bg = useRef<THREE.Group>(null);
   const center = useRef(new THREE.Vector3());
   const projRef = useRef({ fov: -1, near: -1, far: -1 });
-  const mode = useNavSelector((n) => n.mode);
 
   // ورودی کاربر: چرخش آزاد ۳۶۰ درجه با کشیدن، زوم نرم با اسکرول/پینچ
   useEffect(() => {
@@ -130,11 +127,5 @@ export default function Rig() {
     bg.current?.position.copy(camera.position);
   }, -2);
 
-  return (
-    <group ref={bg}>
-      {mode !== "stars" && (
-        <Stars radius={300} depth={80} count={4200} factor={5.5} saturation={0.18} fade speed={0.25} />
-      )}
-    </group>
-  );
+  return <group ref={bg} />;
 }

@@ -122,8 +122,8 @@ void main() {
   float dayAmt = smoothstep(-0.10, 0.16, geomNdl);
   float diff = clamp((ndl + 0.02) / 1.02, 0.0, 1.0) * smoothstep(-0.08, 0.12, geomNdl);
 
-  // Subtle continental AO & deep rich ocean albedo darkening
-  albedo = mix(albedo * 0.92, albedo * vec3(0.76, 0.88, 1.08), waterMask * 0.38);
+  // Deeper sapphire-cobalt oceans matching Earth-in-space reference photography
+  albedo = mix(albedo * 0.94, albedo * vec3(0.68, 0.88, 1.24), waterMask * 0.46);
 
   // Crisp Cook-Torrance GGX sun glint strictly on oceans not occluded by thick cloud decks
   float rough = mix(0.9, 0.145, waterMask);
@@ -132,11 +132,11 @@ void main() {
   float F = 0.022 + 0.978 * pow(clamp(1.0 - max(dot(V, H), 0.0), 0.0, 1.0), 5.0) * mix(0.12, 1.0, waterMask);
   float spec = D * F * max(ndl, 0.0) * smoothstep(-0.03, 0.12, geomNdl) * mix(0.04, 1.15, waterMask) * cloudShadow;
 
-  vec3 sunCol = vec3(1.0, 0.97, 0.92) * 2.05;
-  vec3 dayLin = albedo * (0.007 + diff * sunCol * cloudShadow) + sunCol * spec * 0.56;
+  vec3 sunCol = vec3(1.0, 0.98, 0.94) * 2.25;
+  vec3 dayLin = albedo * (0.004 + diff * sunCol * cloudShadow) + sunCol * spec * 0.58;
 
   // Authentic Black Marble city lights (true dark ocean floors, warm sodium/LED clusters under clouds)
-  vec3 nightLin = albedo * 0.0025;
+  vec3 nightLin = albedo * 0.0012;
   if (uHasNight > 0.5) {
     vec3 rawNight = texture2D(uNight, vUv).rgb;
     float lum = dot(rawNight, vec3(0.2126, 0.7152, 0.0722));
@@ -147,7 +147,7 @@ void main() {
       cloudDim = 1.0 - smoothstep(0.28, 0.88, texture2D(uClouds, cuv).r) * 0.68;
     }
     vec3 cityTint = mix(vec3(1.0, 0.56, 0.18), vec3(1.0, 0.84, 0.58), smoothstep(0.18, 0.72, lum));
-    nightLin += cityTint * pow(mask, 1.35) * 1.18 * cloudDim;
+    nightLin += cityTint * pow(mask, 1.35) * 1.24 * cloudDim;
   }
 
   vec3 colLin = mix(nightLin, dayLin, dayAmt);
@@ -157,9 +157,9 @@ void main() {
   colLin += vec3(0.48, 0.15, 0.04) * twilight * 0.11;
 
   float mu = max(dot(geomN, V), 0.0);
-  float rim = pow(1.0 - mu, 3.8);
-  vec3 skyScat = vec3(0.10, 0.34, 0.96);
-  colLin += skyScat * rim * (0.015 + 0.44 * smoothstep(-0.22, 0.42, geomNdl));
+  float rim = pow(1.0 - mu, 3.6);
+  vec3 skyScat = vec3(0.14, 0.44, 1.0);
+  colLin += skyScat * rim * (0.015 + 0.62 * smoothstep(-0.22, 0.42, geomNdl));
 
   gl_FragColor = vec4(max(colLin, 0.0), 1.0);
 }`;
@@ -197,10 +197,10 @@ void main() {
   float day = smoothstep(-0.10, 0.22, ndl);
   float twi = exp(-pow((ndl + 0.01) * 6.4, 2.0));
   float forwardSilver = pow(max(dot(-V, L), 0.0), 5.0) * (1.0 - c * 0.5) * 0.35;
-  vec3 dayCol = vec3(0.96, 0.97, 1.0) * (0.14 + max(ndl, 0.0) * 1.48 * selfShadow + forwardSilver);
-  vec3 litCol = mix(vec3(0.004, 0.007, 0.014), dayCol, day);
+  vec3 dayCol = vec3(0.98, 0.99, 1.0) * (0.14 + max(ndl, 0.0) * 1.72 * selfShadow + forwardSilver);
+  vec3 litCol = mix(vec3(0.002, 0.004, 0.009), dayCol, day);
   litCol += vec3(0.85, 0.34, 0.12) * twi * 0.28 * selfShadow;
-  gl_FragColor = vec4(max(litCol, 0.0), smoothstep(0.08, 0.9, c) * 0.9);
+  gl_FragColor = vec4(max(litCol, 0.0), smoothstep(0.08, 0.88, c) * 0.94);
 }`;
 
 const innerAtmoFrag = /* glsl */ `
@@ -305,10 +305,10 @@ export default function EarthLayer() {
       makeAtmosphereMaterial({
         sunPos: sunDir,
         isDir: true,
-        color: "#3c84ff",
+        color: "#4d98ff",
         sunsetColor: "#ff7e3d",
-        intensity: 0.92,
-        mie: 0.45,
+        intensity: 1.12,
+        mie: 0.48,
       }),
     [sunDir],
   );

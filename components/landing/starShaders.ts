@@ -72,89 +72,89 @@ function rgbFromTemp(tempK: number): {
 } {
   if (tempK < 3650) {
     return {
-      cool: new THREE.Color("#290701"),
-      base: new THREE.Color("#b83e16"),
-      hot: new THREE.Color("#f09b4a"),
-      limb: new THREE.Color("#6e1404"),
-      corona: new THREE.Color("#d94c1a"),
-      coronaOuter: new THREE.Color("#5c1406"),
-      prom: new THREE.Color("#e85c22"),
+      cool: new THREE.Color("#1f0300"),
+      base: new THREE.Color("#d93c08"),
+      hot: new THREE.Color("#ffbe66"),
+      limb: new THREE.Color("#8a1500"),
+      corona: new THREE.Color("#ff661a"),
+      coronaOuter: new THREE.Color("#521002"),
+      prom: new THREE.Color("#ff6a1f"),
     };
   }
   if (tempK < 4050) {
     return {
-      cool: new THREE.Color("#360b02"),
-      base: new THREE.Color("#c94e1c"),
-      hot: new THREE.Color("#f5ae5b"),
-      limb: new THREE.Color("#851d07"),
-      corona: new THREE.Color("#e66224"),
-      coronaOuter: new THREE.Color("#6e1a09"),
-      prom: new THREE.Color("#f06e28"),
+      cool: new THREE.Color("#290600"),
+      base: new THREE.Color("#e8550d"),
+      hot: new THREE.Color("#ffd07a"),
+      limb: new THREE.Color("#a82202"),
+      corona: new THREE.Color("#ff7b24"),
+      coronaOuter: new THREE.Color("#631603"),
+      prom: new THREE.Color("#ff7c29"),
     };
   }
   if (tempK < 4950) {
     return {
-      cool: new THREE.Color("#3d1606"),
-      base: new THREE.Color("#d9782e"),
-      hot: new THREE.Color("#f7c878"),
-      limb: new THREE.Color("#8f330c"),
-      corona: new THREE.Color("#e88435"),
-      coronaOuter: new THREE.Color("#7a2a0e"),
-      prom: new THREE.Color("#f28634"),
+      cool: new THREE.Color("#2b0d00"),
+      base: new THREE.Color("#f08a18"),
+      hot: new THREE.Color("#ffe799"),
+      limb: new THREE.Color("#b34404"),
+      corona: new THREE.Color("#ffa62b"),
+      coronaOuter: new THREE.Color("#6e2903"),
+      prom: new THREE.Color("#ff9924"),
     };
   }
   if (tempK < 6100) {
     return {
-      cool: new THREE.Color("#3b1a06"),
-      base: new THREE.Color("#e0a143"),
-      hot: new THREE.Color("#fae6ae"),
-      limb: new THREE.Color("#9e4a12"),
-      corona: new THREE.Color("#e89a38"),
-      coronaOuter: new THREE.Color("#7d330e"),
-      prom: new THREE.Color("#f07c28"),
+      cool: new THREE.Color("#2b1200"),
+      base: new THREE.Color("#f2b41f"),
+      hot: new THREE.Color("#fff7cf"),
+      limb: new THREE.Color("#c26406"),
+      corona: new THREE.Color("#ffbf38"),
+      coronaOuter: new THREE.Color("#7a3c03"),
+      prom: new THREE.Color("#ffa026"),
     };
   }
   if (tempK < 7400) {
     return {
-      cool: new THREE.Color("#4f341c"),
-      base: new THREE.Color("#d8c29e"),
-      hot: new THREE.Color("#f7f0df"),
-      limb: new THREE.Color("#9c703c"),
-      corona: new THREE.Color("#d9be8e"),
-      coronaOuter: new THREE.Color("#785630"),
-      prom: new THREE.Color("#e0a462"),
+      cool: new THREE.Color("#33200a"),
+      base: new THREE.Color("#f5dca8"),
+      hot: new THREE.Color("#ffffff"),
+      limb: new THREE.Color("#bfa060"),
+      corona: new THREE.Color("#ffebc2"),
+      coronaOuter: new THREE.Color("#755b30"),
+      prom: new THREE.Color("#ffd28a"),
     };
   }
   if (tempK < 9400) {
     return {
-      cool: new THREE.Color("#38568f"),
-      base: new THREE.Color("#9ec0f5"),
-      hot: new THREE.Color("#e6f0ff"),
-      limb: new THREE.Color("#4b78c7"),
-      corona: new THREE.Color("#7caeff"),
-      coronaOuter: new THREE.Color("#294d94"),
-      prom: new THREE.Color("#72a6ff"),
+      cool: new THREE.Color("#07225e"),
+      base: new THREE.Color("#4ba3ff"),
+      hot: new THREE.Color("#f2fbff"),
+      limb: new THREE.Color("#1f6bff"),
+      corona: new THREE.Color("#6ec0ff"),
+      coronaOuter: new THREE.Color("#0c328a"),
+      prom: new THREE.Color("#70c4ff"),
     };
   }
   if (tempK < 12000) {
     return {
-      cool: new THREE.Color("#224285"),
-      base: new THREE.Color("#82b0f7"),
-      hot: new THREE.Color("#dfeeff"),
-      limb: new THREE.Color("#3667cc"),
-      corona: new THREE.Color("#639cff"),
-      coronaOuter: new THREE.Color("#1f4294"),
-      prom: new THREE.Color("#5b96ff"),
+      cool: new THREE.Color("#041952"),
+      base: new THREE.Color("#2c8fff"),
+      hot: new THREE.Color("#ebfbff"),
+      limb: new THREE.Color("#1159f2"),
+      corona: new THREE.Color("#4fb3ff"),
+      coronaOuter: new THREE.Color("#082b80"),
+      prom: new THREE.Color("#5cbaff"),
     };
   }
   return {
-    cool: new THREE.Color("#143075"),
-    base: new THREE.Color("#669af2"),
-    hot: new THREE.Color("#d4e6ff"),
-    limb: new THREE.Color("#2452bd"),
-    corona: new THREE.Color("#4c88f5"),
-    coronaOuter: new THREE.Color("#17378a"),
-    prom: new THREE.Color("#4f8fff"),
+    cool: new THREE.Color("#031345"),
+    base: new THREE.Color("#1f7eff"),
+    hot: new THREE.Color("#e0f7ff"),
+    limb: new THREE.Color("#0d4ae6"),
+    corona: new THREE.Color("#3aa3ff"),
+    coronaOuter: new THREE.Color("#06236e"),
+    prom: new THREE.Color("#45a8ff"),
   };
 }
 
@@ -171,19 +171,19 @@ export function getStarProfile(star: CatalogStar): StarProfile {
   const isHotB = /^B/.test(sp) || T >= 11000;
   const isWhiteA = /^A/.test(sp) || (T >= 7500 && T < 11000);
 
-  let cellScale = 6.2;
-  let granuleContrast = 0.65;
-  let spotAmount = 0.34;
-  let spotScale = 2.8;
-  let faculaeAmount = 0.45;
-  let flowSpeed = 0.22;
-  let displaceAmp = 0.008;
-  let limbPower = 0.52;
+  let cellScale = 6.8;
+  let granuleContrast = 0.96;
+  let spotAmount = 0.42;
+  let spotScale = 2.9;
+  let faculaeAmount = 0.72;
+  let flowSpeed = 0.24;
+  let displaceAmp = 0.009;
+  let limbPower = 0.38;
   let polarScale = 0.99;
   let gravityDarkening = 0.0;
-  let coronaScale = 1.32;
-  let coronaIntensity = 0.68;
-  let prominenceCount = 5;
+  let coronaScale = 1.48;
+  let coronaIntensity = 0.92;
+  let prominenceCount = 6;
   let prominenceHeight = 0.26;
   let rotationSpeed = 0.14;
   const companions: StarCompanion[] = [];
@@ -636,82 +636,90 @@ export function makeStellarPhotosphereMaterial(profile: StarProfile, sdoTex?: TH
         vec3 dir0 = normalize(vObj);
         vec3 p0 = diffRotate(dir0, t * 0.28) + vec3(uSeed, uSeed * 0.37, -uSeed * 0.51);
 
-        // Dual-layer domain warping mimics turbulent MHD convective plasma flow
+        // Dual-layer turbulent domain warping mimics boiling MHD plasma vortices
         vec3 warpA = vec3(
-          fbm(p0 * 2.5 + vec3(t * 0.16, 0.0, -t * 0.12)),
-          fbm(p0 * 2.5 + vec3(4.3, t * 0.14, 2.1)),
-          fbm(p0 * 2.5 + vec3(-2.7, 5.1, t * 0.15))
+          fbm(p0 * 2.8 + vec3(t * 0.16, 0.0, -t * 0.12)),
+          fbm(p0 * 2.8 + vec3(4.3, t * 0.14, 2.1)),
+          fbm(p0 * 2.8 + vec3(-2.7, 5.1, t * 0.15))
         ) - 0.5;
-        vec3 pw = p0 + warpA * 0.44;
+        vec3 warpB = vec3(
+          noise(p0 * 7.5 + warpA * 2.4 + vec3(t * 0.22, -t * 0.18, 0.0)),
+          noise(p0 * 7.5 - warpA * 2.1 + vec3(1.9, t * 0.19, 3.3)),
+          noise(p0 * 7.5 + warpA * 1.9 + vec3(-3.1, 2.4, t * 0.21))
+        ) - 0.5;
+        vec3 pw = p0 + warpA * 0.48 + warpB * 0.16;
 
-        // Sharp multi-scale boiling granulation + ridged filamentary MHD network
-        float macro = fbm(pw * (uCellScale * 0.48) + vec3(0.0, t * 0.10, 0.0));
-        float granules = cellularGranules(pw * (uCellScale * 1.15) + vec3(t * 0.08, -t * 0.05, t * 0.04));
-        float ridges = ridgedFbm(pw * (uCellScale * 1.85) - vec3(t * 0.12, 0.0, t * 0.09));
-        float superFine = ridgedFbm(pw * (uCellScale * 4.2) + vec3(-t * 0.15, t * 0.11, 0.0));
+        // Hyper-crisp boiling granulation: bright rounded convection cells + dark intergranular lanes + blazing filaments
+        float macro = fbm(pw * (uCellScale * 0.58) + vec3(0.0, t * 0.11, 0.0));
+        float cellEdge = cellularGranules(pw * (uCellScale * 1.32) + vec3(t * 0.09, -t * 0.06, t * 0.05));
+        float granules = 1.0 - cellEdge;
+        float ridges = ridgedFbm(pw * (uCellScale * 2.25) - vec3(t * 0.14, 0.0, t * 0.11));
+        float microSpark = ridgedFbm(pw * (uCellScale * 5.2) + vec3(-t * 0.20, t * 0.15, 0.0));
 
+        float contrast = max(uGranuleContrast, 0.85);
         float procPlasma = mix(
           0.5,
-          macro * 0.30 + granules * 0.28 + ridges * 0.26 + superFine * 0.16,
-          uGranuleContrast
+          macro * 0.22 + granules * 0.30 + ridges * 0.28 + microSpark * 0.20,
+          contrast
         );
 
-        // Blend real NASA SDO /textures/sun.jpg (two counter-rotating warped layers to hide seams)
+        // Blend real NASA SDO /textures/sun.jpg only for the Sun, amplified with sharp procedural convection
         float plasma = procPlasma;
         if (uHasTex > 0.5) {
           vec3 sdoDirA = diffRotate(dir0, t * 0.045 + uSeed * 0.1);
           vec3 sdoDirB = diffRotate(dir0, -t * 0.032 + uSeed * 0.37 + 1.57);
-          vec2 uvA = sphUv(normalize(sdoDirA + warpA * 0.09));
-          vec2 uvB = sphUv(normalize(sdoDirB - warpA * 0.06));
+          vec2 uvA = sphUv(normalize(sdoDirA + warpA * 0.08));
+          vec2 uvB = sphUv(normalize(sdoDirB - warpA * 0.05));
           vec3 texA = texture2D(uTex, uvA).rgb;
           vec3 texB = texture2D(uTex, uvB).rgb;
           float lumA = dot(texA, vec3(0.2126, 0.7152, 0.0722));
           float lumB = dot(texB, vec3(0.2126, 0.7152, 0.0722));
-          // Pole blend avoids equirectangular pinching artifact near |y| = 1
           float poleFade = 1.0 - smoothstep(0.76, 0.96, abs(dir0.y));
-          float sdo = clamp((lumA * 0.62 + lumB * 0.38) * 1.45, 0.0, 1.0);
-          plasma = mix(procPlasma, sdo * 0.58 + procPlasma * 0.48, 0.62 * poleFade);
+          float sdo = clamp(pow((lumA * 0.65 + lumB * 0.35) * 1.48, 1.3), 0.0, 1.0);
+          plasma = mix(procPlasma, sdo * 0.45 + procPlasma * 0.65, 0.58 * poleFade);
         }
 
-        // Authentic active-region magnetic sunspot belts (umbra + striated penumbra)
+        // Sharp dark magnetic convective troughs & sunspot pores
         float lat = abs(dir0.y);
-        float spotBelt = smoothstep(0.05, 0.22, lat) * smoothstep(0.74, 0.36, lat);
-        float spotNoise = fbm(pw * (uSpotScale * 1.1) + vec3(11.4, -t * 0.04, 6.2));
-        float spotThresh = mix(0.26, 0.40, spotBelt);
-        float penumbra = smoothstep(spotThresh + 0.02, spotThresh - 0.10, spotNoise) * uSpotAmount * (0.42 + 0.58 * spotBelt);
-        float umbra = smoothstep(spotThresh - 0.04, spotThresh - 0.13, spotNoise) * uSpotAmount * (0.42 + 0.58 * spotBelt);
-        float striation = 0.65 + 0.35 * ridgedFbm(pw * (uCellScale * 3.6));
+        float spotBelt = smoothstep(0.04, 0.22, lat) * smoothstep(0.78, 0.34, lat);
+        float spotNoise = fbm(pw * (uSpotScale * 1.25) + vec3(11.4, -t * 0.05, 6.2));
+        float spotThresh = mix(0.28, 0.42, spotBelt);
+        float penumbra = (1.0 - smoothstep(spotThresh - 0.11, spotThresh + 0.02, spotNoise)) * uSpotAmount * (0.45 + 0.55 * spotBelt);
+        float umbra = (1.0 - smoothstep(spotThresh - 0.14, spotThresh - 0.04, spotNoise)) * uSpotAmount * (0.45 + 0.55 * spotBelt);
+        float striation = 0.58 + 0.42 * ridgedFbm(pw * (uCellScale * 4.4));
 
-        // Incandescent magnetic faculae veins surrounding active regions & toward the limb
-        float faculae = smoothstep(0.50, 0.80, ridges) * smoothstep(0.30, 0.52, spotNoise) * (1.0 - mu * 0.28) * uFaculaeAmount;
+        // Intense white-hot magnetic faculae & swirling solar flare veins
+        float flareVeins = smoothstep(0.46, 0.78, ridges * 0.7 + microSpark * 0.3) * uFaculaeAmount;
+        float coreBurst = smoothstep(0.68, 0.94, macro * 0.55 + ridges * 0.45) * (0.55 + 0.45 * mu);
 
-        // True linear blackbody thermal ramp (rich dark intergranular lanes -> incandescent peaks)
-        float pSharp = clamp(pow(clamp(plasma, 0.0, 1.0), 1.18), 0.0, 1.0);
-        vec3 col = mix(uCoolColor * 0.72, uBaseColor, smoothstep(0.14, 0.56, pSharp));
-        col = mix(col, uHotColor * 1.18, smoothstep(0.56, 0.92, pSharp) * 0.86 + faculae * 0.46);
+        // High-dynamic-range blackbody thermal ramp: deep obsidian-colored convective troughs -> incandescent white peaks
+        float pSharp = clamp(pow(clamp(plasma, 0.0, 1.0), 1.42) * 1.38, 0.0, 1.0);
+        vec3 col = mix(uCoolColor * 0.48, uBaseColor * 1.15, smoothstep(0.08, 0.46, pSharp));
+        col = mix(col, uHotColor * 1.48, smoothstep(0.48, 0.84, pSharp) * 0.88 + flareVeins * 0.38);
 
-        // Apply striated penumbra and near-black convective umbra
-        vec3 penCol = mix(uCoolColor * 0.85, uBaseColor * 0.55, striation * 0.62);
-        col = mix(col, penCol, clamp(penumbra * 0.9, 0.0, 0.88));
-        col = mix(col, uCoolColor * 0.14, clamp(umbra * 0.96, 0.0, 0.94));
+        // Dark convective lanes / pores for genuine photographic texture (prevents smooth plastic sphere look)
+        float darkLane = 1.0 - smoothstep(0.10, 0.42, cellEdge * 0.42 + pSharp * 0.58);
+        col = mix(col, uCoolColor * 0.16, darkLane * 0.72);
+        vec3 penCol = mix(uCoolColor * 0.72, uBaseColor * 0.52, striation * 0.65);
+        col = mix(col, penCol, clamp(penumbra * 0.92, 0.0, 0.88));
+        col = mix(col, uCoolColor * 0.06, clamp(umbra * 0.96, 0.0, 0.94));
 
         // Von Zeipel gravity darkening for rapid oblate rotators (Achernar, Altair, Regulus, Vega)
         float grav = 1.0 - uGravDark * (1.0 - lat * lat) * 0.68;
         float polarBoost = mix(1.0, 1.24, uGravDark * lat * lat);
         col *= grav * polarBoost;
 
-        // Physical Eddington solar limb darkening + fiery spicule chromospheric rim
-        float limbDark = mix(0.20, 1.0, pow(mu, uLimbPower + 0.16));
-        col = mix(uLimbColor * (0.38 + 0.62 * col), col, smoothstep(0.0, 0.62, mu)) * limbDark;
+        // Luminous Eddington edge (avoid muddy dark brown borders) + incandescent spicule chromosphere flare
+        float limbDark = mix(0.44, 1.0, pow(mu, max(uLimbPower, 0.28)));
+        col = mix(uLimbColor * (0.65 + 0.55 * col), col, smoothstep(0.0, 0.48, mu)) * limbDark;
 
-        float spicule = ridgedFbm(dir0 * 24.0 + vec3(t * 0.35, -t * 0.28, t * 0.18));
-        vec3 chromoRim = mix(uLimbColor * 1.2, uHotColor, 0.28) * pow(1.0 - mu, 3.6) * (0.55 + spicule * 0.85);
-        col += chromoRim * 0.78;
+        float spicule = ridgedFbm(dir0 * 32.0 + vec3(t * 0.45, -t * 0.35, t * 0.22));
+        vec3 chromoRim = mix(uBaseColor * 1.45, uHotColor * 1.85, 0.58) * pow(1.0 - mu, 3.0) * (0.65 + spicule * 1.15);
+        col += chromoRim * 1.18;
 
-        // Selective HDR incandescent peaks trigger clean subtle bloom under ACES Filmic
-        float hotPeak = smoothstep(0.78, 0.98, pSharp) * (0.45 + 0.55 * mu) * (1.0 - umbra * 0.85);
-        col *= 1.02;
-        col += uHotColor * (hotPeak * 0.58 + faculae * 0.28);
+        // Crisp HDR incandescent white-hot plasma hotspots trigger selective Bloom cleanly against black space
+        float hotPeak = smoothstep(0.68, 0.96, pSharp) * (1.0 - umbra * 0.88);
+        col += uHotColor * (hotPeak * 0.82 + coreBurst * 0.36 + flareVeins * 0.28);
 
         gl_FragColor = vec4(max(col, 0.0), 1.0);
       }`,
@@ -756,13 +764,13 @@ export function makeChromosphereRimMaterial(profile: StarProfile) {
         vec3 N = normalize(vWN);
         vec3 V = normalize(cameraPosition - vWP);
         float ndv = max(dot(N, V), 0.0);
-        float rim = pow(1.0 - ndv, 4.2);
-        float t = uTime * (0.28 + uFlowSpeed * 0.65);
-        float spikes = ridgedFbm(normalize(vObj) * 26.0 + vec3(uSeed, t * 0.55, -t * 0.42));
-        float veil = fbm(normalize(vObj) * 9.0 - vec3(t * 0.25, uSeed * 0.5, t * 0.18));
-        float mask = rim * (0.35 + spikes * 0.95) * (0.55 + veil * 0.55);
-        vec3 col = mix(uLimbColor * 1.15, uHotColor * 1.35, spikes * 0.45);
-        gl_FragColor = vec4(col * 1.32, clamp(mask * 0.85, 0.0, 0.82));
+        float rim = pow(1.0 - ndv, 3.4);
+        float t = uTime * (0.34 + uFlowSpeed * 0.75);
+        float spikes = ridgedFbm(normalize(vObj) * 30.0 + vec3(uSeed, t * 0.65, -t * 0.48));
+        float veil = fbm(normalize(vObj) * 11.0 - vec3(t * 0.28, uSeed * 0.5, t * 0.22));
+        float mask = rim * (0.45 + spikes * 1.25) * (0.52 + veil * 0.58);
+        vec3 col = mix(uLimbColor * 1.25, uHotColor * 1.75, clamp(spikes * 0.72, 0.0, 1.0));
+        gl_FragColor = vec4(col * 1.55, clamp(mask * 0.92, 0.0, 0.92));
       }`,
     transparent: true,
     depthWrite: false,
@@ -845,27 +853,27 @@ export function makeStellarCoronaMaterial(profile: StarProfile) {
           float h = clamp((r - rInner) / max(rOuter - rInner, 0.001), 0.0, 1.0);
           vec3 dir = p / max(r, 0.001);
 
-          // Radial MHD coronal streamers curving outward with solar rotation
-          float swirl = h * 0.38;
+          // Sharp radial MHD coronal streamer jets fanning outward like reference Golden Star
+          float swirl = h * 0.28;
           vec3 sd = normalize(vec3(
             dir.x * cos(swirl) - dir.z * sin(swirl),
             dir.y,
             dir.x * sin(swirl) + dir.z * cos(swirl)
           ));
-          float plumeA = fbm(sd * 4.2 + vec3(uSeed, tAnim * 0.32, -tAnim * 0.24));
-          float plumeB = fbm(sd * 9.5 - vec3(tAnim * 0.55, uSeed * 0.4, h * 2.2));
-          float streamer = smoothstep(0.28, 0.88, plumeA * 0.58 + plumeB * 0.42);
+          float plumeA = fbm(sd * 5.8 + vec3(uSeed, tAnim * 0.36, -tAnim * 0.28));
+          float plumeB = fbm(sd * 14.5 - vec3(tAnim * 0.62, uSeed * 0.4, h * 1.8));
+          float streamer = pow(smoothstep(0.24, 0.82, plumeA * 0.52 + plumeB * 0.48), 1.45);
 
-          float falloff = pow(1.0 - h, 2.75);
-          float dens = falloff * (0.18 + streamer * 0.72);
-          vec3 col = mix(uInnerColor * 1.18, uOuterColor * 0.78, pow(h, 0.82));
+          float falloff = pow(1.0 - h, 2.35);
+          float dens = falloff * (0.14 + streamer * 1.08);
+          vec3 col = mix(uInnerColor * 1.55, uOuterColor * 0.88, pow(h, 0.78));
           acc += col * dens;
           totalDens += dens;
         }
 
         float stepNorm = dt / max(rOuter, 0.001);
-        vec3 finalCol = acc * stepNorm * 0.92 * uIntensity;
-        float alpha = clamp(totalDens * stepNorm * 0.62 * uIntensity, 0.0, 0.62);
+        vec3 finalCol = acc * stepNorm * 1.28 * uIntensity;
+        float alpha = clamp(totalDens * stepNorm * 0.78 * uIntensity, 0.0, 0.76);
         gl_FragColor = vec4(finalCol, alpha);
       }`,
     transparent: true,
@@ -1453,26 +1461,98 @@ export function makeInstancedFlareMaterial() {
         float r = length(c);
         if (r > 1.0) discard;
 
-        // Sharp Airy-disk core + delicate optical halo + crisp 4-point star diffraction spikes
-        float core = exp(-r * r * 110.0);
-        float mid = exp(-r * r * 16.0) * 0.52;
-        float outer = pow(max(0.0, 1.0 - r), 3.6) * 0.20;
+        // Razor-sharp Airy-disk core + needle-thin 4-point cross diffraction spikes (matching bright star reference)
+        float core = exp(-r * r * 175.0);
+        float tightHalo = exp(-r * r * 26.0) * 0.56;
+        float outer = pow(max(0.0, 1.0 - r), 4.4) * 0.16;
 
-        float sx = exp(-abs(c.y) * 84.0) * pow(max(0.0, 1.0 - abs(c.x)), 2.2);
-        float sy = exp(-abs(c.x) * 84.0) * pow(max(0.0, 1.0 - abs(c.y)), 2.2);
-        float spikes = (sx + sy) * 0.62;
+        float sx = exp(-abs(c.y) * 120.0) * pow(max(0.0, 1.0 - abs(c.x)), 1.9);
+        float sy = exp(-abs(c.x) * 120.0) * pow(max(0.0, 1.0 - abs(c.y)), 1.9);
+        float spikes = (sx + sy) * 0.92;
 
         // Subtle radial chromatic dispersion along diffraction spikes
         float fringe = smoothstep(0.08, 0.72, r);
-        vec3 dispTint = mix(vColor, vColor * vec3(1.12, 0.96, 1.18), fringe * 0.35);
+        vec3 dispTint = mix(vColor, vColor * vec3(1.1, 0.96, 1.2), fringe * 0.35);
 
-        float twinkle = 0.91 + 0.09 * sin(uTime * 1.9 + vSeed * 19.0);
-        float lum = (core * 2.0 + mid + outer + spikes) * twinkle * vAlpha;
+        float twinkle = 0.9 + 0.1 * sin(uTime * 2.1 + vSeed * 19.0);
+        float lum = (core * 2.8 + tightHalo + outer + spikes) * twinkle * vAlpha;
 
-        vec3 col = mix(dispTint, vec3(1.0, 0.985, 0.97), clamp(core * 0.85, 0.0, 1.0));
-        gl_FragColor = vec4(col * lum, clamp(lum, 0.0, 0.98));
+        vec3 col = mix(dispTint, vec3(1.0, 0.99, 0.98), clamp(core * 0.92 + spikes * 0.25, 0.0, 1.0));
+        gl_FragColor = vec4(col * lum, clamp(lum, 0.0, 1.0));
       }
     `,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.AdditiveBlending,
+    toneMapped: true,
+  });
+}
+
+/**
+ * Photographic optical starburst + razor-sharp JWST/Hubble cross diffraction spikes
+ * and animated radial coronal rays bursting directly around the hero star.
+ */
+export function makeHeroStarburstMaterial(coronaHex: string, hotHex: string, seed: number) {
+  const seedOff = ((seed % 509) / 509) * 23.1;
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uSeed: { value: seedOff },
+      uColor: { value: new THREE.Color(coronaHex) },
+      uHot: { value: new THREE.Color(hotHex) },
+      uIntensity: { value: 1.0 },
+      uSpikeStrength: { value: 0.72 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uSeed;
+      uniform vec3 uColor;
+      uniform vec3 uHot;
+      uniform float uIntensity;
+      uniform float uSpikeStrength;
+      varying vec2 vUv;
+      ${GLSL_NOISE}
+      void main() {
+        vec2 c = vUv * 2.0 - 1.0;
+        float r = length(c);
+        if (r > 1.0) discard;
+
+        float ang = atan(c.y, c.x);
+
+        // Animated fine radial coronal rays fanning 360° around the star disc (echoing Golden & Blue Star references)
+        vec3 pRay = vec3(cos(ang) * 5.2, sin(ang) * 5.2, uSeed + uTime * 0.08);
+        float rayBroad = fbm(pRay * 1.45);
+        float rayFine = fbm(vec3(cos(ang) * 14.0, sin(ang) * 14.0, uSeed * 1.3 - uTime * 0.14));
+        float rays = pow(clamp(rayBroad * 0.56 + rayFine * 0.44, 0.0, 1.0), 1.85);
+        float radialEnv = smoothstep(0.08, 0.19, r) * pow(max(0.0, 1.0 - r), 2.35);
+        float burst = rays * radialEnv * 1.65;
+
+        // Soft glowing inner corona envelope (zero dirty halo box edge)
+        float innerGlow = exp(-r * r * 14.5) * 0.82;
+        float softHalo = exp(-r * r * 4.8) * 0.24 * pow(max(0.0, 1.0 - r), 1.4);
+
+        // Razor-sharp needle-thin 4-point primary cross diffraction spikes + subtle secondary X-spikes
+        float sx = exp(-abs(c.y) * (88.0 + r * 28.0)) * pow(max(0.0, 1.0 - abs(c.x)), 1.55);
+        float sy = exp(-abs(c.x) * (88.0 + r * 28.0)) * pow(max(0.0, 1.0 - abs(c.y)), 1.55);
+        vec2 d45 = vec2(c.x * 0.7071 - c.y * 0.7071, c.x * 0.7071 + c.y * 0.7071);
+        float dx = exp(-abs(d45.y) * 135.0) * pow(max(0.0, 1.0 - abs(d45.x)), 2.8);
+        float dy = exp(-abs(d45.x) * 135.0) * pow(max(0.0, 1.0 - abs(d45.y)), 2.8);
+        float spikes = ((sx + sy) * 1.15 + (dx + dy) * 0.34) * uSpikeStrength;
+
+        // Taper strictly to zero at quad perimeter
+        float edgeMask = 1.0 - smoothstep(0.86, 1.0, r);
+        float energy = (burst + innerGlow + softHalo + spikes) * edgeMask * uIntensity;
+
+        vec3 col = mix(uColor * 1.18, uHot * 1.42, clamp(innerGlow * 0.68 + spikes * 0.72 + rays * 0.28, 0.0, 1.0));
+        gl_FragColor = vec4(col * energy, clamp(energy, 0.0, 0.96));
+      }`,
     transparent: true,
     depthWrite: false,
     depthTest: true,
