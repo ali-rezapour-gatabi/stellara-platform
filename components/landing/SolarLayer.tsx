@@ -200,7 +200,7 @@ function SolarPlanet({ planet }: { planet: PlanetData }) {
         lightPos: SUN_ORIGIN,
         isDir: false,
         roughness: planet.roughness,
-        ambient: 0.016,
+        ambient: 0.028,
         airless: planet.airless,
         bumpStrength: planet.bumpStrength ?? 0,
         ringShadow: !!planet.ring,
@@ -259,9 +259,9 @@ function SolarPlanet({ planet }: { planet: PlanetData }) {
     const pts = planetOrbitPoints(planet, 256);
     const geo = new THREE.BufferGeometry().setFromPoints(pts);
     const mat = new THREE.LineBasicMaterial({
-      color: planet.color,
+      color: "#a9c6e8",
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.34,
       depthWrite: false,
     });
     return new THREE.LineLoop(geo, mat);
@@ -306,7 +306,8 @@ function SolarPlanet({ planet }: { planet: PlanetData }) {
 
   useEffect(() => {
     const mat = orbitLine.material as THREE.LineBasicMaterial;
-    mat.opacity = isSelected ? 0.68 : 0.24;
+    mat.color.set(isSelected ? planet.color : "#a9c6e8");
+    mat.opacity = isSelected ? 0.88 : 0.34;
   }, [isSelected, orbitLine]);
 
   useEffect(
