@@ -194,9 +194,10 @@ function HeroStar({
   );
 
   useEffect(() => {
-    photoMat.uniforms.uTex.value = sdoTex;
-    photoMat.uniforms.uHasTex.value = sdoTex ? 1 : 0;
-  }, [photoMat, sdoTex]);
+    const surfaceTexture = star.id === "sun" ? sdoTex : null;
+    photoMat.uniforms.uTex.value = surfaceTexture;
+    photoMat.uniforms.uHasTex.value = surfaceTexture ? 1 : 0;
+  }, [photoMat, sdoTex, star.id]);
 
   useEffect(
     () => () => {
@@ -226,11 +227,12 @@ function HeroStar({
 
     const camDist = state.camera.position.distanceTo(grp.current.position);
     const distRatio = camDist / Math.max(r, 0.5);
-    const spriteFade = THREE.MathUtils.smoothstep(distRatio, 7.2, 19.0);
-    if (glowMatRef.current) glowMatRef.current.opacity = 0.3 * spriteFade;
-    if (spikeMatRef.current) spikeMatRef.current.opacity = 0.08 * spriteFade;
+    const distantGlow = THREE.MathUtils.smoothstep(distRatio, 7.2, 19.0);
+    const closeGlow = 1 - THREE.MathUtils.smoothstep(distRatio, 3.8, 7.5);
+    if (glowMatRef.current) glowMatRef.current.opacity = 0.3 * distantGlow + 0.38 * closeGlow;
+    if (spikeMatRef.current) spikeMatRef.current.opacity = 0.08 * distantGlow + 0.2 * closeGlow;
     outerVeilMat.uniforms.uIntensity.value =
-      profile.coronaIntensity * (0.22 + 0.14 * THREE.MathUtils.smoothstep(distRatio, 2.8, 12.0));
+      profile.coronaIntensity * (0.24 + 0.42 * (1 - THREE.MathUtils.smoothstep(distRatio, 3.8, 8.5)));
   });
 
   return (
