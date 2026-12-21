@@ -16,7 +16,7 @@ import {
 import { fa } from "./data";
 import { nav } from "./nav";
 import { useNavSelector } from "./useNav";
-import { glowTexture, spikeTexture } from "./materials";
+import { glowTexture } from "./materials";
 import { useOptionalTexture } from "./useOptionalTexture";
 import {
   createProminenceGeometry,
@@ -24,6 +24,7 @@ import {
   makeChromosphereRimMaterial,
   makeDebrisDiskMaterial,
   makeDiskRingGeo,
+  makeHeroStarburstMaterial,
   makeInstancedCoronaMaterial,
   makeInstancedFlareMaterial,
   makeInstancedPhotosphereMaterial,
@@ -149,26 +150,28 @@ function CompanionStar({
 function HeroStar({
   star,
   glow,
-  spikes,
   sdoTex,
 }: {
   star: CatalogStar;
   glow: THREE.Texture;
-  spikes: THREE.Texture;
   sdoTex: THREE.Texture | null;
 }) {
   const grp = useRef<THREE.Group>(null);
   const bodyWrap = useRef<THREE.Group>(null);
-  const glowMatRef = useRef<THREE.SpriteMaterial>(null);
-  const spikeMatRef = useRef<THREE.SpriteMaterial>(null);
+  const burstRef = useRef<THREE.Mesh>(null);
 
   const size = useMemo(() => displayStarSize(star), [star]);
   const r = size * 0.92;
   const profile = useMemo(() => getStarProfile(star), [star]);
+  const isHotBlue = (star.temperature ?? 5800) >= 7400;
   const photoMat = useMemo(() => makeStellarPhotosphereMaterial(profile), [profile]);
   const chromoMat = useMemo(() => makeChromosphereRimMaterial(profile), [profile]);
   const coronaMat = useMemo(() => makeStellarCoronaMaterial(profile), [profile]);
   const outerVeilMat = useMemo(() => makeOuterCoronaVeilMaterial(profile), [profile]);
+  const burstMat = useMemo(
+    () => makeHeroStarburstMaterial(profile.coronaColor, profile.hotColor, profile.seed),
+    [profile.coronaColor, profile.hotColor, profile.seed],
+  );
   const promGeos = useMemo(
     () =>
       profile.prominenceCount > 0
@@ -205,12 +208,13 @@ function HeroStar({
       chromoMat.dispose();
       coronaMat.dispose();
       outerVeilMat.dispose();
+      burstMat.dispose();
       promGeos.forEach((g) => g.dispose());
       promMat?.dispose();
       diskGeo?.dispose();
       diskMat?.dispose();
     },
-    [photoMat, chromoMat, coronaMat, outerVeilMat, promGeos, promMat, diskGeo, diskMat],
+    [photoMat, chromoMat, coronaMat, outerVeilMat, burstMat, promGeos, promMat, diskGeo, diskMat],
   );
 
   useFrame((state) => {
@@ -227,12 +231,16 @@ function HeroStar({
 
     const camDist = state.camera.position.distanceTo(grp.current.position);
     const distRatio = camDist / Math.max(r, 0.5);
-    const distantGlow = THREE.MathUtils.smoothstep(distRatio, 7.2, 19.0);
-    const closeGlow = 1 - THREE.MathUtils.smoothstep(distRatio, 3.8, 7.5);
-    if (glowMatRef.current) glowMatRef.current.opacity = 0.3 * distantGlow + 0.38 * closeGlow;
-    if (spikeMatRef.current) spikeMatRef.current.opacity = 0.08 * distantGlow + 0.2 * closeGlow;
+    const closeFade = 1 - THREE.MathUtils.smoothstep(distRatio, 5.5, 16.0);
+    if (burstRef.current) {
+      burstRef.current.quaternion.copy(state.camera.quaternion);
+    }
+    burstMat.uniforms.uTime.value = t;
+    burstMat.uniforms.uIntensity.value =
+      (isHotBlue ? 1.12 : 0.88) * (0.72 + 0.34 * closeFade);
+    burstMat.uniforms.uSpikeStrength.value = isHotBlue ? 0.92 : 0.42;
     outerVeilMat.uniforms.uIntensity.value =
-      profile.coronaIntensity * (0.24 + 0.42 * (1 - THREE.MathUtils.smoothstep(distRatio, 3.8, 8.5)));
+      profile.coronaIntensity * (0.28 + 0.38 * closeFade);
   });
 
   return (
@@ -274,30 +282,10 @@ function HeroStar({
         ))}
       </group>
 
-      <sprite scale={[size * 3.7, size * 3.7, 1]} raycast={noRay}>
-        <spriteMaterial
-          ref={glowMatRef}
-          map={glow}
-          color={star.color_hex}
-          transparent
-          opacity={0.5}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          toneMapped={true}
-        />
-      </sprite>
-      <sprite scale={[size * 5.8, size * 5.8, 1]} raycast={noRay}>
-        <spriteMaterial
-          ref={spikeMatRef}
-          map={spikes}
-          color={star.color_hex}
-          transparent
-          opacity={0.22}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          toneMapped={true}
-        />
-      </sprite>
+      {/* Camera-aligned optical starburst: radial coronal rays + needle-thin diffraction spikes */}
+      <mesh ref={burstRef} material={burstMat} scale={[size * 7.4, size * 7.4, 1]} renderOrder={1} raycast={noRay}>
+        <planeGeometry args={[1, 1]} />
+      </mesh>
     </group>
   );
 }
@@ -445,7 +433,6 @@ export default function StarsLayer() {
   const hitUpdateRef = useRef<number>(0);
 
   const glow = useMemo(() => glowTexture(), []);
-  const spikes = useMemo(() => spikeTexture(), []);
   const sdoTex = useOptionalTexture("/textures/sun.jpg", true);
 
   const instAttrs = useMemo(() => buildInstancedStarAttributes(CATALOG_STARS.length), []);
@@ -719,7 +706,7 @@ export default function StarsLayer() {
 
       {promotedIds.map((id) => {
         const star = CATALOG_STAR_BY_ID[id];
-        return star ? <HeroStar key={star.id} star={star} glow={glow} spikes={spikes} sdoTex={sdoTex} /> : null;
+        return star ? <HeroStar key={star.id} star={star} glow={glow} sdoTex={sdoTex} /> : null;
       })}
 
       {active &&

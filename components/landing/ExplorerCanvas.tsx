@@ -65,13 +65,13 @@ export default function ExplorerCanvas({ onReady }: { onReady: () => void }) {
         antialias: true,
         powerPreference: "high-performance",
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 0.96,
+        toneMappingExposure: 1.02,
         outputColorSpace: THREE.SRGBColorSpace,
       }}
       camera={{ fov: 46, near: 0.15, far: 28000, position: [0, 2, 8] }}
       style={{ touchAction: "none" }}
     >
-      <color attach="background" args={["#02040a"]} />
+      <color attach="background" args={["#000103"]} />
       <Rig />
       <DeepSpaceEnv />
       <EarthLayer />
@@ -81,13 +81,13 @@ export default function ExplorerCanvas({ onReady }: { onReady: () => void }) {
       <ReadySignal onReady={onReady} />
       <EffectComposer multisampling={0}>
         <Bloom
-          intensity={0.38}
-          luminanceThreshold={1.02}
-          luminanceSmoothing={0.28}
+          intensity={0.58}
+          luminanceThreshold={0.92}
+          luminanceSmoothing={0.24}
           mipmapBlur
-          radius={0.56}
+          radius={0.62}
         />
-        <Vignette eskil={false} offset={0.36} darkness={0.44} />
+        <Vignette eskil={false} offset={0.4} darkness={0.42} />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       </EffectComposer>
     </Canvas>

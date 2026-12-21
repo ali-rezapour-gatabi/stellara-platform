@@ -386,7 +386,7 @@ export function makePlanetPBRMaterial(o: {
               if (dist >= uRingInner && dist <= uRingOuter) {
                 float u = (dist - uRingInner) / (uRingOuter - uRingInner);
                 float a = texture2D(uRingMap, vec2(u, 0.5)).a;
-                ringShadow = 1.0 - a * 0.9;
+                ringShadow = 1.0 - a * 0.94;
               }
             }
           }
@@ -396,7 +396,7 @@ export function makePlanetPBRMaterial(o: {
         if (uHasClouds > 0.5 && geomNdl > -0.1) {
           vec2 cuv = vec2(fract(vUv.x + uCloudRotOffset), vUv.y);
           float ca = texture2D(uCloudMap, cuv).r;
-          cloudShadow = 1.0 - smoothstep(0.18, 0.85, ca) * 0.48;
+          cloudShadow = 1.0 - smoothstep(0.18, 0.85, ca) * 0.52;
         }
 
         vec3 H = normalize(L + V);
@@ -406,8 +406,8 @@ export function makePlanetPBRMaterial(o: {
         float F = fresnelSchlick(vdh, mix(0.025, 0.04, waterMask));
         float spec = D * F * max(ndl, 0.0) * terminatorGate * mix(0.12, 2.4, waterMask);
 
-        // True linear HDR sunlight energy for ACES Filmic
-        vec3 sun = uSunColor * 1.85 * ringShadow * cloudShadow;
+        // True linear HDR sunlight energy for ACES Filmic (deep pitch-black terminators)
+        vec3 sun = uSunColor * 2.18 * ringShadow * cloudShadow;
         vec3 earthshine = vec3(0.0);
         if (uEarthshineAmt > 0.001) {
           float es = clamp(dot(geomN, normalize(uEarthshineDir)), 0.0, 1.0);
@@ -489,9 +489,9 @@ export function makeRingMaterial(o: {
         float sameSide = sign(dot(N, L)) * sign(dot(N, V));
         float trans = sameSide > 0.0 ? 1.0 : mix(0.45, 0.85, 1.0 - t.a);
 
-        float lit = uAmbient + shadow * trans * backScatter * 1.12;
-        vec3 col = t.rgb * vec3(1.0, 0.97, 0.92) * lit;
-        gl_FragColor = vec4(col, t.a * 0.94);
+        float lit = uAmbient + shadow * trans * backScatter * 1.38;
+        vec3 col = t.rgb * vec3(1.02, 0.97, 0.9) * lit;
+        gl_FragColor = vec4(col, t.a * 0.96);
       }`,
     transparent: true,
     side: THREE.DoubleSide,
