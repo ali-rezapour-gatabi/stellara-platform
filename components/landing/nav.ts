@@ -72,7 +72,7 @@ function getPortraitScale(): number {
 function getSafeStarClose(starId: string, obj?: SpaceObject | null): number {
   const star = CATALOG_STAR_BY_ID[starId];
   const sz = star ? displayStarSize(star) : 4.2;
-  const base = Math.max(obj?.close ?? 0, sz * 7.6, 26.0);
+  const base = Math.max(obj?.close ?? 0, sz * 13.8, 42.5);
   return base * getPortraitScale();
 }
 
@@ -541,8 +541,9 @@ class Nav {
     if (obj?.catalogStarId && this.mode === "stars") {
       const star = CATALOG_STAR_BY_ID[obj.catalogStarId];
       const sz = star ? displayStarSize(star) : 4.2;
-      const safeMin = Math.max(sz * 5.2, 18.5) * pScale;
-      const safeMax = Math.max(sz * 15.0, 82) * pScale;
+      // Hard floor matching the user's reference framing (~20% viewport sphere height)
+      const safeMin = Math.max(sz * 13.0, 40.0) * pScale;
+      const safeMax = Math.max(sz * 28.0, 112.0) * pScale;
       return { min: Math.log(safeMin), max: Math.log(safeMax) };
     }
     const objMin =
