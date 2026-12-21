@@ -10,6 +10,7 @@
 
   position: fixed;
   inset: 0;
+  height: 100dvh;
   background: var(--bg);
   color: var(--text);
   font-family: "Dana", Tahoma, "Segoe UI", system-ui, sans-serif;
@@ -2480,45 +2481,205 @@
   background: rgba(255, 207, 138, 0.08);
 }
 
+/* ===== شمارشگر زنده سفر از زمین ===== */
+.ex-travel-hud {
+  --c: #ffcf8a;
+  position: absolute;
+  z-index: 22;
+  bottom: calc(5.15rem + env(safe-area-inset-bottom));
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(27rem, calc(100vw - 1.5rem));
+  padding: 0.85rem 1.05rem 0.78rem;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--c) 42%, rgba(255, 255, 255, 0.16));
+  background: linear-gradient(160deg, rgba(8, 12, 26, 0.86), rgba(3, 6, 14, 0.82));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.62), 0 0 38px color-mix(in srgb, var(--c) 14%, transparent);
+  display: grid;
+  gap: 0.56rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  animation: ex-in 0.28s ease both;
+}
+.ex-travel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.ex-travel-dest {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.ex-travel-dest > div {
+  display: grid;
+  min-width: 0;
+}
+.ex-travel-dest strong {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ex-travel-dest small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ex-travel-pct {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.ex-travel-track {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.ex-travel-bar {
+  position: absolute;
+  inset: 0;
+  transform-origin: right center;
+  transform: scaleX(0);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--c), var(--gold), #fff4d6);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--c) 55%, transparent);
+}
+.ex-travel-metrics {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.ex-travel-metrics > div {
+  display: grid;
+  gap: 0.12rem;
+}
+.ex-travel-metrics .is-end {
+  text-align: end;
+}
+.ex-travel-metrics span {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.ex-travel-metrics strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+}
+.ex-travel-km {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding-top: 0.38rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.72rem;
+  color: rgba(234, 240, 255, 0.68);
+  white-space: nowrap;
+}
+
 /* ===== موبایل ===== */
 @media (max-width: 820px) {
   .ex-top {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     flex-wrap: wrap;
-    row-gap: 0.5rem;
+    row-gap: 0.45rem;
+    padding: max(0.6rem, env(safe-area-inset-top)) 0.75rem 0.4rem;
+  }
+  .ex-logo {
+    font-size: 0.84rem;
+    letter-spacing: 0.2em;
+  }
+  .ex-cta {
+    padding: 0.36rem 0.72rem;
+    font-size: 0.74rem;
   }
   .ex-tabs {
     order: 3;
     width: 100%;
     justify-content: center;
+    padding: 0.2rem;
+    gap: 0.12rem;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ex-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .ex-tabs button {
+    padding: 0.38rem 0.72rem;
+    font-size: 0.78rem;
   }
   .ex-search {
     display: none;
   }
   .ex-intro {
     top: auto;
-    bottom: 2rem;
+    bottom: max(1.2rem, env(safe-area-inset-bottom));
+    inset-inline: 1rem;
+    max-width: none;
     transform: none;
   }
   .ex-intro::before {
     content: "";
     position: absolute;
-    inset: -6rem -2rem -2rem;
-    background: linear-gradient(to top, rgba(4, 6, 12, 0.92), transparent);
+    inset: -7rem -1rem -1.5rem;
+    background: linear-gradient(to top, rgba(2, 3, 8, 0.94) 18%, rgba(2, 3, 8, 0.55) 62%, transparent);
     z-index: -1;
+    pointer-events: none;
+  }
+  .ex-eyebrow {
+    font-size: 0.76rem;
+    padding: 0.28rem 0.78rem;
+  }
+  .ex-intro h1 {
+    font-size: clamp(2rem, 9.2vw, 3rem);
+    margin: 0.75rem 0 0.65rem;
+    line-height: 1.18;
+  }
+  .ex-intro p {
+    font-size: 0.9rem;
+    line-height: 1.75;
+  }
+  .ex-intro-actions {
+    margin-top: 1.15rem;
+  }
+  .ex-intro-actions .ex-btn {
+    padding: 0.72rem 1.4rem;
+    font-size: 0.9rem;
+  }
+  .ex-intro small {
+    margin-top: 0.85rem;
+    font-size: 0.74rem;
   }
   .ex-panel {
     top: auto;
-    bottom: 4.8rem;
-    inset-inline: 0.75rem;
+    bottom: calc(3.85rem + env(safe-area-inset-bottom));
+    inset-inline: 0.65rem;
     width: auto;
     max-width: none;
-    max-height: 46vh;
-    padding: 1rem 1rem 0.9rem;
-    border-radius: 20px;
+    max-height: 40dvh;
+    padding: 0.9rem 0.95rem 0.8rem;
+    border-radius: 18px;
     overflow-y: auto;
+  }
+  .ex-panel h2 {
+    font-size: 1.32rem;
   }
   .ex-detail-overlay {
     inset: 0;
@@ -2532,40 +2693,92 @@
     width: 100%;
   }
   .ex-prox-hud {
-    bottom: 4.35rem;
+    bottom: calc(3.85rem + env(safe-area-inset-bottom));
     inset-inline: 0.65rem;
     width: auto;
     max-width: none;
-    padding: 0.68rem 0.74rem;
-    gap: 0.5rem;
+    max-height: 36dvh;
+    overflow-y: auto;
+    padding: 0.64rem 0.74rem;
+    gap: 0.44rem;
+    border-radius: 16px;
   }
   .ex-prox-thumb {
-    width: 50px;
-    height: 50px;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+  }
+  .ex-prox-name-row strong {
+    font-size: 0.94rem;
+  }
+  .ex-prox-src {
+    display: none;
   }
   .ex-prox-desc {
     display: none;
   }
   .ex-prox-specs {
-    padding: 0.38rem 0.5rem;
-    gap: 0.24rem 0.5rem;
+    padding: 0.36rem 0.48rem;
+    gap: 0.24rem 0.48rem;
+  }
+  .ex-prox-nav-btn,
+  .ex-prox-exit {
+    min-height: 32px;
+    padding: 0.28rem 0.62rem;
+  }
+  .ex-travel-hud {
+    bottom: calc(3.95rem + env(safe-area-inset-bottom));
+    width: calc(100vw - 1.3rem);
+    padding: 0.72rem 0.85rem 0.68rem;
+    border-radius: 16px;
+    gap: 0.46rem;
+  }
+  .ex-travel-dest strong {
+    font-size: 0.88rem;
+  }
+  .ex-travel-metrics strong {
+    font-size: 0.82rem;
+  }
+  .ex-travel-km {
+    font-size: 0.68rem;
+    flex-wrap: wrap;
+    row-gap: 0.1rem;
   }
   .ex-tour-menu,
   .ex-filter-drawer {
     top: 6.4rem;
     inset-inline: 0.75rem;
     width: auto;
-    max-height: calc(100vh - 8rem);
+    max-height: calc(100dvh - 8rem);
   }
   .ex-tour-bar {
-    bottom: 4.3rem;
+    bottom: calc(4.2rem + env(safe-area-inset-bottom));
   }
   .ex-note,
   .ex-hint {
     display: none;
   }
   .ex-time {
-    width: calc(100vw - 1.5rem);
+    bottom: max(0.55rem, env(safe-area-inset-bottom));
+    width: calc(100vw - 1rem);
+    padding: 0.3rem 0.45rem;
+    gap: 0.45rem;
+    justify-content: space-between;
+  }
+  .ex-clock {
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+  .ex-time-btns {
+    gap: 0.08rem;
+    scrollbar-width: none;
+  }
+  .ex-time-btns::-webkit-scrollbar {
+    display: none;
+  }
+  .ex-time-btns button {
+    padding: 0.34rem 0.52rem;
+    font-size: 0.72rem;
   }
   .ex-modal-grid {
     grid-template-columns: 1fr;
@@ -2595,10 +2808,40 @@
     width: 100%;
   }
 }
+@media (max-width: 520px) {
+  .ex-time {
+    flex-direction: column;
+    gap: 0.18rem;
+    border-radius: 16px;
+    padding: 0.34rem 0.45rem 0.3rem;
+  }
+  .ex-time-btns {
+    width: 100%;
+    justify-content: center;
+  }
+  .ex-time-btns button {
+    padding: 0.32rem 0.48rem;
+    font-size: 0.7rem;
+  }
+  .ex-prox-hud {
+    bottom: calc(4.85rem + env(safe-area-inset-bottom));
+  }
+  .ex-panel {
+    bottom: calc(4.85rem + env(safe-area-inset-bottom));
+  }
+  .ex-travel-hud {
+    bottom: calc(4.95rem + env(safe-area-inset-bottom));
+  }
+  .ex-tabs button {
+    padding: 0.34rem 0.62rem;
+    font-size: 0.74rem;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .ex-panel,
   .ex-detail-overlay,
   .ex-prox-hud,
+  .ex-travel-hud,
   .ex-tour-menu,
   .ex-filter-drawer,
   .ex-tour-bar,

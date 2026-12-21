@@ -52,9 +52,9 @@ export const MODES: Record<ModeId, ModeCfg> = {
   stars: {
     id: "stars",
     label: "کاوش ستاره‌ها",
-    dist: 17.5,
-    min: 7.2,
-    max: 54,
+    dist: 32,
+    min: 18.5,
+    max: 86,
     target: [0, 0, 0],
     az: 0.55,
     el: 0.14,
@@ -625,6 +625,115 @@ export function planetPos(p: PlanetData, out: THREE.Vector3, ms: number) {
   return out.set(x, y, -zEcl);
 }
 
+export const AU_KM = 149_597_870.7;
+export const LIGHT_YEAR_KM = 9_460_730_472_580.8;
+
+/** محاسبه‌ی موقعیت واقعی خورشیدمرکزی بر حسب AU (بدون فشرده‌سازی نمایشی) */
+export function keplerHelioAU(p: PlanetData, ms: number, out = new THREE.Vector3()) {
+  const d = daysSince(ms);
+  const M = ((p.L0 - p.periDeg + (360 * d) / p.period) * RAD) % (Math.PI * 2);
+  const E = solveKepler(M, p.ecc);
+  const nu =
+    2 *
+    Math.atan2(
+      Math.sqrt(1 + p.ecc) * Math.sin(E / 2),
+      Math.sqrt(1 - p.ecc) * Math.cos(E / 2),
+    );
+  const r = (p.a * (1 - p.ecc * p.ecc)) / (1 + p.ecc * Math.cos(nu));
+  const incl = p.inclDeg * RAD;
+  const omega = p.omegaDeg * RAD;
+  const w = (p.periDeg - p.omegaDeg) * RAD;
+  const u = w + nu;
+  const cosO = Math.cos(omega);
+  const sinO = Math.sin(omega);
+  const cosU = Math.cos(u);
+  const sinU = Math.sin(u);
+  const cosI = Math.cos(incl);
+  const sinI = Math.sin(incl);
+  return out.set(
+    r * (cosO * cosU - sinO * sinU * cosI),
+    r * (sinU * sinI),
+    -r * (sinO * cosU + cosO * sinU * cosI),
+  );
+}
+
+export type EarthDistanceInfo = {
+  totalValue: number;
+  unit: "س‌ن" | "AU" | "کیلومتر";
+  kmTotal: number;
+  direction: "away" | "home";
+};
+
+/** فاصله‌ی واقعی جرم آسمانی از زمین در لحظه‌ی زمانی ms (برای شمارشگر سفر) */
+export function earthToObjectDistance(objId: string, ms: number): EarthDistanceInfo {
+  const earth = PLANETS.find((p) => p.id === "earth");
+  const earthAU = earth ? keplerHelioAU(earth, ms) : new THREE.Vector3(1, 0, 0);
+
+  if (objId === "earth-close") {
+    return {
+      totalValue: 35_786,
+      unit: "کیلومتر",
+      kmTotal: 35_786,
+      direction: "home",
+    };
+  }
+  if (objId === "moon") {
+    return {
+      totalValue: 384_400,
+      unit: "کیلومتر",
+      kmTotal: 384_400,
+      direction: "away",
+    };
+  }
+  if (objId === "sun" || objId === "sol") {
+    const au = earthAU.length();
+    return {
+      totalValue: au,
+      unit: "AU",
+      kmTotal: au * AU_KM,
+      direction: "away",
+    };
+  }
+
+  const planet = PLANETS.find((p) => p.id === objId);
+  if (planet) {
+    if (planet.id === "earth") {
+      return {
+        totalValue: 35_786,
+        unit: "کیلومتر",
+        kmTotal: 35_786,
+        direction: "home",
+      };
+    }
+    const pAU = keplerHelioAU(planet, ms);
+    const au = pAU.distanceTo(earthAU);
+    return {
+      totalValue: au,
+      unit: "AU",
+      kmTotal: au * AU_KM,
+      direction: "away",
+    };
+  }
+
+  const star = CATALOG_STARS.find((s) => s.id === objId || (objId === "sol" && s.id === "sun"));
+  if (star) {
+    const ly = star.distance_ly ?? 0;
+    return {
+      totalValue: ly,
+      unit: "س‌ن",
+      kmTotal: ly * LIGHT_YEAR_KM,
+      direction: "away",
+    };
+  }
+
+  return {
+    totalValue: 27_000,
+    unit: "س‌ن",
+    kmTotal: 27_000 * LIGHT_YEAR_KM,
+    direction: "away",
+  };
+}
+
 /** محاسبه‌ی نقاط دقیق مدار بیضوی شیب‌دار برای رسم خط مدار */
 export function planetOrbitPoints(
   p: PlanetData,
@@ -948,7 +1057,7 @@ export const OBJECTS: SpaceObject[] = [
       latin: s.name_en,
       kind: s.id === "sun" ? "ستاره‌ی مبدأ (خورشید)" : "ستاره‌ی کاتالوگ",
       color: s.color_hex,
-      close: Math.max(displayStarSize(s) * 4.1, 12.0),
+      close: Math.max(displayStarSize(s) * 7.6, 26.0),
       gift: s.id !== "sun",
       catalogStarId: s.id,
       missionCredit: s.image_source,

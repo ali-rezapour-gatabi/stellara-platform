@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight, Gift } from "lucide-react";
 import {
   CATALOG_PLANET_BY_ID,
@@ -627,7 +627,7 @@ function PlanetCatalogDetails({ planet }: { planet: CatalogPlanet }) {
 
 function InfoPanel() {
   const obj = nav.selected ? OBJECT_MAP[nav.selected] : null;
-  if (!obj || nav.intro || nav.detailStarId) return null;
+  if (!obj || nav.intro || nav.detailStarId || nav.travel) return null;
   if (obj.catalogStarId && obj.layer === "stars") return null;
 
   const planet = obj.catalogPlanetId
@@ -711,7 +711,7 @@ function StarProximityHUD() {
     return CATALOG_STARS;
   }, [star]);
 
-  if (!star || nav.detailStarId || nav.intro || nav.mode !== "stars")
+  if (!star || nav.detailStarId || nav.intro || nav.mode !== "stars" || nav.travel)
     return null;
 
   const status = giftStore.getStatus(star.id);
@@ -864,6 +864,127 @@ function StarProximityHUD() {
         </button>
       </div>
     </aside>
+  );
+}
+
+function formatTravelKm(km: number): string {
+  if (km >= 1e12) return `${fa(km / 1e12, 2)} تریلیون کیلومتر`;
+  if (km >= 1e9) return `${fa(km / 1e9, 2)} میلیارد کیلومتر`;
+  if (km >= 1e6) return `${fa(km / 1e6, 2)} میلیون کیلومتر`;
+  return `${fa(Math.round(km), 0)} کیلومتر`;
+}
+
+function formatTravelPrimary(val: number, unit: "س‌ن" | "AU" | "کیلومتر"): string {
+  if (unit === "کیلومتر") return `${fa(Math.round(val), 0)} کیلومتر`;
+  if (unit === "AU") return `${fa(val, val < 10 ? 3 : 2)} AU`;
+  return `${fa(val, val < 10 ? 2 : val < 100 ? 1 : 0)} سال نوری`;
+}
+
+function TravelHUD() {
+  const travel = nav.travel;
+  const traveledRef = useRef<HTMLSpanElement>(null);
+  const remainRef = useRef<HTMLSpanElement>(null);
+  const kmRef = useRef<HTMLSpanElement>(null);
+  const pctRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!travel) return;
+    let raf = 0;
+
+    const tick = () => {
+      const t = nav.travel;
+      if (!t) return;
+      const elapsed = performance.now() - t.startedAt;
+      // Smoothly bridge the brief takeoff warp before the main GSAP tween starts
+      const rawP =
+        t.progress > 0.001
+          ? t.progress
+          : Math.min(0.16, (elapsed / Math.max(t.durationMs, 1)) * 0.85);
+      const p = Math.min(1, Math.max(0, rawP));
+      const traveledVal =
+        t.direction === "home" ? t.totalValue * (1 - p) : t.totalValue * p;
+      const remainVal =
+        t.direction === "home" ? t.totalValue * p : Math.max(0, t.totalValue - traveledVal);
+      const kmVal =
+        t.direction === "home" ? t.kmTotal * (1 - p) : t.kmTotal * p;
+
+      if (traveledRef.current) {
+        traveledRef.current.textContent = formatTravelPrimary(traveledVal, t.unit);
+      }
+      if (remainRef.current) {
+        remainRef.current.textContent = formatTravelPrimary(remainVal, t.unit);
+      }
+      if (kmRef.current) {
+        kmRef.current.textContent = formatTravelKm(kmVal);
+      }
+      if (pctRef.current) {
+        pctRef.current.textContent = `${fa(Math.round(p * 100), 0)}٪`;
+      }
+      if (barRef.current) {
+        barRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
+      }
+      raf = window.requestAnimationFrame(tick);
+    };
+
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
+  }, [travel]);
+
+  if (!travel || nav.intro || nav.detailStarId) return null;
+
+  const isHome = travel.direction === "home";
+  const totalLabel = formatTravelPrimary(travel.totalValue, travel.unit);
+
+  return (
+    <div
+      className="ex-travel-hud"
+      style={{ "--c": travel.targetColor } as React.CSSProperties}
+      role="status"
+      aria-live="polite"
+    >
+      <div className="ex-travel-head">
+        <div className="ex-travel-dest">
+          <span
+            className="ex-color-dot"
+            style={{ background: travel.targetColor }}
+            aria-hidden="true"
+          />
+          <div>
+            <strong>{isHome ? "بازگشت به زمین" : `در مسیر ${travel.targetName}`}</strong>
+            <small dir="ltr">{travel.targetLatin}</small>
+          </div>
+        </div>
+        <span className="ex-travel-pct" ref={pctRef}>
+          ۰٪
+        </span>
+      </div>
+
+      <div className="ex-travel-track" aria-hidden="true">
+        <div className="ex-travel-bar" ref={barRef} />
+      </div>
+
+      <div className="ex-travel-metrics">
+        <div>
+          <span>{isHome ? "فاصله تا سطح زمین" : "فاصله طی‌شده از زمین"}</span>
+          <strong ref={traveledRef}>
+            {formatTravelPrimary(isHome ? travel.totalValue : 0, travel.unit)}
+          </strong>
+        </div>
+        <div className="is-end">
+          <span>{isHome ? "طی‌شده" : `باقیمانده از ${totalLabel}`}</span>
+          <strong ref={remainRef}>
+            {formatTravelPrimary(isHome ? 0 : travel.totalValue, travel.unit)}
+          </strong>
+        </div>
+      </div>
+
+      <div className="ex-travel-km">
+        <span ref={kmRef}>{formatTravelKm(isHome ? travel.kmTotal : 0)}</span>
+        <span aria-hidden="true">·</span>
+        <span>مقصد: {totalLabel}</span>
+      </div>
+    </div>
   );
 }
 
@@ -1036,6 +1157,7 @@ export default function ExplorerUI() {
       {nav.intro && <Intro />}
       <InfoPanel />
       <StarProximityHUD />
+      <TravelHUD />
       <StarHoverTooltip />
       <ActiveTourBar />
       <TimeBar />
@@ -1043,6 +1165,7 @@ export default function ExplorerUI() {
         !nav.activeTourId &&
         !nav.detailStarId &&
         !nav.focusStarId &&
+        !nav.travel &&
         note && (
           <div className="ex-note">
             {note}
@@ -1061,7 +1184,8 @@ export default function ExplorerUI() {
         !nav.interacted &&
         !nav.activeTourId &&
         !nav.detailStarId &&
-        !nav.focusStarId && (
+        !nav.focusStarId &&
+        !nav.travel && (
           <div className="ex-hint">
             بکشید تا بچرخد · اسکرول برای زوم · روی هر ستاره کلیک کنید
           </div>
