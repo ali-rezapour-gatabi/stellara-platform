@@ -38,10 +38,10 @@ function makeSpaceDomeMaterial() {
         );
 
         // Authentic deep-space obsidian-indigo base (linear HDR for ACES Filmic)
-        vec3 base = mix(vec3(0.0022, 0.0036, 0.0085), vec3(0.0008, 0.0014, 0.0035), abs(g.y));
+        vec3 base = mix(vec3(0.0032, 0.0052, 0.012), vec3(0.0012, 0.0021, 0.0052), abs(g.y));
 
         // Galactic band mask along galactic equator
-        float band = exp(-abs(g.y) * 5.6);
+        float band = exp(-abs(g.y) * 4.9);
         float broad = exp(-abs(g.y) * 2.2);
 
         float n1 = fbm(g * 3.8 + vec3(2.1, -0.8, 4.7));
@@ -53,13 +53,13 @@ function makeSpaceDomeMaterial() {
         float core = pow(max(0.0, dot(g, normalize(vec3(-0.18, 0.02, 0.98)))), 5.8);
 
         // Authentic Gaia Milky Way colors: silver-blue arms + warm cream/amber core
-        vec3 coldNeb = vec3(0.018, 0.032, 0.068);
-        vec3 silverWisp = vec3(0.024, 0.038, 0.064);
-        vec3 warmCore = vec3(0.095, 0.058, 0.028);
+        vec3 coldNeb = vec3(0.024, 0.043, 0.09);
+        vec3 silverWisp = vec3(0.032, 0.052, 0.084);
+        vec3 warmCore = vec3(0.115, 0.071, 0.036);
 
-        vec3 mw = coldNeb * band * smoothstep(0.28, 0.84, n1) * 0.82;
-        mw += silverWisp * broad * smoothstep(0.46, 0.88, n2) * 0.56;
-        mw += warmCore * core * band * (0.42 + n1 * 0.72) * 0.78;
+        vec3 mw = coldNeb * band * smoothstep(0.25, 0.82, n1) * 0.9;
+        mw += silverWisp * broad * smoothstep(0.43, 0.86, n2) * 0.66;
+        mw += warmCore * core * band * (0.42 + n1 * 0.72) * 0.84;
 
         // Sharp dark Great Rift interstellar dust lanes carving authentic structure
         float lane = smoothstep(0.32, 0.74, dust * 0.68 + fineDust * 0.32) * exp(-abs(g.y + (n1 - 0.5) * 0.14) * 11.0);
@@ -67,7 +67,7 @@ function makeSpaceDomeMaterial() {
 
         // Very faint distant deep-space cloud wisps off the plane
         float offNeb = smoothstep(0.60, 0.94, fbm(d * 2.6 + vec3(7.2, -3.1, 1.4)));
-        vec3 faintIndigo = vec3(0.008, 0.012, 0.028) * offNeb * 0.5;
+        vec3 faintIndigo = vec3(0.011, 0.018, 0.04) * offNeb * 0.62;
 
         vec3 col = base + (mw + faintIndigo) * uGalIntensity;
         gl_FragColor = vec4(col, 1.0);

@@ -417,7 +417,7 @@ export function makePlanetPBRMaterial(o: {
         vec3 colLin = albedo * (uAmbient + earthshine + diff * sun) + sun * spec * 0.52;
 
         if (uAtmoAmt > 0.001) {
-          float rim = pow(1.0 - max(dot(geomN, V), 0.0), 3.6);
+          float rim = pow(1.0 - max(dot(geomN, V), 0.0), 4.1);
           colLin += uAtmoTint * rim * uAtmoAmt * smoothstep(-0.22, 0.48, geomNdl);
         }
 

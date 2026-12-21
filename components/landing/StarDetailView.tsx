@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -31,17 +30,6 @@ import {
 import { fa } from "./data";
 import { GIFT_STATUS_LABEL, giftStore } from "./giftStore";
 import { nav } from "./nav";
-
-const StarMiniViewport = dynamic(() => import("./StarMiniViewport"), {
-  ssr: false,
-  loading: () => (
-    <div className="ex-mini-vp">
-      <div className="ex-mini-canvas-wrap ex-mini-loading">
-        <span>در حال آماده‌سازی بازسازی سه‌بعدی…</span>
-      </div>
-    </div>
-  ),
-});
 
 function safeHostname(url: string): string {
   try {
@@ -847,15 +835,6 @@ export default function StarDetailView() {
                 </article>
               ))}
             </div>
-          </section>
-
-          {/* Section D: Visual 3D Experience */}
-          <section className="ex-det-section">
-            <div className="ex-det-head">
-              <h2>تجربه بصری تعاملی سه‌بعدی</h2>
-              <span className="ex-det-count">بازسازی شیدر بر اساس فیزیک ستاره</span>
-            </div>
-            <StarMiniViewport key={star.id} star={star} />
           </section>
 
           {/* Section E: Gift Experience */}

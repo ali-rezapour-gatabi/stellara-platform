@@ -135,23 +135,23 @@ function SolarSun() {
         </mesh>
       </group>
 
-      <sprite scale={[SUN_RADIUS * 5.4, SUN_RADIUS * 5.4, 1]} raycast={noRay}>
+      <sprite scale={[SUN_RADIUS * 3.8, SUN_RADIUS * 3.8, 1]} raycast={noRay}>
         <spriteMaterial
           map={glow}
           color="#ffdca0"
           transparent
-          opacity={0.44}
+          opacity={0.3}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           toneMapped={true}
         />
       </sprite>
-      <sprite scale={[SUN_RADIUS * 9.2, SUN_RADIUS * 9.2, 1]} raycast={noRay}>
+      <sprite scale={[SUN_RADIUS * 6.2, SUN_RADIUS * 6.2, 1]} raycast={noRay}>
         <spriteMaterial
           map={spikes}
           color="#ffe3b5"
           transparent
-          opacity={0.14}
+          opacity={0.07}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           toneMapped={true}
@@ -200,7 +200,7 @@ function SolarPlanet({ planet }: { planet: PlanetData }) {
         lightPos: SUN_ORIGIN,
         isDir: false,
         roughness: planet.roughness,
-        ambient: 0.016,
+        ambient: 0.022,
         airless: planet.airless,
         bumpStrength: planet.bumpStrength ?? 0,
         ringShadow: !!planet.ring,
@@ -259,9 +259,9 @@ function SolarPlanet({ planet }: { planet: PlanetData }) {
     const pts = planetOrbitPoints(planet, 256);
     const geo = new THREE.BufferGeometry().setFromPoints(pts);
     const mat = new THREE.LineBasicMaterial({
-      color: planet.color,
+      color: "#a9c6e8",
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.34,
       depthWrite: false,
     });
     return new THREE.LineLoop(geo, mat);
@@ -306,7 +306,8 @@ function SolarPlanet({ planet }: { planet: PlanetData }) {
 
   useEffect(() => {
     const mat = orbitLine.material as THREE.LineBasicMaterial;
-    mat.opacity = isSelected ? 0.68 : 0.24;
+    mat.color.set(isSelected ? planet.color : "#a9c6e8");
+    mat.opacity = isSelected ? 0.88 : 0.34;
   }, [isSelected, orbitLine]);
 
   useEffect(
