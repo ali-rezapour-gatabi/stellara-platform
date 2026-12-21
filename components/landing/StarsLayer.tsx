@@ -226,9 +226,9 @@ function HeroStar({
 
     const camDist = state.camera.position.distanceTo(grp.current.position);
     const distRatio = camDist / Math.max(r, 0.5);
-    const spriteFade = THREE.MathUtils.smoothstep(distRatio, 5.8, 16.5);
-    if (glowMatRef.current) glowMatRef.current.opacity = 0.44 * spriteFade;
-    if (spikeMatRef.current) spikeMatRef.current.opacity = 0.2 * spriteFade;
+    const spriteFade = THREE.MathUtils.smoothstep(distRatio, 7.2, 19.0);
+    if (glowMatRef.current) glowMatRef.current.opacity = 0.3 * spriteFade;
+    if (spikeMatRef.current) spikeMatRef.current.opacity = 0.08 * spriteFade;
     outerVeilMat.uniforms.uIntensity.value =
       profile.coronaIntensity * (0.22 + 0.14 * THREE.MathUtils.smoothstep(distRatio, 2.8, 12.0));
   });
@@ -272,7 +272,7 @@ function HeroStar({
         ))}
       </group>
 
-      <sprite scale={[size * 4.4, size * 4.4, 1]} raycast={noRay}>
+      <sprite scale={[size * 3.7, size * 3.7, 1]} raycast={noRay}>
         <spriteMaterial
           ref={glowMatRef}
           map={glow}
@@ -284,7 +284,7 @@ function HeroStar({
           toneMapped={true}
         />
       </sprite>
-      <sprite scale={[size * 7.8, size * 7.8, 1]} raycast={noRay}>
+      <sprite scale={[size * 5.8, size * 5.8, 1]} raycast={noRay}>
         <spriteMaterial
           ref={spikeMatRef}
           map={spikes}

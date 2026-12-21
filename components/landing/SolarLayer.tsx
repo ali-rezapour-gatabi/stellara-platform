@@ -135,23 +135,23 @@ function SolarSun() {
         </mesh>
       </group>
 
-      <sprite scale={[SUN_RADIUS * 5.4, SUN_RADIUS * 5.4, 1]} raycast={noRay}>
+      <sprite scale={[SUN_RADIUS * 3.8, SUN_RADIUS * 3.8, 1]} raycast={noRay}>
         <spriteMaterial
           map={glow}
           color="#ffdca0"
           transparent
-          opacity={0.44}
+          opacity={0.3}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           toneMapped={true}
         />
       </sprite>
-      <sprite scale={[SUN_RADIUS * 9.2, SUN_RADIUS * 9.2, 1]} raycast={noRay}>
+      <sprite scale={[SUN_RADIUS * 6.2, SUN_RADIUS * 6.2, 1]} raycast={noRay}>
         <spriteMaterial
           map={spikes}
           color="#ffe3b5"
           transparent
-          opacity={0.14}
+          opacity={0.07}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           toneMapped={true}
@@ -200,7 +200,7 @@ function SolarPlanet({ planet }: { planet: PlanetData }) {
         lightPos: SUN_ORIGIN,
         isDir: false,
         roughness: planet.roughness,
-        ambient: 0.028,
+        ambient: 0.022,
         airless: planet.airless,
         bumpStrength: planet.bumpStrength ?? 0,
         ringShadow: !!planet.ring,

@@ -857,15 +857,15 @@ export function makeStellarCoronaMaterial(profile: StarProfile) {
           float streamer = smoothstep(0.28, 0.88, plumeA * 0.58 + plumeB * 0.42);
 
           float falloff = pow(1.0 - h, 2.75);
-          float dens = falloff * (0.28 + streamer * 1.15);
-          vec3 col = mix(uInnerColor * 1.35, uOuterColor * 0.85, pow(h, 0.72));
+          float dens = falloff * (0.18 + streamer * 0.72);
+          vec3 col = mix(uInnerColor * 1.18, uOuterColor * 0.78, pow(h, 0.82));
           acc += col * dens;
           totalDens += dens;
         }
 
         float stepNorm = dt / max(rOuter, 0.001);
-        vec3 finalCol = acc * stepNorm * 1.25 * uIntensity;
-        float alpha = clamp(totalDens * stepNorm * 0.95 * uIntensity, 0.0, 0.86);
+        vec3 finalCol = acc * stepNorm * 0.92 * uIntensity;
+        float alpha = clamp(totalDens * stepNorm * 0.62 * uIntensity, 0.0, 0.62);
         gl_FragColor = vec4(finalCol, alpha);
       }`,
     transparent: true,
@@ -914,9 +914,9 @@ export function makeOuterCoronaVeilMaterial(profile: StarProfile) {
         float rays = fbm(normalize(vObj) * 3.4 + vec3(uSeed, uTime * 0.04, -uTime * 0.03));
         float fineRays = fbm(normalize(vObj) * 8.2 - vec3(uTime * 0.06, uSeed, 0.0));
         float streamer = smoothstep(0.26, 0.85, rays * 0.6 + fineRays * 0.4);
-        float falloff = pow(core, 3.8) * (0.35 + streamer * 0.85) * uIntensity;
-        vec3 col = mix(uColor, uHot, pow(core, 2.2) * 0.48);
-        gl_FragColor = vec4(col * falloff * 1.4, clamp(falloff, 0.0, 0.55));
+      float falloff = pow(core, 4.6) * (0.22 + streamer * 0.58) * uIntensity;
+      vec3 col = mix(uColor, uHot, pow(core, 2.6) * 0.34);
+      gl_FragColor = vec4(col * falloff, clamp(falloff, 0.0, 0.32));
       }`,
     side: THREE.BackSide,
     transparent: true,
