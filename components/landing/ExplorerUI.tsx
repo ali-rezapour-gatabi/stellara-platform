@@ -99,18 +99,6 @@ function TopBar() {
           </button>
         ))}
       </nav>
-
-      <div className="ex-top-end">
-        {nav.mode === "solar" && (
-          <button
-            type="button"
-            className="ex-cta"
-            onClick={() => nav.toggleTrueScale()}
-          >
-            {nav.trueScale ? "مقیاس نمایشی" : "نسبت واقعی شعاع"}
-          </button>
-        )}
-      </div>
     </header>
   );
 }

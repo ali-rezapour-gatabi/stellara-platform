@@ -8,12 +8,7 @@ import {
   starScenePosition,
 } from "./catalog";
 
-/* ============================================================
-   داده‌های علمی منظومه‌ی شمسی — مرجع: NASA NSSDCA & JPL Horizons
-   (https://nssdc.gsfc.nasa.gov/planetary/factsheet/)
-   تفکیک صریح بین داده‌های علمی واقعی و فشرده‌سازی/جلوه‌های بصری
-============================================================ */
-export type ModeId = "earth" | "solar" | "stars" | "galaxy";
+export type ModeId = "earth" | "solar" | "stars";
 
 export type ModeCfg = {
   id: ModeId;
@@ -59,17 +54,6 @@ export const MODES: Record<ModeId, ModeCfg> = {
     az: 0.55,
     el: 0.14,
     note: "تمرکز سه‌بعدی روی یک ستاره؛ با چرخش ۳۶۰ درجه، نور سایر ستاره‌ها را ببینید و با کلیک روی آن‌ها سفر کنید.",
-  },
-  galaxy: {
-    id: "galaxy",
-    label: "راه شیری",
-    dist: 14000,
-    min: 1500,
-    max: 32000,
-    target: [0, 0, 0],
-    az: 0.3,
-    el: 0.58,
-    note: "نمای مصور از شکل کهکشان",
   },
 };
 export const MODE_ORDER: ModeId[] = ["earth", "solar", "stars"];
@@ -629,7 +613,11 @@ export const AU_KM = 149_597_870.7;
 export const LIGHT_YEAR_KM = 9_460_730_472_580.8;
 
 /** محاسبه‌ی موقعیت واقعی خورشیدمرکزی بر حسب AU (بدون فشرده‌سازی نمایشی) */
-export function keplerHelioAU(p: PlanetData, ms: number, out = new THREE.Vector3()) {
+export function keplerHelioAU(
+  p: PlanetData,
+  ms: number,
+  out = new THREE.Vector3(),
+) {
   const d = daysSince(ms);
   const M = ((p.L0 - p.periDeg + (360 * d) / p.period) * RAD) % (Math.PI * 2);
   const E = solveKepler(M, p.ecc);
@@ -665,7 +653,10 @@ export type EarthDistanceInfo = {
 };
 
 /** فاصله‌ی واقعی جرم آسمانی از زمین در لحظه‌ی زمانی ms (برای شمارشگر سفر) */
-export function earthToObjectDistance(objId: string, ms: number): EarthDistanceInfo {
+export function earthToObjectDistance(
+  objId: string,
+  ms: number,
+): EarthDistanceInfo {
   const earth = PLANETS.find((p) => p.id === "earth");
   const earthAU = earth ? keplerHelioAU(earth, ms) : new THREE.Vector3(1, 0, 0);
 
@@ -715,7 +706,9 @@ export function earthToObjectDistance(objId: string, ms: number): EarthDistanceI
     };
   }
 
-  const star = CATALOG_STARS.find((s) => s.id === objId || (objId === "sol" && s.id === "sun"));
+  const star = CATALOG_STARS.find(
+    (s) => s.id === objId || (objId === "sol" && s.id === "sun"),
+  );
   if (star) {
     const ly = star.distance_ly ?? 0;
     return {
