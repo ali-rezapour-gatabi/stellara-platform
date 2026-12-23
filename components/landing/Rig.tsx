@@ -37,7 +37,11 @@ export default function Rig() {
       if (nav.flying || nav.detailStarId) return;
       if (pts.size === 1) {
         nav.goal.az -= dx * 0.0052;
-        nav.goal.el = THREE.MathUtils.clamp(nav.goal.el + dy * 0.0052, -1.52, 1.52);
+        nav.goal.el = THREE.MathUtils.clamp(
+          nav.goal.el + dy * 0.0052,
+          -1.52,
+          1.52,
+        );
       } else if (pts.size === 2) {
         const [a, b] = [...pts.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
@@ -85,7 +89,11 @@ export default function Rig() {
     cur.logd += (goal.logd - cur.logd) * k;
     cur.target.lerp(goal.target, 1 - Math.exp(-dt * 4.4));
 
-    const targetFov = nav.flying ? 64 : nav.mode === "stars" && nav.followId ? 42 : 46;
+    const targetFov = nav.flying
+      ? 64
+      : nav.mode === "stars" && nav.followId
+        ? 42
+        : 46;
     cur.fov += (targetFov - cur.fov) * (1 - Math.exp(-dt * 3.8));
 
     // در دسکتاپ، زمین هنگام معرفی به چپ می‌رود تا متن جا داشته باشد

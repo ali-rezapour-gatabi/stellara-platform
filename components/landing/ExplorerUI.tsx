@@ -2,7 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { ChevronLeft, ChevronRight, Gift } from "lucide-react";
 import {
   CATALOG_PLANET_BY_ID,
@@ -711,7 +717,13 @@ function StarProximityHUD() {
     return CATALOG_STARS;
   }, [star]);
 
-  if (!star || nav.detailStarId || nav.intro || nav.mode !== "stars" || nav.travel)
+  if (
+    !star ||
+    nav.detailStarId ||
+    nav.intro ||
+    nav.mode !== "stars" ||
+    nav.travel
+  )
     return null;
 
   const status = giftStore.getStatus(star.id);
@@ -874,7 +886,10 @@ function formatTravelKm(km: number): string {
   return `${fa(Math.round(km), 0)} کیلومتر`;
 }
 
-function formatTravelPrimary(val: number, unit: "س‌ن" | "AU" | "کیلومتر"): string {
+function formatTravelPrimary(
+  val: number,
+  unit: "س‌ن" | "AU" | "کیلومتر",
+): string {
   if (unit === "کیلومتر") return `${fa(Math.round(val), 0)} کیلومتر`;
   if (unit === "AU") return `${fa(val, val < 10 ? 3 : 2)} AU`;
   return `${fa(val, val < 10 ? 2 : val < 100 ? 1 : 0)} سال نوری`;
@@ -905,12 +920,17 @@ function TravelHUD() {
       const traveledVal =
         t.direction === "home" ? t.totalValue * (1 - p) : t.totalValue * p;
       const remainVal =
-        t.direction === "home" ? t.totalValue * p : Math.max(0, t.totalValue - traveledVal);
+        t.direction === "home"
+          ? t.totalValue * p
+          : Math.max(0, t.totalValue - traveledVal);
       const kmVal =
         t.direction === "home" ? t.kmTotal * (1 - p) : t.kmTotal * p;
 
       if (traveledRef.current) {
-        traveledRef.current.textContent = formatTravelPrimary(traveledVal, t.unit);
+        traveledRef.current.textContent = formatTravelPrimary(
+          traveledVal,
+          t.unit,
+        );
       }
       if (remainRef.current) {
         remainRef.current.textContent = formatTravelPrimary(remainVal, t.unit);
@@ -951,7 +971,9 @@ function TravelHUD() {
             aria-hidden="true"
           />
           <div>
-            <strong>{isHome ? "بازگشت به زمین" : `در مسیر ${travel.targetName}`}</strong>
+            <strong>
+              {isHome ? "بازگشت به زمین" : `در مسیر ${travel.targetName}`}
+            </strong>
             <small dir="ltr">{travel.targetLatin}</small>
           </div>
         </div>
